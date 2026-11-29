@@ -1830,6 +1830,140 @@ html[data-theme="dark"] .rd-head::after{opacity:.5}
 
 .yt-msg b{font-size:1.05rem;color:var(--brown)}
 
+/* no accent bar above headings in articles */
+html body #post .article :is(h1,h2,h3,h4)::before{content:none!important;display:none!important}
+
+
+/* ══════════ MOBILE REDESIGN (phones, ≤760px): designed for the thumb, not shrunk from desktop ══════════ */
+
+@media(max-width:760px){
+
+
+
+  /* hero */
+
+  html body .rd-head h2{font-size:2.3rem;letter-spacing:-.045em}
+
+  html body .rd-head p{font-size:.95rem;margin-top:.4rem}
+
+
+
+  /* sort control: full-width segmented control, search beneath */
+
+  html body .rd-bar{display:flex;flex-direction:column;align-items:stretch;gap:.65rem;position:static;padding:0;margin:1.1rem 0 1.2rem;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+  html body .rd-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:.2rem;padding:.25rem;border-radius:14px;background:color-mix(in srgb,var(--brown) 7%,transparent)}
+
+  html body .rd-tab{padding:.65rem .2rem;border-radius:11px;text-align:center;font-size:.86rem;white-space:nowrap}
+
+  html body .rd-bar input{width:100%;flex:none;margin:0;min-height:46px;border-radius:14px;font-size:16px}
+
+
+
+  /* feed: a big featured story, then a tidy list with thumbnails on the right */
+
+  html body .feed{display:flex;flex-direction:column;gap:0}
+
+  html body .feed .fc{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:0 1rem;align-items:start;padding:1.05rem 0;border:0;border-bottom:1px solid var(--sep);border-radius:0;overflow:visible;background:none!important;box-shadow:none!important;transform:none}
+
+  html body .feed .fc::after{display:none}
+
+  html body .feed .fc .fc-body{grid-column:1;grid-row:1;min-height:0;padding:0;gap:.4rem}
+
+  html body .feed .fc .fc-img{grid-column:2;grid-row:1;order:0;width:96px;aspect-ratio:1/1;border-radius:14px;align-self:start}
+
+  html body .feed .fc .fc-img .ph{font-size:1.9rem}
+
+  html body .feed .fc .fc-top{min-height:0}
+
+  html body .feed .fc .fc-tag{padding:0;background:none;font-size:.64rem;letter-spacing:.14em;max-width:100%}
+
+  html body .feed .fc .fc-sub{display:none}
+
+  html body .feed .fc .fc-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:1.04rem;line-height:1.28;letter-spacing:-.02em}
+
+  html body .feed .fc .fc-by{font-size:.74rem;gap:.3rem}
+
+  html body .feed .fc .fc-by .av{display:none}
+
+  html body .feed .fc .fc-ex{display:none}
+
+  html body .feed .fc .fc-acts{margin-top:.1rem;padding-top:0;border:0;gap:0}
+
+  html body .feed .fc .fc-acts .fc-share{display:none}
+
+  html body .feed .fc .fc-b{height:30px;min-width:0;padding:0 .6rem 0 0;font-size:.76rem}
+
+  html body .feed .fc .fc-acts .fc-save{padding:0 .2rem 0 .6rem}
+
+
+
+  /* featured story: cover with the headline on top */
+
+  html body .feed .fc:first-child{display:block;position:relative;min-height:450px;margin-bottom:.5rem;padding:0;border:0;border-radius:26px;overflow:hidden;color:#fff}
+
+  html body .feed .fc:first-child .fc-img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 50%,#2a1a0c),#1a1008)}
+
+  html body .feed .fc:first-child .fc-img .ph{font-size:4rem;color:rgba(255,255,255,.22)}
+
+  html body .feed .fc:first-child .fc-img::after{display:block;content:"";position:absolute;inset:0;height:auto;background:linear-gradient(180deg,rgba(14,8,3,.05) 20%,rgba(14,8,3,.9))}
+
+  html body .feed .fc:first-child .fc-body{position:relative;z-index:2;min-height:450px;justify-content:flex-end;padding:1.35rem;gap:.7rem}
+
+  html body .feed .fc:first-child .fc-tag{padding:.3rem .8rem;background:rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:.66rem}
+
+  html body .feed .fc:first-child .fc-sub{display:inline-flex;color:#fff;border-color:rgba(255,255,255,.55);font-size:.74rem;min-height:32px}
+
+  html body .feed .fc:first-child .fc-sub:hover{background:rgba(255,255,255,.18);color:#fff}
+
+  html body .feed .fc:first-child .fc-t{-webkit-line-clamp:4;font-size:1.7rem;line-height:1.12;letter-spacing:-.035em;color:#fff}
+
+  html body .feed .fc:first-child .fc-by{font-size:.8rem;color:rgba(255,255,255,.82)}
+
+  html body .feed .fc:first-child .fc-by b{color:#fff}
+
+  html body .feed .fc:first-child .fc-by .av{display:flex;width:24px;height:24px;border-color:rgba(255,255,255,.7)}
+
+  html body .feed .fc:first-child .fc-ex{display:-webkit-box;-webkit-line-clamp:3;color:rgba(255,255,255,.86);font-size:.93rem}
+
+  html body .feed .fc:first-child .fc-acts{margin-top:.1rem;padding-top:.75rem;border-top:1px solid rgba(255,255,255,.24)}
+
+  html body .feed .fc:first-child .fc-acts .fc-share{display:inline-flex}
+
+  html body .feed .fc:first-child .fc-b{height:38px;padding:0 .75rem;color:#fff}
+
+  html body .feed .fc:first-child .fc-b:hover,html body .feed .fc:first-child .fc-b.on{background:rgba(255,255,255,.2);color:#fff}
+
+
+
+  /* reader: one clean engagement card at the end of the article */
+
+  html body #post .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:.9rem;margin:2rem 0 1.2rem;border:1px solid var(--sep);border-radius:20px;background:var(--card-bg)}
+
+  html body #post .actions .stat,html body #post .actions .sp{display:none}
+
+  html body #post .actions .btn{height:46px;justify-content:center;gap:.35rem;padding:0 .4rem;font-size:.88rem;border-radius:14px}
+
+  html body #btn-like[data-n]:not([data-n=""])::after{content:attr(data-n);margin-left:.15rem;opacity:.75}
+
+  html body #post .actions .share{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;width:auto;margin:.3rem 0 0;padding-top:.85rem;border-top:1px solid var(--sep)}
+
+  html body #post .actions .share .share-l{display:inline;margin:0;font-size:.82rem;font-weight:600;color:var(--muted)}
+
+  html body #post .actions .sh.sh-ic{width:42px;height:42px}
+
+
+
+  /* reader: author signature */
+
+  html body #post .author-card{gap:.7rem;padding:1.4rem 1.2rem}
+
+  html body #post .ac-bio{-webkit-line-clamp:3}
+
+  html body #post .author-card .btn.primary{width:100%;justify-content:center;min-height:46px;border-radius:14px}
+
+}
+
 </style>
 </head>
 <body>
@@ -2121,7 +2255,7 @@ function render() {
   setLikes(post.total_likes || 0); setComments(post.total_comments || 0);
   if (me && creator.user_id === me.id) { ['btn-follow', 'btn-follow2'].forEach(i => { $(i).disabled = true; $(i).title = 'This is your own post'; }); }
 }
-function setLikes(n) { $('stat-likes').textContent = fmt(n) + (n === 1 ? ' like' : ' likes'); $('dk-likes').textContent = fmt(n); $('ab-likes').textContent = fmt(n); }
+function setLikes(n) { $('stat-likes').textContent = fmt(n) + (n === 1 ? ' like' : ' likes'); $('dk-likes').textContent = fmt(n); $('ab-likes').textContent = fmt(n); $('btn-like').dataset.n = n ? fmt(n) : ''; }
 function setComments(n) { $('stat-comments').textContent = fmt(n); $('dk-comments').textContent = fmt(n); $('ab-cms').textContent = fmt(n); $('sec-n').textContent = n ? '· ' + n : ''; }
 
 async function loadMyState() {
