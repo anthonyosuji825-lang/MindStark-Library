@@ -1198,6 +1198,78 @@ html[data-theme="dark"] .tg-upload .tt-bg{fill:#fff}html[data-theme="dark"] .tg-
 html[data-theme="dark"] #sel-bar{background:#2a2016;color:#f4ecde;border:1px solid var(--border-bright)}
 @media (max-width:767px){#sel-bar button{min-width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){#sel-bar{transition:none}}
+
+/* ══════════ STORY TOOLS: scene break, find & replace, page settings, daily goal, chapter order ══════════ */
+#editor hr{border:0;background:none;height:1.7em;margin:1.5em 0;overflow:visible;text-align:center;cursor:default}
+#editor hr::after{content:"* * *";display:block;line-height:1.7em;letter-spacing:.7em;text-indent:.7em;color:var(--gold-deep);opacity:.8}
+.toolbar-group .tool-btn .lb{margin-left:.3rem}
+#st-break,#st-find{display:inline-flex;align-items:center}
+@media (max-width:767px){#st-break .lb,#st-find .lb{display:none}}
+
+/* chapter panel: word counts and reorder arrows */
+.chapter-wc{font:500 .66rem 'DM Mono',monospace;color:var(--muted);flex-shrink:0;min-width:1.6rem;text-align:right}
+.chapter-move{display:none;flex-shrink:0;gap:0}
+.chapter-move button{width:22px;height:24px;border:0;background:none;color:var(--muted);font-size:.58rem;cursor:pointer;border-radius:6px;padding:0}
+.chapter-move button:hover:not(:disabled){color:var(--gold-deep);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.chapter-move button:disabled{opacity:.25;cursor:default}
+.chapter-item:hover .chapter-move{display:flex}
+.chapter-item:hover .chapter-wc{display:none}
+@media (hover:none){.chapter-move{display:flex}.chapter-wc{display:none}}
+
+/* popovers under the toolbar */
+.st-pop{position:absolute;right:14px;top:58px;z-index:40;width:min(380px,calc(100% - 28px));background:var(--card-bg);color:var(--brown);border:1px solid var(--border-bright);border-radius:16px;box-shadow:0 26px 54px -24px rgba(30,18,8,.55);padding:.85rem;display:flex;flex-direction:column;gap:.65rem;font-family:'DM Sans',sans-serif}
+.st-pop[hidden]{display:none}
+.stp-row{display:flex;align-items:center;gap:.4rem}
+.st-pop input[type=text],.st-pop input[type=number]{flex:1;min-width:0;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--paper);color:var(--brown);padding:0 .7rem;font:inherit;font-size:.88rem}
+.st-pop input[type=number]{flex:0 0 5.2rem}
+.st-pop input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.stp-ic{width:32px;height:32px;flex-shrink:0;border:0;border-radius:9px;background:none;color:var(--brown);cursor:pointer;font-size:.92rem}
+.stp-ic:hover{background:color-mix(in srgb,var(--brown) 8%,transparent)}
+.sf-count{font:500 .68rem 'DM Mono',monospace;color:var(--muted);white-space:nowrap;min-width:3.2rem;text-align:right}
+.stp-opts{justify-content:space-between;flex-wrap:wrap}
+.stp-check{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--brown);cursor:pointer}
+.stp-check input{accent-color:var(--gold);width:16px;height:16px}
+.stp-seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.stp-seg button{border:0;background:none;color:var(--muted);font:600 .76rem 'DM Sans',sans-serif;padding:.42rem .7rem;cursor:pointer}
+.stp-seg button+button{border-left:1px solid var(--border)}
+.stp-seg button[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--brown)}
+.stp-lab{font:600 .76rem 'DM Sans',sans-serif;color:var(--muted);flex:0 0 4.8rem}
+.stp-note{font-size:.74rem;color:var(--muted)}
+.stp-fine{font-size:.72rem;line-height:1.5;color:var(--muted);margin:0;padding-top:.55rem;border-top:1px solid var(--border)}
+.tool-btn[aria-expanded="true"]{background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--gold-deep)}
+@media (max-width:767px){.st-pop{right:8px;left:8px;width:auto}.stp-lab{flex-basis:4.2rem}}
+
+/* find highlights */
+::highlight(st-hit){background:rgba(200,150,62,.34)}
+::highlight(st-cur){background:#c8963e;color:#1e1208}
+
+/* writing view (only affects the writer's own page) */
+body[data-ed-font="sans"] #editor{font-family:'DM Sans',system-ui,sans-serif}
+body[data-ed-size="-1"] #editor{font-size:1rem}
+body[data-ed-size="1"] #editor{font-size:1.32rem}
+body[data-ed-size="2"] #editor{font-size:1.5rem}
+body[data-ed-lh="snug"] #editor{line-height:1.6}
+body[data-ed-lh="roomy"] #editor{line-height:2.3}
+@media (max-width:767px){
+  body[data-ed-size="-1"] #editor{font-size:.92rem}
+  body[data-ed-size="1"] #editor{font-size:1.18rem}
+  body[data-ed-size="2"] #editor{font-size:1.32rem}
+}
+
+/* footer: selection count and daily goal */
+.st-goal{display:inline-flex;align-items:center;gap:.55rem;border:1px solid var(--border);background:none;border-radius:50px;padding:.28rem .75rem .28rem .6rem;font:500 .72rem 'DM Mono',monospace;color:var(--muted);cursor:pointer;white-space:nowrap}
+.st-goal[hidden]{display:none}
+.st-goal:hover{border-color:var(--border-bright);color:var(--brown)}
+.st-goal .gb{width:46px;height:5px;border-radius:5px;background:color-mix(in srgb,var(--brown) 12%,transparent);overflow:hidden;flex-shrink:0}
+.st-goal .gb i{display:block;height:100%;width:0;border-radius:5px;background:var(--gold);transition:width .3s}
+.st-goal.done{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
+.st-goal.done .gb i{background:var(--green)}
+#st-sel{color:var(--gold-deep)}
+@media (max-width:767px){.st-goal .gb{width:30px}}
+@media (max-width:767px){
+  .editor-wc{white-space:nowrap;gap:.6rem}
+  .editor-wc .dot:nth-child(2),#chapter-read{display:none}
+}
 </style>
 </head>
 <body>
@@ -1419,11 +1491,55 @@ html[data-theme="dark"] #sel-bar{background:#2a2016;color:#f4ecde;border:1px sol
         <button class="tool-btn" title="Align right" aria-label="Align right" onclick="fmt('justifyRight')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M10 10.5h10M4 15h16M10 19.5h10"/></svg></button>
       </div>
 
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group" role="group" aria-label="Story tools">
+        <button class="tool-btn tool-btn-wide" id="st-break" type="button" title="Scene break (or type *** and press Enter)" aria-label="Scene break"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span class="lb">Scene break</span></button>
+        <button class="tool-btn tool-btn-wide" id="st-find" type="button" title="Find and replace" aria-label="Find and replace" aria-haspopup="dialog" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="lb">Find</span></button>
+        <button class="tool-btn tool-btn-wide" id="st-page" type="button" title="Page and writing settings" aria-label="Page and writing settings" aria-haspopup="dialog" aria-expanded="false"><span class="tb-serif" style="font-size:.95rem">Aa</span></button>
+      </div>
+
       <div class="toolbar-spacer"></div>
       <button class="tool-btn focus-btn" id="focus-btn" type="button" title="Focus mode (Esc to exit)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
         <span>Focus</span>
       </button>
+    </div>
+
+    <!-- Find & replace -->
+    <div class="st-pop" id="st-fp" role="dialog" aria-label="Find and replace" hidden>
+      <div class="stp-row">
+        <input type="text" id="sf-q" placeholder="Find" autocomplete="off" spellcheck="false" aria-label="Find"/>
+        <span class="sf-count" id="sf-count" role="status" aria-live="polite"></span>
+        <button class="stp-ic" id="sf-prev" type="button" title="Previous match" aria-label="Previous match">&#8593;</button>
+        <button class="stp-ic" id="sf-next" type="button" title="Next match (Enter)" aria-label="Next match">&#8595;</button>
+        <button class="stp-ic" id="sf-x" type="button" title="Close (Esc)" aria-label="Close">&#10005;</button>
+      </div>
+      <div class="stp-row">
+        <input type="text" id="sf-r" placeholder="Replace with" autocomplete="off" spellcheck="false" aria-label="Replace with"/>
+        <button class="btn-sm btn-outline-sm" id="sf-one" type="button">Replace</button>
+        <button class="btn-sm btn-brown-sm" id="sf-all" type="button">Replace all</button>
+      </div>
+      <div class="stp-row stp-opts">
+        <label class="stp-check"><input type="checkbox" id="sf-case"/> Match case</label>
+        <div class="stp-seg" id="sf-scope" role="group" aria-label="Where to look">
+          <button type="button" data-v="chapter" aria-pressed="true">This chapter</button>
+          <button type="button" data-v="book" aria-pressed="false">Whole book</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page & writing settings -->
+    <div class="st-pop" id="st-pp" role="dialog" aria-label="Page and writing settings" hidden>
+      <div class="stp-row"><span class="stp-lab">Typeface</span>
+        <div class="stp-seg" id="pg-font" role="group" aria-label="Typeface"><button type="button" data-v="serif">Serif</button><button type="button" data-v="sans">Sans</button></div></div>
+      <div class="stp-row"><span class="stp-lab">Text size</span>
+        <div class="stp-seg" id="pg-size" role="group" aria-label="Text size"><button type="button" data-v="-1">Small</button><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Large</button><button type="button" data-v="2">Huge</button></div></div>
+      <div class="stp-row"><span class="stp-lab">Spacing</span>
+        <div class="stp-seg" id="pg-lh" role="group" aria-label="Line spacing"><button type="button" data-v="snug">Snug</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="roomy">Roomy</button></div></div>
+      <label class="stp-check"><input type="checkbox" id="pg-smart"/> Curly quotes, long dashes and ellipses as you type</label>
+      <div class="stp-row"><label class="stp-lab" for="pg-goal">Daily goal</label>
+        <input type="number" id="pg-goal" min="0" max="20000" step="50" inputmode="numeric"/><span class="stp-note">words a day (0 turns it off)</span></div>
+      <p class="stp-fine">Typeface, size and spacing only change how this page looks to you while you write. Readers choose their own.</p>
     </div>
 
     <!-- Editor -->
@@ -1446,7 +1562,12 @@ html[data-theme="dark"] #sel-bar{background:#2a2016;color:#f4ecde;border:1px sol
         <span>Chapter: <span class="n" id="chapter-words">0</span> words</span>
         <span class="dot"></span>
         <span id="chapter-read">—</span>
+        <span class="dot st-seldot" hidden></span>
+        <span id="st-sel" hidden></span>
       </div>
+      <button class="st-goal" id="st-goal" type="button" title="Daily writing goal" hidden>
+        <span class="gb"><i id="st-goal-bar"></i></span><span id="st-goal-t"></span>
+      </button>
       <div class="editor-hint">Autosaves when you pause</div>
     </div>
 
@@ -1823,7 +1944,7 @@ function htmlText(html) {
   return new DOMParser().parseFromString('<body>' + s + '</body>', 'text/html').body.textContent || '';
 }
 // Chapters are plain prose: keep only what the toolbar can make, drop everything else (pasted junk, scripts, images)
-const STORY_OK = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'H1', 'H2', 'H3', 'BLOCKQUOTE']);
+const STORY_OK = new Set(['P', 'DIV', 'BR', 'HR', 'B', 'STRONG', 'I', 'EM', 'U', 'H1', 'H2', 'H3', 'BLOCKQUOTE']);
 const STORY_DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'FORM', 'TEXTAREA', 'INPUT', 'BUTTON', 'SELECT', 'NOSCRIPT', 'TEMPLATE', 'VIDEO', 'AUDIO', 'IMG', 'LINK', 'META', 'BASE']);
 const ALIGN_OK = ['left', 'center', 'right', 'justify'];
 function cleanStoryHTML(html) {
@@ -1951,6 +2072,7 @@ function initFreshBook() {
   refreshBookState();
   renderChapterList();
   loadChapter(0);
+  if (window.msGoalReset) window.msGoalReset();
 }
 
 // ── LOAD CHAPTERS ──────────────────────────────────────────────
@@ -1979,6 +2101,7 @@ async function loadChapters() {
     activeChapterIdx = 0;
     renderChapterList();
     loadChapter(0);
+    if (window.msGoalReset) window.msGoalReset();
   } catch (e) {
     // Never fall back to an empty chapter here: saving it would add a duplicate Chapter 1 next to the real ones
     chaptersLoadFailed = true; setSaveStatus('Load failed');
@@ -2001,13 +2124,31 @@ function esc(v) {
 }
 
 // ── CHAPTER RENDERING ──────────────────────────────────────────
+function wcShort(n) { n = n || 0; return n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n); }
+
+// Move a chapter up or down; the numbers follow its place, and the next save stores the new order
+function moveChapter(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= chapters.length) return;
+  saveCurrentChapterLocally();
+  const open = chapters[activeChapterIdx];
+  [chapters[i], chapters[j]] = [chapters[j], chapters[i]];
+  activeChapterIdx = chapters.indexOf(open);
+  renumberChapters();
+  document.getElementById('chapter-title').value = chapters[activeChapterIdx].title;
+  renderChapterList();
+  markDirty();
+}
+
 function renderChapterList() {
   const list = document.getElementById('chapter-list');
   list.innerHTML = chapters.map((ch, i) => `
     <div class="chapter-item ${i === activeChapterIdx ? 'active' : ''}" data-idx="${i}">
       <div class="chapter-num">${String(ch.chapter_number).padStart(2,'0')}</div>
       <div class="chapter-name">${esc(ch.title)}</div>
+      <div class="chapter-wc" title="${(ch.words || 0).toLocaleString()} words">${wcShort(ch.words)}</div>
       <div class="chapter-status ${ch.id ? 'saved' : ''}"></div>
+      ${chapters.length > 1 ? `<div class="chapter-move"><button type="button" data-mv="${i}" data-dir="-1" title="Move up" aria-label="Move chapter up"${i === 0 ? ' disabled' : ''}>▲</button><button type="button" data-mv="${i}" data-dir="1" title="Move down" aria-label="Move chapter down"${i === chapters.length - 1 ? ' disabled' : ''}>▼</button></div>` : ''}
       ${chapters.length > 1 ? `<button class="chapter-delete" data-del="${i}" title="Remove chapter">✕</button>` : ''}
     </div>
   `).join('');
@@ -2025,6 +2166,10 @@ function renderChapterList() {
         if (window.innerWidth < 768) closeSidebar();
       }
     });
+  });
+
+  list.querySelectorAll('.chapter-move button').forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); moveChapter(parseInt(btn.dataset.mv), parseInt(btn.dataset.dir)); });
   });
 
   list.querySelectorAll('.chapter-delete').forEach(btn => {
@@ -2583,6 +2728,325 @@ document.getElementById('book-select').addEventListener('change', async function
     timers.set(el, setTimeout(() => el.classList.remove('ms-scrolling'), 900));
   }, { capture: true, passive: true });
 })();
+</script>
+
+<script>
+/* ── STORY TOOLS ─ scene break, smart punctuation, find & replace, page settings, daily goal ── */
+(function () {
+  const $ = id => document.getElementById(id);
+  const ed = $('editor');
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const fire = () => ed.dispatchEvent(new Event('input', { bubbles: true }));
+  const toolbar = document.querySelector('.editor-area .toolbar');
+
+  /* ── popovers: one open at a time, closed by Esc or a click elsewhere ── */
+  const pops = { find: { box: $('st-fp'), btn: $('st-find') }, page: { box: $('st-pp'), btn: $('st-page') } };
+  let openKey = null;
+  function closePops(except) {
+    Object.keys(pops).forEach(k => {
+      if (k === except) return;
+      pops[k].box.hidden = true; pops[k].btn.setAttribute('aria-expanded', 'false');
+    });
+    if (except !== 'find') clearHits();
+    if (!except) openKey = null;
+  }
+  function openPop(k) {
+    closePops(k);
+    const p = pops[k];
+    p.box.style.top = (toolbar.offsetTop + toolbar.offsetHeight + 6) + 'px';
+    p.box.hidden = false; p.btn.setAttribute('aria-expanded', 'true'); openKey = k;
+  }
+  function togglePop(k) { if (openKey === k) { closePops(); pops[k].btn.focus(); } else openPop(k); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && openKey) { const b = pops[openKey].btn; closePops(); b.focus(); }
+  });
+  document.addEventListener('mousedown', e => {
+    if (!openKey) return;
+    const p = pops[openKey];
+    if (p.box.contains(e.target) || p.btn.contains(e.target)) return;
+    closePops();
+  });
+
+  /* ── scene break ── */
+  function placeCaret(el) {
+    const r = document.createRange(); r.selectNodeContents(el); r.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  function insertBreak() {
+    ed.focus();
+    const before = new Set(ed.querySelectorAll('hr'));
+    document.execCommand('insertHorizontalRule');
+    const hr = Array.from(ed.querySelectorAll('hr')).find(h => !before.has(h));
+    const sel = getSelection(), at = sel.anchorNode;
+    const stray = !at || at === ed || (at.nodeType === 3 && at.parentNode === ed);   // the caret must sit in a paragraph
+    if (hr && (stray || !hr.nextElementSibling)) {
+      const p = document.createElement('p'); p.innerHTML = '<br>'; hr.after(p); placeCaret(p);
+    }
+    fire();
+  }
+  $('st-break').addEventListener('click', insertBreak);
+  // typing *** and pressing Enter makes the same break
+  ed.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return;
+    let n = s.anchorNode;
+    while (n && n.parentNode !== ed) n = n.parentNode;
+    if (!n || n.nodeType !== 1 || !/^(P|DIV)$/.test(n.tagName)) return;
+    if (!/^(\*\s?\*\s?\*|\*{3,})$/.test(n.textContent.trim())) return;
+    e.preventDefault();
+    const hr = document.createElement('hr'), p = document.createElement('p'); p.innerHTML = '<br>';
+    n.replaceWith(hr, p); placeCaret(p); fire();
+  });
+
+  /* ── smart punctuation ── */
+  let smart = LS.get('ink-smart', true);
+  const OPENERS = /[\s(\[{—–\-“‘]/;
+  function before(r, count) {
+    let blk = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode;
+    while (blk && blk !== ed && !/^(P|DIV|H1|H2|H3|BLOCKQUOTE|LI)$/.test(blk.tagName)) blk = blk.parentNode;
+    if (!blk) blk = ed;
+    const pr = document.createRange(); pr.selectNodeContents(blk); pr.setEnd(r.startContainer, r.startOffset);
+    return pr.toString().slice(-count);
+  }
+  ed.addEventListener('keydown', e => {
+    if (!smart || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k !== '"' && k !== "'" && k !== '-' && k !== '.') return;
+    const s = getSelection(); if (!s.rangeCount) return;
+    const r = s.getRangeAt(0); if (!ed.contains(r.startContainer)) return;
+    const prev = before(r, 2), last = prev.slice(-1);
+    let out = null, back = 0;
+    if (k === '"') out = (!last || OPENERS.test(last)) ? '“' : '”';
+    else if (k === "'") out = (!last || OPENERS.test(last)) ? '‘' : '’';
+    else if (k === '-' && s.isCollapsed && last === '-') { out = '—'; back = 1; }
+    else if (k === '.' && s.isCollapsed && prev === '..') { out = '…'; back = 2; }
+    if (!out) return;
+    e.preventDefault();
+    for (let i = 0; i < back; i++) s.modify('extend', 'backward', 'character');
+    document.execCommand('insertText', false, out);
+  });
+
+  /* ── find & replace ── */
+  const q = $('sf-q'), rp = $('sf-r'), cs = $('sf-case'), cnt = $('sf-count');
+  let scope = 'chapter', ranges = [], cur = -1, scanTimer = null;
+  const esc = v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rx = () => q.value ? new RegExp(esc(q.value), cs.checked ? 'g' : 'gi') : null;
+  const repl = () => rp.value.replace(/\s*\n\s*/g, ' ');
+  function textNodes(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), a = []; let n;
+    while ((n = w.nextNode())) a.push(n);
+    return a;
+  }
+  function scan() {
+    ranges = []; const re = rx(); if (!re) return;
+    for (const n of textNodes(ed)) {
+      const t = n.nodeValue; re.lastIndex = 0; let m;
+      while ((m = re.exec(t))) {
+        if (!m[0].length) { re.lastIndex++; continue; }
+        const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); ranges.push(r);
+      }
+    }
+  }
+  function otherHits(i) {                                    // matches inside a chapter that is not open
+    const re = rx(); if (!re) return 0;
+    const doc = new DOMParser().parseFromString('<body>' + (chapters[i].content || '') + '</body>', 'text/html');
+    let n = 0;
+    for (const t of textNodes(doc.body)) { re.lastIndex = 0; n += (t.nodeValue.match(re) || []).length; }
+    return n;
+  }
+  function bookHits() {
+    const per = chapters.map((c, i) => i === activeChapterIdx ? ranges.length : otherHits(i));
+    return { total: per.reduce((a, b) => a + b, 0), chapters: per.filter(Boolean).length, per };
+  }
+  function clearHits() {
+    if (window.CSS && CSS.highlights) { CSS.highlights.delete('st-hit'); CSS.highlights.delete('st-cur'); }
+  }
+  function paint() {
+    clearHits();
+    if (!(window.CSS && CSS.highlights && window.Highlight) || openKey !== 'find') return;
+    if (ranges.length) CSS.highlights.set('st-hit', new Highlight(...ranges));
+    if (cur >= 0 && ranges[cur]) CSS.highlights.set('st-cur', new Highlight(ranges[cur]));
+  }
+  function label() {
+    if (!q.value) { cnt.textContent = ''; return; }
+    if (scope === 'book') {
+      const b = bookHits();
+      cnt.textContent = b.total ? b.total + ' in ' + b.chapters + (b.chapters === 1 ? ' chapter' : ' chapters') : 'No matches';
+    } else cnt.textContent = ranges.length ? (cur >= 0 ? cur + 1 : 0) + ' of ' + ranges.length : 'No matches';
+  }
+  function show(i) {
+    cur = i; paint(); label();
+    const r = ranges[i]; if (!r) return;
+    const el = r.startContainer.parentElement; if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+  }
+  function refreshFind(keep) {
+    scan();
+    cur = ranges.length ? (keep && cur >= 0 ? Math.min(cur, ranges.length - 1) : 0) : -1;
+    paint(); label();
+  }
+  function switchTo(i) {
+    saveCurrentChapterLocally(); activeChapterIdx = i; loadChapter(i); renderChapterList();
+    if (window.innerWidth < 768 && typeof closeSidebar === 'function') closeSidebar();
+  }
+  function step(dir) {
+    if (!q.value) return;
+    scan();
+    if (ranges.length && cur + dir >= 0 && cur + dir < ranges.length) { show(cur + dir); return; }
+    if (scope === 'book') {
+      const per = bookHits().per, n = chapters.length;
+      for (let k = 1; k <= n; k++) {
+        const i = (activeChapterIdx + dir * k + n * k) % n;
+        if (i === activeChapterIdx ? ranges.length : per[i]) {
+          if (i !== activeChapterIdx) { switchTo(i); scan(); }
+          show(dir > 0 ? 0 : ranges.length - 1); return;
+        }
+      }
+    }
+    if (ranges.length) show(dir > 0 ? 0 : ranges.length - 1); else { cur = -1; paint(); label(); }
+  }
+  function putText(r, text) {                                 // goes through the editor, so Undo works
+    const back = document.activeElement;
+    ed.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    if (text) document.execCommand('insertText', false, text); else document.execCommand('delete');
+    if (back && back !== ed && back.focus) back.focus();
+  }
+  function replaceOne() {
+    if (!q.value) return;
+    if (cur < 0) { refreshFind(); if (cur < 0) return; }
+    const r = ranges[cur]; if (!r) return;
+    putText(r, repl());
+    scan(); cur = ranges.length ? Math.min(cur, ranges.length - 1) : -1;
+    paint(); label(); if (cur >= 0) show(cur);
+  }
+  function replaceAll() {
+    const re = rx(); if (!re) return;
+    scan();
+    const here = ranges.length;
+    let others = 0, otherChapters = [];
+    if (scope === 'book') chapters.forEach((c, i) => { if (i !== activeChapterIdx) { const n = otherHits(i); if (n) { others += n; otherChapters.push(i); } } });
+    const total = here + others;
+    if (!total) { showToast('Nothing to replace'); return; }
+    const nCh = otherChapters.length + (here ? 1 : 0);
+    if (scope === 'book' && !confirm('Replace ' + total + (total === 1 ? ' match' : ' matches') + ' in ' + nCh + (nCh === 1 ? ' chapter' : ' chapters') + '? You can undo changes in the open chapter, but not in the others.')) return;
+    const text = repl();
+    for (let k = ranges.length - 1; k >= 0; k--) putText(ranges[k], text);
+    otherChapters.forEach(i => {
+      const doc = new DOMParser().parseFromString('<body>' + (chapters[i].content || '') + '</body>', 'text/html'), r2 = rx();
+      textNodes(doc.body).forEach(t => { const v = t.nodeValue, o = v.replace(r2, () => text); if (o !== v) t.nodeValue = o; });
+      chapters[i].content = cleanStoryHTML(doc.body.innerHTML);
+      chapters[i].words = countWords(htmlText(chapters[i].content));
+    });
+    if (otherChapters.length) { markDirty(); renderChapterList(); }
+    refreshFind();
+    showToast('Replaced ' + total + (total === 1 ? ' match' : ' matches'));
+  }
+  const kick = () => { clearTimeout(scanTimer); scanTimer = setTimeout(() => refreshFind(), 140); };
+  q.addEventListener('input', kick);
+  cs.addEventListener('change', kick);
+  rp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); replaceOne(); } });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); } });
+  $('sf-next').addEventListener('click', () => step(1));
+  $('sf-prev').addEventListener('click', () => step(-1));
+  $('sf-one').addEventListener('click', replaceOne);
+  $('sf-all').addEventListener('click', replaceAll);
+  $('sf-x').addEventListener('click', () => { closePops(); $('st-find').focus(); });
+  $('sf-scope').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    scope = b.dataset.v;
+    $('sf-scope').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    refreshFind(true);
+  });
+  $('st-find').addEventListener('click', () => {
+    togglePop('find');
+    if (openKey === 'find') {
+      const s = getSelection();
+      if (s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode) && s.toString().length < 80 && !/\n/.test(s.toString())) q.value = s.toString();
+      refreshFind(); q.focus(); q.select();
+    }
+  });
+  // keep highlights in step with edits and chapter changes while the panel is open
+  ed.addEventListener('input', () => { if (openKey === 'find') kick(); });
+  const lc = window.loadChapter;
+  window.loadChapter = function () { const r = lc.apply(this, arguments); if (openKey === 'find') refreshFind(); return r; };
+
+  /* ── page settings (view only, kept on this device) ── */
+  const pg = Object.assign({ font: 'serif', size: '0', lh: 'normal' }, LS.get('ink-page', {}));
+  function applyPage() {
+    const b = document.body;
+    pg.font === 'sans' ? b.setAttribute('data-ed-font', 'sans') : b.removeAttribute('data-ed-font');
+    pg.size !== '0' ? b.setAttribute('data-ed-size', pg.size) : b.removeAttribute('data-ed-size');
+    pg.lh !== 'normal' ? b.setAttribute('data-ed-lh', pg.lh) : b.removeAttribute('data-ed-lh');
+    [['pg-font', pg.font], ['pg-size', pg.size], ['pg-lh', pg.lh]].forEach(([id, v]) =>
+      $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))));
+    $('pg-smart').checked = smart;
+  }
+  [['pg-font', 'font'], ['pg-size', 'size'], ['pg-lh', 'lh']].forEach(([id, key]) =>
+    $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pg[key] = b.dataset.v; LS.set('ink-page', pg); applyPage(); }));
+  $('pg-smart').addEventListener('change', function () { smart = this.checked; LS.set('ink-smart', smart); });
+  $('st-page').addEventListener('click', () => togglePop('page'));
+  applyPage();
+
+  /* ── daily goal ── */
+  let goal = Number(LS.get('ink-goal', 500)); if (!(goal >= 0)) goal = 500;
+  let base = null, baseKey = null, hit = false;
+  const total = () => chapters.reduce((s, c) => s + (c.words || 0), 0);
+  const today = () => new Date().toLocaleDateString('en-CA');
+  const keyNow = () => 'ink-day-' + ((currentBook && currentBook.id) || 'new');
+  window.msGoalReset = function () {
+    baseKey = keyNow();
+    let rec = LS.get(baseKey, null);
+    if (!rec || rec.d !== today()) { rec = { d: today(), b: total(), hit: false }; LS.set(baseKey, rec); }
+    base = rec.b; hit = !!rec.hit; paintGoal(false);
+  };
+  function paintGoal(announce) {
+    const chip = $('st-goal');
+    if (base == null) { chip.hidden = true; return; }
+    if (baseKey !== keyNow()) {                                // a new book just got its id: keep today's count
+      if (baseKey === 'ink-day-new') { const rec = LS.get(baseKey, null); if (rec) LS.set(keyNow(), rec); baseKey = keyNow(); }
+      else { base = null; chip.hidden = true; return; }   // another book: wait for its chapters to load
+    }
+    const added = Math.max(0, total() - base);
+    chip.hidden = false;
+    $('st-goal-t').textContent = goal ? 'Today +' + added.toLocaleString() + ' / ' + goal.toLocaleString() : 'Today +' + added.toLocaleString();
+    $('st-goal-bar').style.width = goal ? Math.min(100, Math.round(added / goal * 100)) + '%' : '0';
+    $('st-goal').querySelector('.gb').style.display = goal ? '' : 'none';
+    const done = goal > 0 && added >= goal;
+    chip.classList.toggle('done', done);
+    if (done && !hit && announce) {
+      hit = true; const rec = LS.get(baseKey, null); if (rec) { rec.hit = true; LS.set(baseKey, rec); }
+      showToast('Daily goal reached: ' + goal.toLocaleString() + ' words today');
+    }
+  }
+  $('pg-goal').value = goal;
+  $('pg-goal').addEventListener('input', function () {
+    const v = Math.max(0, Math.min(20000, parseInt(this.value, 10) || 0));
+    goal = v; LS.set('ink-goal', v); hit = false; paintGoal(false);
+  });
+  $('st-goal').addEventListener('click', () => { openPop('page'); $('pg-goal').focus(); $('pg-goal').select(); });
+  const ucw = window.updateChapterWordCount;
+  window.updateChapterWordCount = function () {
+    const r = ucw.apply(this, arguments);
+    try {
+      updateTotalWordCount(); paintGoal(true);
+      const w = document.querySelector('.chapter-item.active .chapter-wc');
+      if (w && chapters[activeChapterIdx]) w.textContent = wcShort(chapters[activeChapterIdx].words);
+    } catch (e) {}
+    return r;
+  };
+
+  /* ── selection word count ── */
+  document.addEventListener('selectionchange', () => {
+    const s = getSelection(), el = $('st-sel'), dot = document.querySelector('.st-seldot');
+    let n = 0;
+    if (s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode) && ed.contains(s.focusNode)) n = countWords(s.toString());
+    el.hidden = dot.hidden = !n;
+    if (n) el.textContent = n.toLocaleString() + (n === 1 ? ' word' : ' words') + ' selected';
+  });
+})();
+
 </script>
 
 <script>
