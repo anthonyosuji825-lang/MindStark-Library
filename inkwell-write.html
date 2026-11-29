@@ -1270,6 +1270,208 @@ body[data-ed-lh="roomy"] #editor{line-height:2.3}
   .editor-wc{white-space:nowrap;gap:.6rem}
   .editor-wc .dot:nth-child(2),#chapter-read{display:none}
 }
+
+/* ── STORY STUDIO: notes drawer, sprint chip, listen ── */
+.editor-area{position:relative}
+.sx-drawer{position:absolute;right:0;top:58px;bottom:var(--sx-b,0);z-index:35;width:min(360px,100%);display:flex;flex-direction:column;background:var(--card-bg);color:var(--brown);border-left:1px solid var(--border);box-shadow:-18px 0 40px -30px rgba(59,42,26,.4)}
+.sx-drawer[hidden]{display:none}
+.sx-head{display:flex;align-items:center;gap:.3rem;padding:.55rem .6rem .55rem .7rem;border-bottom:1px solid var(--border)}
+.sx-tabs{display:flex;gap:.1rem;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.sx-tab{border:0;background:none;color:var(--muted);font:600 .8rem 'DM Sans',sans-serif;padding:.45rem .65rem;border-radius:9px;cursor:pointer;white-space:nowrap}
+.sx-tab:hover{color:var(--brown)}
+.sx-tab[aria-selected=true]{background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--brown)}
+.sx-body{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.8rem;overscroll-behavior:contain}
+.sx-card{display:flex;flex-direction:column;gap:.5rem;padding:.75rem;border:1px solid var(--border);border-radius:14px;background:var(--paper)}
+.sx-drawer input[type=text],.sx-drawer input[type=number],.sx-drawer select,.sx-drawer textarea{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--brown);padding:.5rem .65rem;font:inherit;font-size:.88rem}
+.sx-drawer textarea{resize:vertical;line-height:1.5}
+.sx-drawer input:focus-visible,.sx-drawer select:focus-visible,.sx-drawer textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.sx-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.74rem;color:var(--muted)}
+.sx-foot>span:last-child{display:flex;align-items:center;gap:.2rem}
+.sx-add{align-self:flex-start}
+.sx-empty{font-size:.86rem;line-height:1.6;color:var(--muted);margin:0}
+.sx-h{font:700 .68rem 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:.5rem}
+.sx-sec{display:flex;flex-direction:column;gap:.45rem}
+.sx-note{font-size:.76rem;line-height:1.5;color:var(--muted);margin:0}
+.sx-row{display:flex;align-items:center;gap:.4rem}
+.sx-names{display:flex;flex-direction:column;gap:.5rem;padding-top:.8rem;border-top:1px solid var(--border)}
+.sx-chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.sx-term,.sx-chip{border:1px solid var(--border);background:var(--paper);color:var(--brown);border-radius:50px;padding:.28rem .7rem;font:500 .8rem 'DM Sans',sans-serif;cursor:pointer}
+.sx-term:hover,.sx-chip:hover{border-color:var(--border-bright);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.sx-term b{font-weight:700;color:var(--gold-deep);margin-left:.2rem}
+.sx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.sx-stat{padding:.6rem .75rem;border:1px solid var(--border);border-radius:12px;background:var(--paper)}
+.sx-stat b{display:block;font:700 1.15rem 'DM Sans',sans-serif}
+.sx-stat span{font-size:.72rem;color:var(--muted)}
+.sx-bar{height:6px;border-radius:6px;background:color-mix(in srgb,var(--brown) 12%,transparent);overflow:hidden}
+.sx-bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--gold);transition:width .3s}
+.sx-ol{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;border:0;background:none;color:var(--brown);padding:.45rem .5rem;border-radius:10px;cursor:pointer;font:500 .84rem 'DM Sans',sans-serif}
+.sx-ol:hover{background:color-mix(in srgb,var(--brown) 6%,transparent)}
+.sx-ol.on{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.sx-ol .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sx-ol .w{font:500 .72rem 'DM Mono',monospace;color:var(--muted)}
+.sx-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--border-bright)}
+.sx-dot.st-rev{background:var(--rust)}.sx-dot.st-draft{background:var(--gold)}.sx-dot.st-done{background:var(--green)}
+.sx-clock{font:600 2.6rem 'DM Mono',monospace;text-align:center;letter-spacing:.02em;padding:.6rem 0}
+.sx-seg2{display:flex;gap:.4rem;flex-wrap:wrap}
+#sx-listen[aria-pressed=true],#sx-open[aria-expanded=true]{color:var(--gold-deep);background:color-mix(in srgb,var(--gold) 18%,transparent)}
+@media (max-width:767px){
+  .sx-drawer{top:auto;left:0;width:auto;height:72%;bottom:0;border-left:0;border-top:1px solid var(--border-bright);border-radius:18px 18px 0 0;box-shadow:0 -18px 40px -24px rgba(59,42,26,.45);z-index:60}
+  .tool-btn .sx-l{display:none}
+}
+body.focus-mode .sx-drawer{display:none}
+@media (prefers-reduced-motion:reduce){.sx-bar i{transition:none}}
+
+/* ═══ STORY FORMATS — the Story format menu in the ribbon (Modern is the original look) ═══ */
+.sf-wrap{display:none;position:relative;flex-shrink:0}
+body:not(.blogs-mode) .sf-wrap{display:block}
+.sf-btn{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border-bright);background:var(--card-bg);color:var(--text);font:600 .8rem 'DM Sans',sans-serif;padding:.48rem .9rem .48rem .8rem;border-radius:50px;cursor:pointer;transition:border-color .2s,background .2s}
+.sf-btn:hover,.sf-btn[aria-expanded="true"]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card-bg))}
+.sf-btn:focus-visible,.sf-opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sf-btn .sf-lbl{color:var(--muted);font-weight:500}
+.sf-btn #sf-cur{color:var(--gold-deep)}
+.sf-btn .sf-chev{transition:transform .2s}
+.sf-btn[aria-expanded="true"] .sf-chev{transform:rotate(180deg)}
+.sf-pop{display:none;position:absolute;top:calc(100% + 10px);left:0;z-index:70;width:372px;max-height:calc(100vh - 150px);overflow-y:auto;padding:.9rem;border:1px solid var(--border-bright);border-radius:18px;background:var(--card-bg);box-shadow:0 22px 50px -18px rgba(30,18,6,.5),0 2px 6px rgba(30,18,6,.12)}
+.sf-pop.open{display:block;animation:sfIn .18s ease-out}
+@keyframes sfIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sf-head{display:flex;align-items:center;justify-content:space-between;padding:.1rem .2rem .55rem}
+.sf-head b{font:700 1rem 'Playfair Display',serif;color:var(--brown)}
+.sf-head span{font-size:.72rem;color:var(--muted)}
+.sf-x{display:none;border:0;background:var(--surface);color:var(--text);width:28px;height:28px;border-radius:50%;font-size:.78rem;cursor:pointer}
+.sf-list{display:flex;flex-direction:column;gap:.45rem}
+.sf-opt{display:flex;align-items:center;gap:.85rem;width:100%;text-align:left;padding:.55rem;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .15s,background .15s,transform .15s}
+.sf-opt:hover{border-color:var(--border-bright);transform:translateX(2px)}
+.sf-opt[aria-selected="true"]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 11%,var(--card-bg))}
+.sf-txt{flex:1;min-width:0}
+.sf-txt b{display:block;font:700 .9rem 'Playfair Display',serif;color:var(--brown)}
+.sf-txt small{display:block;font-size:.73rem;line-height:1.45;color:var(--muted);margin-top:.15rem}
+.sf-tick{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border-bright);color:transparent;font-size:.7rem;font-weight:800}
+.sf-opt[aria-selected="true"] .sf-tick{background:var(--gold);border-color:var(--gold);color:#1e1208}
+.sf-foot{margin:.6rem .2rem .05rem;font-size:.7rem;line-height:1.5;color:var(--muted)}
+/* tiny page previews */
+.sf-th{position:relative;width:62px;height:78px;flex-shrink:0;overflow:hidden;border-radius:4px 6px 6px 4px;border:1px solid var(--border-bright);background:#fffdf8;color:#2c1e0f;padding:6px 6px 0;font-size:5.4px;line-height:1.5;box-shadow:0 5px 10px -6px rgba(59,42,26,.55)}
+.sf-th i{display:block;font-style:normal;height:3px;width:60%;margin:0 0 5px;background:#c8963e;border-radius:2px;opacity:.85}
+.sf-th p{margin:0}
+.sf-th-modern{font-family:'Lora',Georgia,serif}.sf-th-modern p{margin-bottom:3px}
+.sf-th-classic{font-family:'Lora',Georgia,serif;text-align:justify}.sf-th-classic i{margin:0 auto 5px;width:40%}.sf-th-classic p{text-indent:1.4em}
+.sf-th-classic p:first-of-type::first-letter{float:left;font:900 15px/.8 'Playfair Display',serif;padding:1px 2px 0 0;color:#8a5f16}
+.sf-th-manuscript{font-family:'Courier New',Courier,monospace;line-height:2;font-size:5px}.sf-th-manuscript i{background:#2c1e0f;margin:0 auto 4px;width:44%;height:2px}.sf-th-manuscript p{text-indent:1.6em}
+.sf-th-journal{background:#fbf6e6;color:#2b3a55;font-family:'Caveat',cursive;font-size:7.6px;line-height:9px;padding-left:12px;background-image:linear-gradient(90deg,transparent 8px,rgba(214,90,80,.45) 8px,rgba(214,90,80,.45) 9px,transparent 9px),repeating-linear-gradient(to bottom,transparent 0,transparent 8px,rgba(70,110,160,.3) 8px,rgba(70,110,160,.3) 9px)}
+.sf-th-journal i{display:none}
+.sf-th-verse{font-family:'Playfair Display',serif;font-style:italic;text-align:center;line-height:1.9;font-size:5.6px}.sf-th-verse i{margin:0 auto 6px;width:14px;height:1px}
+.sf-scrim{display:none}
+@media (max-width:767px){
+  .ws-tabs{gap:.5rem}
+  .sf-btn .sf-lbl{display:none}
+  .sf-scrim.show{display:block;position:fixed;inset:0;z-index:68;background:rgba(20,12,5,.5)}
+  .sf-pop{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:82vh;z-index:70;border-radius:22px 22px 0 0;padding:1rem 1rem calc(1.2rem + env(safe-area-inset-bottom));box-shadow:0 -24px 60px rgba(20,10,0,.38)}
+  .sf-pop.open{animation:sfUp .26s cubic-bezier(.2,.8,.2,1)}
+  @keyframes sfUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .sf-x{display:block}.sf-head span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.sf-pop.open{animation:none}.sf-btn .sf-chev,.sf-opt{transition:none}}
+
+/* ── how each format looks on the page (editor; the reader mirrors this in story.html) ── */
+/* Classic Novel — justified serif, indented paragraphs, drop cap, centred chapter heading */
+body[data-sf="classic"] .editor-inner{max-width:720px}
+body[data-sf="classic"] #editor{text-align:justify;-webkit-hyphens:auto;hyphens:auto;font-size:1.16rem;line-height:1.82}
+body[data-sf="classic"] #editor>p,body[data-sf="classic"] #editor>div{margin:0;text-indent:1.7em}
+body[data-sf="classic"] #editor>:is(h1,h2,h3,blockquote,hr,figure)+:is(p,div){text-indent:0}
+body[data-sf="classic"] #editor>:is(p,div):first-child{text-indent:0}
+body[data-sf="classic"] #editor>:is(p,div):first-child::first-letter{float:left;font:900 3.5em/.8 'Playfair Display',serif;padding:.07em .1em 0 0;color:var(--gold-deep)}
+body[data-sf="classic"] .chapter-head{text-align:center;margin-bottom:2.6rem}
+body[data-sf="classic"] .chapter-kicker{justify-content:center;letter-spacing:.34em}
+body[data-sf="classic"] .chapter-kicker::before,body[data-sf="classic"] .chapter-kicker::after{content:'';flex:0 0 26px;height:1px;background:var(--gold);opacity:.6}
+body[data-sf="classic"] .chapter-title-input{text-align:center;font-weight:700;font-size:1.95rem}
+
+/* Manuscript — standard submission look: typewriter face, double spaced, indented */
+body[data-sf="manuscript"] .editor-inner{max-width:800px;border-radius:6px}
+body[data-sf="manuscript"] #editor{font-family:'Courier New',Courier,'DM Mono',monospace;font-size:1.04rem;line-height:2.15;text-align:left}
+body[data-sf="manuscript"] #editor>p,body[data-sf="manuscript"] #editor>div{margin:0;text-indent:2.6em}
+body[data-sf="manuscript"] #editor>:is(h1,h2,h3,blockquote,hr,figure)+:is(p,div),body[data-sf="manuscript"] #editor>:is(p,div):first-child{text-indent:0}
+body[data-sf="manuscript"] #editor :is(h1,h2,h3){font-family:inherit;font-size:1.04rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;text-align:center}
+body[data-sf="manuscript"] .chapter-head{text-align:center;margin-bottom:2.4rem}
+body[data-sf="manuscript"] .chapter-kicker{justify-content:center;font-size:.76rem;letter-spacing:.12em}
+body[data-sf="manuscript"] .chapter-kicker::after{display:none}
+body[data-sf="manuscript"] .chapter-title-input{text-align:center;font-family:'Courier New',Courier,monospace;font-size:1.2rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+
+/* Journal — handwriting on ruled paper with a red margin line */
+body[data-sf="journal"]{--jl:rgba(70,110,160,.26);--jm:rgba(214,90,80,.42);--jink:#2b3a55}
+html[data-theme="dark"] body[data-sf="journal"]{--jl:rgba(224,176,88,.16);--jm:rgba(224,120,100,.4);--jink:var(--text)}
+body[data-sf="journal"]:not(.focus-mode) .editor-inner{max-width:740px;background:#fbf6e6;border-radius:6px 16px 16px 6px}
+html[data-theme="dark"] body[data-sf="journal"]:not(.focus-mode) .editor-inner{background:#1b150d}
+body[data-sf="journal"] .editor-inner::before{display:block;content:'';position:absolute;top:-11px;left:50%;width:104px;height:24px;margin-left:-52px;transform:rotate(-2deg);background:color-mix(in srgb,var(--gold) 45%,transparent);border-radius:2px;left:50%;right:auto}
+body[data-sf="journal"].focus-mode .editor-inner::before{display:none}
+body[data-sf="journal"] #editor{font-family:'Caveat','Comic Sans MS',cursive;font-size:1.5rem;line-height:2.2rem;color:var(--jink);padding-left:2.1rem;
+  background-image:linear-gradient(90deg,transparent 1.1rem,var(--jm) 1.1rem,var(--jm) calc(1.1rem + 1.5px),transparent calc(1.1rem + 1.5px)),repeating-linear-gradient(to bottom,transparent 0,transparent calc(2.2rem - 1px),var(--jl) calc(2.2rem - 1px),var(--jl) 2.2rem)}
+body[data-sf="journal"] #editor>p,body[data-sf="journal"] #editor>div{margin:0}
+body[data-sf="journal"] #editor :is(h1,h2,h3,blockquote){margin:0;font-family:inherit;font-size:1.7rem;line-height:2.2rem;font-weight:700;color:var(--jink);font-style:normal}
+body[data-sf="journal"] #editor strong,body[data-sf="journal"] #editor b{font-weight:700}
+body[data-sf="journal"] .chapter-kicker{font-family:'Caveat',cursive;font-size:1.15rem;letter-spacing:.04em;text-transform:none;color:var(--muted)}
+body[data-sf="journal"] .chapter-kicker::after{display:none}
+body[data-sf="journal"] .chapter-title-input{font-family:'Caveat',cursive;font-size:2.7rem;font-weight:700;letter-spacing:0;color:var(--jink)}
+
+/* Verse — centred, italic, airy: poems, songs and lyrical prose */
+body[data-sf="verse"] .editor-inner{max-width:620px}
+body[data-sf="verse"] #editor{text-align:center;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:1.2rem;line-height:2.05}
+body[data-sf="verse"] #editor>p,body[data-sf="verse"] #editor>div{margin-bottom:.12em}
+body[data-sf="verse"] #editor :is(em,i){font-style:normal}
+body[data-sf="verse"] #editor blockquote{border-left:0;padding:0;color:var(--text)}
+body[data-sf="verse"] .chapter-head{text-align:center;margin-bottom:2.6rem}
+body[data-sf="verse"] .chapter-head::after{content:'';display:block;width:56px;height:1px;margin:1.5rem auto 0;background:var(--gold)}
+body[data-sf="verse"] .chapter-kicker{justify-content:center}
+body[data-sf="verse"] .chapter-kicker::before{content:'\2726';color:var(--gold);letter-spacing:0}
+body[data-sf="verse"] .chapter-kicker::after{display:none}
+body[data-sf="verse"] .chapter-title-input{text-align:center;font-style:italic;font-weight:400;font-size:2.15rem}
+@media (max-width:767px){
+  body[data-sf="classic"] #editor{text-align:left}
+  body[data-sf="journal"] #editor{font-size:1.35rem}
+  body[data-sf="journal"] .chapter-title-input{font-size:2.3rem}
+}
+
+/* ═══ STORY PREVIEW — Preview button in the ribbon (Preview / Side by side, Desktop / Tablet / Phone) ═══ */
+.spv-btn{display:none;align-items:center;gap:.45rem;flex-shrink:0;border:1px solid var(--border-bright);background:var(--card-bg);color:var(--text);font:600 .8rem 'DM Sans',sans-serif;padding:.48rem .95rem;border-radius:50px;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+body:not(.blogs-mode) .spv-btn{display:inline-flex}
+.spv-btn:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card-bg))}
+.spv-btn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1e1208}
+.spv-btn:focus-visible,.spv-bar button:focus-visible,.spv-bar select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.story-stage{flex:1;min-height:0;display:flex;position:relative}
+.story-stage>.editor-wrap{flex:1 1 0;min-width:0}
+.story-stage[data-view="preview"]>.editor-wrap{display:none}
+.story-stage[data-view="split"]>.editor-wrap{border-right:1px solid var(--border)}
+.spv{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:color-mix(in srgb,var(--brown) 5%,var(--cream))}
+.spv[hidden]{display:none}
+.spv-bar{flex-shrink:0;display:flex;align-items:center;gap:.7rem;padding:.45rem 1rem;border-bottom:1px solid var(--border);background:var(--card-bg);font:600 .72rem 'DM Sans',sans-serif;color:var(--muted);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.spv-bar::-webkit-scrollbar{display:none}
+.spv-bar b{color:var(--brown);letter-spacing:.1em;text-transform:uppercase;font-size:.66rem}
+.spv-bar .sp{flex:1;min-width:.3rem}
+.spv-bar>*{flex-shrink:0}
+.spv-bar button.spv-x{border:1px solid var(--border-bright);background:var(--card-bg);color:var(--text);border-radius:50px;padding:.32rem .85rem;font:600 .74rem 'DM Sans',sans-serif;cursor:pointer}
+.spv-bar button.spv-x:hover{border-color:var(--gold)}
+.spv-ch{display:inline-flex;align-items:center;gap:.2rem}
+.spv-ch button{font-size:1.25rem;line-height:1}
+.spv-ch select{max-width:170px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:.34rem .5rem;font:600 .74rem 'DM Sans',sans-serif}
+.spv-ch button,.spv-zm button,.spv-bar .spv-th{width:30px;height:30px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;font:700 .8rem 'DM Sans',sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.spv-ch button:hover:not(:disabled),.spv-zm button:hover:not(:disabled),.spv-bar .spv-th:hover{background:color-mix(in srgb,var(--brown) 8%,transparent);color:var(--brown)}
+.spv-ch button:disabled,.spv-zm button:disabled{opacity:.35;cursor:not-allowed}
+.spv-zm{display:inline-flex;align-items:center;gap:.1rem}
+.spv-zm output{font:500 .72rem 'DM Mono',monospace;color:var(--text);min-width:2.8em;text-align:center}
+.spv-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:1.4rem 1rem 4rem;display:flex;justify-content:center;align-items:flex-start;background:var(--cream)}
+.spv .spv-frame{width:100%;margin:0;min-height:0;zoom:var(--spz,1);transition:max-width .25s}
+.spv[data-dev="tablet"] .spv-frame{max-width:640px!important}
+.spv[data-dev="phone"] .spv-frame{max-width:390px!important;padding:1.7rem 1.25rem 2.4rem;border:8px solid color-mix(in srgb,var(--brown) 82%,#000)!important;border-radius:30px!important;box-shadow:var(--shadow)!important}
+html[data-theme="dark"] .spv[data-dev="phone"] .spv-frame{border-color:#3a2d1e!important}
+.spv[data-dev="phone"] .chapter-title-input{font-size:1.6rem}
+#spv-body{min-height:0}
+#spv-body:empty::before{content:'Nothing written in this chapter yet.';color:var(--muted);font-style:italic;opacity:.7}
+@media (max-width:1099px){#spv-mode{display:none}}
+@media (max-width:767px){
+  .spv-btn span{display:none}.spv-btn{padding:.5rem .65rem}
+  #spv-dev,.spv-dv{display:none}
+  .spv-scroll{padding:1rem .6rem 3rem}
+  .spv .spv-frame{max-width:none!important}
+}
+@media (prefers-reduced-motion:reduce){.spv .spv-frame{transition:none}}
 </style>
 </head>
 <body>
@@ -1303,6 +1505,39 @@ body[data-ed-lh="roomy"] #editor{line-height:2.3}
     <button class="ws-tab" role="tab" id="tab-story" aria-selected="true" type="button">Story</button>
     <button class="ws-tab" role="tab" id="tab-blogs" aria-selected="false" type="button">Blogs</button>
   </div>
+  <div class="sf-wrap" id="sf-wrap">
+    <button class="sf-btn" id="sf-btn" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="sf-pop">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z"/><path d="M12 6v14"/></svg>
+      <span class="sf-lbl">Story format</span><span id="sf-cur">Modern</span>
+      <svg class="sf-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="sf-pop" id="sf-pop" role="dialog" aria-label="Story format">
+      <div class="sf-head"><b>Story format</b><span>How your pages look</span><button type="button" class="sf-x" id="sf-x" aria-label="Close">✕</button></div>
+      <div class="sf-list" id="sf-list" role="listbox" aria-label="Story formats">
+        <button type="button" class="sf-opt" role="option" data-f="modern" aria-selected="true">
+          <span class="sf-th sf-th-modern" aria-hidden="true"><i></i><p>The lamp guttered. Mara counted the steps again, and the stairs counted back.</p><p>Nobody had come down in years.</p></span>
+          <span class="sf-txt"><b>Modern</b><small>Clean serif, spaced paragraphs. Easy on the eyes for any genre.</small></span><span class="sf-tick">✓</span></button>
+        <button type="button" class="sf-opt" role="option" data-f="classic" aria-selected="false">
+          <span class="sf-th sf-th-classic" aria-hidden="true"><i></i><p>The lamp guttered. Mara counted the steps again, and the stairs counted back.</p><p>Nobody had come down in years.</p></span>
+          <span class="sf-txt"><b>Classic Novel</b><small>Justified text, indented paragraphs, a drop cap and a centred chapter heading.</small></span><span class="sf-tick">✓</span></button>
+        <button type="button" class="sf-opt" role="option" data-f="manuscript" aria-selected="false">
+          <span class="sf-th sf-th-manuscript" aria-hidden="true"><i></i><p>The lamp guttered. Mara counted the steps again, and the stairs counted back.</p></span>
+          <span class="sf-txt"><b>Manuscript</b><small>Typewriter face, double spacing. The standard look for submitting to editors.</small></span><span class="sf-tick">✓</span></button>
+        <button type="button" class="sf-opt" role="option" data-f="journal" aria-selected="false">
+          <span class="sf-th sf-th-journal" aria-hidden="true"><i></i><p>The lamp guttered. Mara counted the steps again, and the stairs counted back. Nobody had come down in years.</p></span>
+          <span class="sf-txt"><b>Journal</b><small>Handwriting on ruled paper. Perfect for diaries, letters and first-person tales.</small></span><span class="sf-tick">✓</span></button>
+        <button type="button" class="sf-opt" role="option" data-f="verse" aria-selected="false">
+          <span class="sf-th sf-th-verse" aria-hidden="true"><i></i><p>The lamp guttered,<br>and the stairs<br>counted back.</p><p>Nobody had come down<br>in years.</p></span>
+          <span class="sf-txt"><b>Verse</b><small>Centred italic lines with room to breathe. For poems, songs and lyrical prose.</small></span><span class="sf-tick">✓</span></button>
+      </div>
+      <p class="sf-foot">Your words don’t change, only the page around them. Each book remembers its own format.</p>
+    </div>
+  </div>
+  <button class="spv-btn" id="spv-btn" type="button" aria-pressed="false" aria-controls="spv" title="See your chapter the way readers will, on desktop, tablet or phone">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span>Preview</span>
+  </button>
+  <div class="sf-scrim" id="sf-scrim"></div>
   <div class="ws-scrim" id="ws-scrim" hidden></div>
   <div class="ws-style-wrap">
   <button class="ws-style-btn" id="ws-style-btn" type="button" aria-expanded="false" aria-controls="ws-tools">
@@ -1542,7 +1777,8 @@ body[data-ed-lh="roomy"] #editor{line-height:2.3}
       <p class="stp-fine">Typeface, size and spacing only change how this page looks to you while you write. Readers choose their own.</p>
     </div>
 
-    <!-- Editor -->
+    <!-- Editor + story preview -->
+    <div class="story-stage" id="story-stage" data-view="edit">
     <div class="editor-wrap">
       <div class="editor-inner">
         <div class="chapter-head">
@@ -1554,6 +1790,36 @@ body[data-ed-lh="roomy"] #editor{line-height:2.3}
           data-placeholder="Begin your story here… Let the words flow."
           spellcheck="true"></div>
       </div>
+    </div>
+      <section class="spv" id="spv" data-dev="desktop" aria-label="Story preview" hidden>
+        <div class="spv-bar">
+          <b>Preview</b>
+          <div class="vw-seg" id="spv-mode" role="group" aria-label="Preview layout">
+            <button type="button" data-v="preview" class="on" aria-pressed="true" title="Just the preview">Preview</button>
+            <button type="button" data-v="split" aria-pressed="false" title="Editor and live preview together">Side by side</button>
+          </div>
+          <div class="vw-seg" id="spv-dev" role="group" aria-label="Preview device">
+            <button type="button" data-v="desktop" class="on" aria-pressed="true" title="Wide screen">Desktop</button>
+            <button type="button" data-v="tablet" aria-pressed="false" title="Tablet width">Tablet</button>
+            <button type="button" data-v="phone" aria-pressed="false" title="Phone width">Phone</button>
+          </div>
+          <div class="spv-ch" role="group" aria-label="Chapter">
+            <button type="button" id="spv-prev" aria-label="Previous chapter" title="Previous chapter">‹</button>
+            <select id="spv-ch" aria-label="Chapter to preview"></select>
+            <button type="button" id="spv-next" aria-label="Next chapter" title="Next chapter">›</button>
+          </div>
+          <div class="spv-zm" role="group" aria-label="Text size">
+            <button type="button" id="spv-zm-" aria-label="Smaller text" title="Smaller text">A−</button><output id="spv-zv">100%</output><button type="button" id="spv-zm+" aria-label="Larger text" title="Larger text">A+</button>
+          </div>
+          <button type="button" class="spv-th" id="spv-theme" aria-label="Switch light or dark" title="Switch between light and dark"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+          <span class="sp"></span>
+          <button type="button" class="spv-x" id="spv-exit">Back to editing</button>
+        </div>
+        <div class="spv-scroll" id="spv-scroll"><article class="editor-inner spv-frame" id="spv-frame">
+          <div class="chapter-head"><div class="chapter-kicker" id="spv-kicker"></div><div class="chapter-title-input" id="spv-title"></div></div>
+          <div id="spv-body"></div>
+        </article></div>
+      </section>
     </div>
 
     <!-- Footer -->
@@ -3074,7 +3340,7 @@ document.getElementById('book-select').addEventListener('change', async function
 
   function showTabs() {
     const both = ctype() === 'both';
-    const bar = $('ws-tabs'), on = both || bloggerOnly();
+    const bar = $('ws-tabs'), on = true;   // everyone gets the ribbon (Story format lives there)
     bar.hidden = !on; bar.classList.toggle('show', on); $('ws-tabset').hidden = !both;
     if (bloggerOnly()) setTab('blogs'); else if (!both) setTab('story');
   }
@@ -4318,6 +4584,434 @@ document.getElementById('book-select').addEventListener('change', async function
   function place() { (mq.matches ? ribbon : bar).appendChild(acts); }
   place();
   if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+})();
+</script>
+<script>
+/* ── STORY STUDIO ─ cast & places, chapter notes, style check, writing sprints, read aloud ── */
+(function () {
+  const $ = id => document.getElementById(id);
+  const ed = $('editor'), area = document.querySelector('.editor-area');
+  if (!ed || !area) return;
+  const toolbar = area.querySelector('.toolbar'), group = toolbar && toolbar.querySelector('[aria-label="Story tools"]'), foot = area.querySelector('.editor-footer');
+  if (!group) return;
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const bookId = () => (typeof currentBook !== 'undefined' && currentBook && currentBook.id) || 'new';
+  const plainOf = h => String(h || '').replace(/<(br|\/p|\/div|\/h[1-6]|\/li)[^>]*>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ');
+  const chText = i => i === activeChapterIdx ? ed.innerText : plainOf(chapters[i] && chapters[i].content);
+  const nWords = t => (typeof countWords === 'function') ? countWords(t) : (String(t).trim().match(/\S+/g) || []).length;
+  const liveTotal = () => chapters.reduce((a, ch, i) => a + (i === activeChapterIdx ? nWords(ed.innerText) : (ch.words || nWords(plainOf(ch.content)))), 0);
+
+  /* ── per-book notes, kept on this device ── */
+  let bible = { cast: [], places: [] }, bibleK = null, meta = {}, metaK = null;
+  function getBible() {
+    const k = 'ink-bible-' + bookId();
+    if (k !== bibleK) {
+      if (bibleK === 'ink-bible-new' && !LS.get(k, null)) LS.set(k, bible);          // a new book just got its id: keep what was written
+      bibleK = k; bible = LS.get(k, null) || { cast: [], places: [] };
+      bible.cast = bible.cast || []; bible.places = bible.places || [];
+    }
+    return bible;
+  }
+  const saveBible = () => LS.set(bibleK, bible);
+  function getMeta() {
+    const k = 'ink-chmeta-' + bookId();
+    if (k !== metaK) { if (metaK === 'ink-chmeta-new' && !LS.get(k, null)) LS.set(k, meta); metaK = k; meta = LS.get(k, null) || {}; }
+    return meta;
+  }
+  const saveMeta = () => LS.set(metaK, meta);
+  const chKey = i => { const ch = chapters[i]; return String(ch ? (ch.id || 'n' + ch.chapter_number) : i); };
+  function cm(i) { const m = getMeta(), k = chKey(i); return m[k] || (m[k] = { sum: '', st: 'draft', tg: 0 }); }
+
+  /* ── caret memory, so “Insert name” lands where you were typing ── */
+  let lastRange = null;
+  document.addEventListener('selectionchange', () => { const s = getSelection(); if (s.rangeCount && ed.contains(s.anchorNode)) lastRange = s.getRangeAt(0).cloneRange(); });
+  function insertAtCaret(t) {
+    ed.focus();
+    if (lastRange) { const s = getSelection(); s.removeAllRanges(); s.addRange(lastRange); }
+    document.execCommand('insertText', false, t);
+  }
+
+  /* ── toolbar buttons and the drawer ── */
+  const ICON = (p) => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  group.insertAdjacentHTML('beforeend',
+    '<button class="tool-btn tool-btn-wide" id="sx-open" type="button" title="Story notes: characters, places, chapter notes, checks and sprints" aria-label="Story notes" aria-expanded="false" aria-haspopup="dialog">' + ICON('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>') + '<span class="sx-l">&nbsp;Notes</span></button>' +
+    '<button class="tool-btn tool-btn-wide" id="sx-listen" type="button" title="Read aloud (your selection, or the whole chapter)" aria-label="Read aloud" aria-pressed="false">' + ICON('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>') + '<span class="sx-l">&nbsp;Listen</span></button>');
+  area.insertAdjacentHTML('beforeend', '<aside class="sx-drawer" id="sx" aria-label="Story notes" hidden><div class="sx-head"><div class="sx-tabs" id="sx-tabs" role="tablist" aria-label="Story notes"></div><button class="stp-ic" id="sx-x" type="button" aria-label="Close">&#10005;</button></div><div class="sx-body" id="sx-body"></div></aside>');
+  if (foot) { const hint = foot.querySelector('.editor-hint'); const chip = document.createElement('button'); chip.className = 'st-goal'; chip.id = 'sx-spr'; chip.type = 'button'; chip.hidden = true; chip.title = 'Writing sprint'; chip.innerHTML = '<span id="sx-spr-t"></span>'; foot.insertBefore(chip, hint || null); }
+
+  const TABS = [['cast', 'Cast'], ['places', 'Places'], ['chapter', 'Chapter'], ['check', 'Check'], ['sprint', 'Sprint']];
+  let tab = LS.get('ink-sx-tab', 'cast'), isOpen = false, lastIdx = -1, lastBook = null;
+  if (!TABS.some(t => t[0] === tab)) tab = 'cast';
+  function place() {
+    const wide = matchMedia('(min-width:768px)').matches, d = $('sx');
+    d.style.top = wide ? (toolbar.offsetTop + toolbar.offsetHeight) + 'px' : '';
+    d.style.setProperty('--sx-b', (wide && foot ? foot.offsetHeight : 0) + 'px');
+  }
+  function openSx(t) { if (t) tab = t; place(); $('sx').hidden = false; $('sx-open').setAttribute('aria-expanded', 'true'); isOpen = true; lastIdx = activeChapterIdx; lastBook = bookId(); render(); }
+  function closeSx() { $('sx').hidden = true; $('sx-open').setAttribute('aria-expanded', 'false'); isOpen = false; }
+  $('sx-open').addEventListener('click', () => isOpen ? closeSx() : openSx());
+  $('sx-x').addEventListener('click', () => { closeSx(); $('sx-open').focus(); });
+  $('sx-tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; LS.set('ink-sx-tab', tab); render(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen && $('st-fp').hidden && $('st-pp').hidden) { closeSx(); $('sx-open').focus(); } });
+  addEventListener('resize', () => { if (isOpen) place(); });
+
+  /* ── names ── */
+  const ROLES = ['Lead', 'Antagonist', 'Supporting', 'Minor'];
+  const NAMES = {
+    'Igbo': [['Chidi', 'Ngozi', 'Emeka', 'Adaeze', 'Obinna', 'Chioma', 'Ifeanyi', 'Nneka', 'Uchenna', 'Amaka', 'Kelechi', 'Ebube'], ['Okafor', 'Nwosu', 'Eze', 'Obi', 'Okonkwo', 'Chukwu', 'Nwankwo', 'Okeke', 'Ibe', 'Anyanwu']],
+    'Yoruba': [['Tunde', 'Folake', 'Ayo', 'Yetunde', 'Kunle', 'Bisi', 'Segun', 'Funmilayo', 'Femi', 'Damilola', 'Tolu', 'Sade'], ['Adeyemi', 'Ogunleye', 'Balogun', 'Adebayo', 'Oladipo', 'Akinwale', 'Olawale', 'Fashola', 'Adeleke', 'Ojo']],
+    'Hausa': [['Musa', 'Aisha', 'Ibrahim', 'Fatima', 'Yusuf', 'Zainab', 'Abubakar', 'Hauwa', 'Sani', 'Maryam'], ['Bello', 'Danjuma', 'Abdullahi', 'Garba', 'Lawal', 'Suleiman', 'Yakubu', 'Usman', 'Shehu', 'Aliyu']],
+    'English': [['James', 'Eleanor', 'Henry', 'Charlotte', 'Oliver', 'Margaret', 'Arthur', 'Beatrice', 'Edmund', 'Clara'], ['Hale', 'Whitmore', 'Ashford', 'Calloway', 'Thorne', 'Blackwood', 'Fairfax', 'Hartley', 'Sinclair', 'Wren']],
+    'Spanish': [['Mateo', 'Luc\u00eda', 'Diego', 'Valentina', 'Javier', 'Camila', 'Rafael', 'Isabella', 'Andr\u00e9s', 'Elena'], ['Garc\u00eda', 'Morales', 'Vargas', 'Castillo', 'Rivera', 'Navarro', 'Delgado', 'Ortega', 'Salazar', 'Rojas']],
+    'French': [['\u00c9tienne', 'Camille', 'Lucien', 'Margaux', 'Th\u00e9o', 'Colette', 'Baptiste', 'Odette', 'Julien', '\u00c9loise'], ['Laurent', 'Moreau', 'Dubois', 'Fontaine', 'Girard', 'Lef\u00e8vre', 'Marchand', 'Renard', 'Beaumont', 'Chevalier']],
+    'Arabic': [['Omar', 'Layla', 'Karim', 'Samira', 'Tariq', 'Noor', 'Idris', 'Yasmin', 'Khalid', 'Salma'], ['Haddad', 'Nasser', 'Mansour', 'Farouk', 'Rahman', 'Saleh', 'Khoury', 'Amin', 'Said', 'Aziz']],
+    'Japanese': [['Haru', 'Sakura', 'Ren', 'Yuki', 'Kenji', 'Aiko', 'Takumi', 'Hana', 'Daichi', 'Mio'], ['Tanaka', 'Sato', 'Mori', 'Kobayashi', 'Nakamura', 'Hayashi', 'Ito', 'Fujita', 'Okada', 'Shimizu']],
+    'Fantasy': [['Aelwyn', 'Kaelith', 'Thorne', 'Isolde', 'Varyn', 'Seraphine', 'Draven', 'Lyra', 'Orin', 'Zephyra'], ['Stormvale', 'Ashenhollow', 'Brightwater', 'Duskmoor', 'Ironwood', 'Silverfen', 'Nightbloom', 'Emberfall', 'Moonreach', 'Starhaven']]
+  };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function suggestNames(origin) {
+    const [f, l] = NAMES[origin] || NAMES.English, out = new Set();
+    for (let n = 0; n < 40 && out.size < 10; n++) out.add(pick(f) + ' ' + pick(l));
+    return Array.from(out);
+  }
+
+  /* ── views ── */
+  function mentions(name) {
+    const tok = String(name || '').trim().split(/\s+/)[0];
+    if (!tok || tok.length < 2) return '';
+    let re; try { re = new RegExp('(?<![\\p{L}\\p{N}])' + tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'giu'); } catch (e) { return ''; }
+    let n = 0; chapters.forEach((ch, i) => { n += (chText(i).match(re) || []).length; });
+    return n ? 'Appears ' + n + '\u00d7' : 'Not in the story yet';
+  }
+  function listView(kind) {
+    const arr = getBible()[kind], cast = kind === 'cast';
+    const cards = arr.map(x => '<div class="sx-card" data-id="' + x.id + '"><input type="text" data-f="name" value="' + esc(x.name) + '" placeholder="' + (cast ? 'Character name' : 'Place name') + '" aria-label="Name" maxlength="80"/>' +
+      (cast ? '<select data-f="role" aria-label="Role">' + ROLES.map(r => '<option' + (x.role === r ? ' selected' : '') + '>' + r + '</option>').join('') + '</select>' : '') +
+      '<textarea data-f="note" rows="3" placeholder="' + (cast ? 'Looks, voice, what they want, what they fear\u2026' : 'What it looks, sounds and feels like\u2026') + '" aria-label="Notes">' + esc(x.note) + '</textarea>' +
+      '<div class="sx-foot"><span class="sx-ment">' + mentions(x.name) + '</span><span><button class="btn-sm btn-outline-sm" data-a="ins" type="button">Insert name</button><button class="stp-ic" data-a="del" type="button" aria-label="Delete" title="Delete">&#10005;</button></span></div></div>').join('');
+    const names = cast ? '<div class="sx-names"><div class="sx-h">Need a name?</div><div class="sx-row"><select id="sx-origin" aria-label="Where the name is from">' + Object.keys(NAMES).map(o => '<option' + (o === LS.get('ink-sx-origin', 'Igbo') ? ' selected' : '') + '>' + o + '</option>').join('') + '</select><button class="btn-sm btn-outline-sm" data-a="gen" type="button">Suggest</button></div><div class="sx-chips" id="sx-names"></div><p class="sx-note">Tap a name to add it as a new character.</p></div>' : '';
+    return '<button class="btn-sm btn-brown-sm sx-add" data-a="add" type="button">+ Add ' + (cast ? 'character' : 'place') + '</button>' +
+      (cards || '<p class="sx-empty">' + (cast ? 'Keep your characters here so names, looks and motives stay consistent across chapters.' : 'Keep your settings here: towns, rooms, worlds.') + '</p>') + names +
+      '<p class="sx-note">Notes stay on this device and are not published.</p>';
+  }
+  const STATUS = [['idea', 'Idea'], ['draft', 'Drafting'], ['rev', 'Revising'], ['done', 'Done']];
+  function chapterView() {
+    const i = activeChapterIdx, ch = chapters[i];
+    if (!ch) return '<p class="sx-empty">Open a chapter to add notes.</p>';
+    const m = cm(i), w = nWords(ed.innerText);
+    const outline = chapters.map((c, j) => '<button class="sx-ol' + (j === i ? ' on' : '') + '" data-a="jump" data-i="' + j + '" type="button"><span class="sx-dot st-' + cm(j).st + '"></span><span class="t">' + (j + 1) + '. ' + esc(j === i ? ($('chapter-title') && $('chapter-title').value) || c.title || 'Untitled' : c.title || 'Untitled') + '</span><span class="w">' + (j === i ? w : (c.words || nWords(plainOf(c.content)))).toLocaleString() + '</span></button>').join('');
+    return '<div class="sx-sec"><div class="sx-h">Chapter ' + (i + 1) + ' summary</div><textarea data-f="sum" rows="3" placeholder="What happens? Who wants what? What changes by the end?" aria-label="Chapter summary">' + esc(m.sum) + '</textarea></div>' +
+      '<div class="sx-sec"><div class="sx-h">Status</div><div class="stp-seg" role="group" aria-label="Chapter status">' + STATUS.map(s => '<button type="button" data-a="st" data-v="' + s[0] + '" aria-pressed="' + (m.st === s[0]) + '">' + s[1] + '</button>').join('') + '</div></div>' +
+      '<div class="sx-sec"><div class="sx-h"><span>Word target</span><span id="sx-pt"></span></div><div class="sx-row"><input type="number" data-f="tg" min="0" max="50000" step="100" inputmode="numeric" value="' + (m.tg || '') + '" placeholder="e.g. 2000" aria-label="Word target for this chapter"/></div><div class="sx-bar"><i id="sx-pb"></i></div></div>' +
+      '<div class="sx-sec"><div class="sx-h">Outline</div>' + outline + '</div>';
+  }
+  function paintProg() {
+    const m = cm(activeChapterIdx), w = nWords(ed.innerText), pt = $('sx-pt'), pb = $('sx-pb'); if (!pt || !pb) return;
+    pt.textContent = m.tg ? w.toLocaleString() + ' / ' + m.tg.toLocaleString() : w.toLocaleString() + ' words';
+    pb.style.width = m.tg ? Math.min(100, Math.round(w / m.tg * 100)) + '%' : '0';
+  }
+
+  /* style check */
+  const STOP = new Set('about above after again against also always another because been before being between both could does doing down during each from further have having here himself herself into itself like made make many more most much must myself once only other over same should some such than that their theirs them then there these they this those through under until want were what when where which while whom will with would your yours yourself said says know back still even came come went going gone take took'.split(' '));
+  const NOT_ADV = new Set('only family early lonely friendly lovely holy ugly silly belly bully jelly rely reply supply apply july daily likely lively deadly elderly orderly assembly butterfly monopoly anomaly italy ally rally tally folly jolly curly surly lily billy willy molly sally holly emily'.split(' '));
+  const FILLER = ['just', 'very', 'really', 'quite', 'rather', 'suddenly', 'actually', 'simply', 'somehow', 'almost', 'basically', 'literally', 'seemed'];
+  const chips = list => list.length ? '<div class="sx-chips">' + list.map(([w, n]) => '<button class="sx-term" type="button" data-a="term" data-q="' + esc(w) + '">' + esc(w) + '<b>' + n + '</b></button>').join('') + '</div>' : '<p class="sx-note">Nothing stands out. Nice.</p>';
+  function checkView() {
+    const text = ed.innerText.replace(/\u00a0/g, ' ').trim();
+    if (nWords(text) < 30) return '<p class="sx-empty">Write a little more (around 30 words) and this chapter check will have something to say.</p>';
+    const words = text.toLowerCase().match(/[a-z\u00e0-\u00ff']+/g) || [], all = {};
+    words.forEach(w => { all[w] = (all[w] || 0) + 1; });
+    const sents = (text.replace(/\s+/g, ' ').match(/[^.!?\u2026]+[.!?\u2026]+["\u201d\u2019')\]]*|[^.!?\u2026]+$/g) || []).map(s => s.trim()).filter(Boolean);
+    const lens = sents.map(s => (s.match(/\S+/g) || []).length), avg = lens.length ? Math.round(lens.reduce((a, b) => a + b, 0) / lens.length) : 0;
+    const dia = Math.round(((text.match(/[\u201c"][^\u201d"\n]{1,400}[\u201d"]/g) || []).join('').length) / text.length * 100);
+    const rep = Object.entries(all).filter(([w, n]) => w.length >= 4 && !STOP.has(w) && n >= Math.max(4, Math.round(words.length * .006))).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const adv = Object.entries(all).filter(([w]) => /^[a-z]{3,}ly$/.test(w) && !NOT_ADV.has(w)).sort((a, b) => b[1] - a[1]), advN = adv.reduce((a, [, n]) => a + n, 0);
+    const fill = FILLER.filter(w => all[w]).map(w => [w, all[w]]).sort((a, b) => b[1] - a[1]);
+    const long = sents.map((s, i) => [s, lens[i]]).filter(([, n]) => n > 35).slice(0, 5);
+    return '<div class="sx-grid"><div class="sx-stat"><b>' + words.length.toLocaleString() + '</b><span>words</span></div><div class="sx-stat"><b>' + avg + '</b><span>words per sentence</span></div><div class="sx-stat"><b>' + sents.length + '</b><span>sentences</span></div><div class="sx-stat"><b>' + dia + '%</b><span>dialogue</span></div></div>' +
+      '<div class="sx-sec"><div class="sx-h"><span>Repeated words</span></div>' + chips(rep) + '<p class="sx-note">Tap a word to find it in the chapter.</p></div>' +
+      '<div class="sx-sec"><div class="sx-h"><span>Adverbs (-ly)</span><span>' + advN + '</span></div>' + chips(adv.slice(0, 8)) + '<p class="sx-note">Many can go, or become a stronger verb.</p></div>' +
+      '<div class="sx-sec"><div class="sx-h"><span>Filler words</span></div>' + chips(fill) + '</div>' +
+      '<div class="sx-sec"><div class="sx-h"><span>Long sentences</span><span>' + long.length + '</span></div>' + (long.length ? long.map(([s, n]) => '<button class="sx-ol" type="button" data-a="term" data-q="' + esc(s.split(/\s+/).slice(0, 5).join(' ').replace(/[^\w\s\u00c0-\u00ff'-]/g, '')) + '"><span class="t">' + esc(s.slice(0, 70)) + '\u2026</span><span class="w">' + n + ' w</span></button>').join('') : '<p class="sx-note">None over 35 words.</p>') + '</div>' +
+      '<button class="btn-sm btn-outline-sm sx-add" data-a="recheck" type="button">Check again</button>';
+  }
+
+  /* sprint */
+  let spr = null, sprTimer = 0, spMin = LS.get('ink-sx-min', 15);
+  const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  const sprAdded = () => spr ? Math.max(0, liveTotal() - spr.base) : 0;
+  function paintSpr() {
+    const chip = $('sx-spr'); if (!chip) return;
+    chip.hidden = !spr;
+    if (!spr) return;
+    $('sx-spr-t').textContent = 'Sprint ' + clock(spr.end - Date.now()) + ' \u00b7 +' + sprAdded().toLocaleString();
+    const big = $('sx-clock'); if (big) { big.textContent = clock(spr.end - Date.now()); const a = $('sx-added'); if (a) a.textContent = '+' + sprAdded().toLocaleString() + ' words so far'; }
+  }
+  function endSprint(done) {
+    if (!spr) return;
+    const w = sprAdded(), m = spr.mins; clearInterval(sprTimer); spr = null;
+    const rec = LS.get('ink-sx-last', null), best = rec && rec.best || 0;
+    LS.set('ink-sx-last', { w, m, best: Math.max(best, w), d: new Date().toLocaleDateString('en-CA') });
+    paintSpr(); if (isOpen && tab === 'sprint') render();
+    if (done) showToast('Sprint done: +' + w.toLocaleString() + ' words in ' + m + ' min');
+  }
+  function startSprint(m) {
+    m = Math.max(1, Math.min(180, m || 15)); spMin = m; LS.set('ink-sx-min', m);
+    spr = { end: Date.now() + m * 60000, base: liveTotal(), mins: m };
+    clearInterval(sprTimer); sprTimer = setInterval(() => { if (!spr) return; if (Date.now() >= spr.end) endSprint(true); else paintSpr(); }, 1000);
+    paintSpr(); if (isOpen) render(); ed.focus();
+  }
+  function sprintView() {
+    if (spr) return '<div class="sx-clock" id="sx-clock" role="timer">' + clock(spr.end - Date.now()) + '</div><p class="sx-note" id="sx-added" style="text-align:center">+' + sprAdded().toLocaleString() + ' words so far</p><button class="btn-sm btn-outline-sm sx-add" data-a="sp-stop" type="button">Stop sprint</button>';
+    const last = LS.get('ink-sx-last', null);
+    return '<div class="sx-sec"><div class="sx-h">How long?</div><div class="sx-seg2">' + [10, 15, 25, 45].map(n => '<button class="sx-chip" type="button" data-a="sp-pick" data-v="' + n + '" aria-pressed="' + (spMin === n) + '"' + (spMin === n ? ' style="border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,transparent)"' : '') + '>' + n + ' min</button>').join('') + '</div><div class="sx-row"><input type="number" id="sx-custom" min="1" max="180" inputmode="numeric" value="' + spMin + '" aria-label="Minutes"/><span class="sx-note">minutes</span></div></div>' +
+      '<button class="btn-sm btn-brown-sm sx-add" data-a="sp-start" type="button">Start sprint</button>' +
+      '<p class="sx-note">Write without stopping or editing. Your word count and a timer stay in the footer while it runs.</p>' +
+      (last ? '<div class="sx-stat"><b>+' + (last.w || 0).toLocaleString() + ' words</b><span>last sprint (' + last.m + ' min) \u00b7 best ' + (last.best || 0).toLocaleString() + '</span></div>' : '');
+  }
+
+  function render() {
+    $('sx-tabs').innerHTML = TABS.map(t => '<button class="sx-tab" type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === tab) + '">' + t[1] + '</button>').join('');
+    $('sx-body').innerHTML = tab === 'cast' ? listView('cast') : tab === 'places' ? listView('places') : tab === 'chapter' ? chapterView() : tab === 'check' ? checkView() : sprintView();
+    if (tab === 'chapter') paintProg();
+    $('sx-body').scrollTop = 0;
+  }
+
+  /* ── interactions ── */
+  function findFor(q) {
+    closeSx(); const fp = $('st-fp'); if (fp.hidden) $('st-find').click();
+    const inp = $('sf-q'); inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus();
+  }
+  $('sx-body').addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a, card = b.closest('.sx-card'), data = getBible();
+    const item = card && data[tab] && data[tab].find(x => x.id === card.dataset.id);
+    if (a === 'add') { data[tab].push({ id: uid(), name: '', role: 'Supporting', note: '' }); saveBible(); render(); const ins = $('sx-body').querySelectorAll('.sx-card input[data-f="name"]'); if (ins.length) { const el = ins[ins.length - 1]; el.focus(); el.scrollIntoView({ block: 'center' }); } }
+    else if (a === 'del' && item) { if (confirm('Delete ' + (item.name || 'this entry') + '?')) { data[tab] = data[tab].filter(x => x !== item); saveBible(); render(); } }
+    else if (a === 'ins' && item) { if (item.name.trim()) insertAtCaret(item.name.trim()); else showToast('Give it a name first'); }
+    else if (a === 'gen') { const o = $('sx-origin').value; LS.set('ink-sx-origin', o); $('sx-names').innerHTML = suggestNames(o).map(n => '<button class="sx-chip" type="button" data-a="pick" data-n="' + esc(n) + '">' + esc(n) + '</button>').join(''); }
+    else if (a === 'pick') { data.cast.push({ id: uid(), name: b.dataset.n, role: 'Supporting', note: '' }); saveBible(); showToast('Added ' + b.dataset.n); render(); }
+    else if (a === 'st') { cm(activeChapterIdx).st = b.dataset.v; saveMeta(); render(); }
+    else if (a === 'jump') { const it = document.querySelector('.chapter-item[data-idx="' + b.dataset.i + '"]'); if (it) it.click(); setTimeout(() => { lastIdx = activeChapterIdx; if (isOpen) render(); }, 120); }
+    else if (a === 'term') findFor(b.dataset.q);
+    else if (a === 'recheck') render();
+    else if (a === 'sp-pick') { spMin = parseInt(b.dataset.v, 10) || 15; LS.set('ink-sx-min', spMin); render(); }
+    else if (a === 'sp-start') startSprint(parseInt(($('sx-custom') || {}).value, 10) || spMin);
+    else if (a === 'sp-stop') endSprint(false);
+  });
+  $('sx-body').addEventListener('input', e => {
+    const f = e.target.dataset.f; if (!f) return;
+    const card = e.target.closest('.sx-card');
+    if (card) { const x = getBible()[tab].find(r => r.id === card.dataset.id); if (x) { x[f] = e.target.value; saveBible(); } return; }
+    if (tab === 'chapter') { const m = cm(activeChapterIdx); if (f === 'sum') m.sum = e.target.value; if (f === 'tg') { m.tg = Math.max(0, parseInt(e.target.value, 10) || 0); paintProg(); } saveMeta(); }
+  });
+  $('sx-body').addEventListener('change', e => {
+    if (e.target.dataset.f !== 'name') return;
+    const card = e.target.closest('.sx-card'), el = card && card.querySelector('.sx-ment'), x = card && getBible()[tab].find(r => r.id === card.dataset.id);
+    if (el && x) el.textContent = mentions(x.name);
+  });
+  $('sx-spr').addEventListener('click', () => openSx('sprint'));
+
+  /* keep the drawer in step with the editor */
+  const prevUpdate = window.updateChapterWordCount;
+  if (typeof prevUpdate === 'function') window.updateChapterWordCount = function () {
+    const r = prevUpdate.apply(this, arguments);
+    try { if (spr) paintSpr(); if (isOpen && tab === 'chapter') paintProg(); } catch (e) {}
+    return r;
+  };
+  setInterval(() => {
+    if (!isOpen) return;
+    if (bookId() !== lastBook) { lastBook = bookId(); render(); }
+    else if (activeChapterIdx !== lastIdx) { lastIdx = activeChapterIdx; if (tab === 'chapter' || tab === 'check') render(); }
+  }, 600);
+
+  /* ── read aloud ── */
+  const synth = window.speechSynthesis, lb = $('sx-listen');
+  let selText = '';
+  document.addEventListener('selectionchange', () => { const s = getSelection(); if (s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode) && ed.contains(s.focusNode)) selText = s.toString(); });
+  ed.addEventListener('mousedown', () => { selText = ''; });
+  function stopRead() { if (synth) synth.cancel(); lb.setAttribute('aria-pressed', 'false'); }
+  function startRead() {
+    const t = (selText || ed.innerText).replace(/\s+/g, ' ').trim();
+    if (!t) { showToast('Nothing to read yet'); return; }
+    const parts = [], raw = t.match(/[^.!?\u2026]+[.!?\u2026]*["\u201d\u2019')\]]*\s*/g) || [t];
+    let cur = ''; raw.forEach(p => { if ((cur + p).length > 220 && cur) { parts.push(cur); cur = p; } else cur += p; }); if (cur) parts.push(cur);
+    synth.cancel(); lb.setAttribute('aria-pressed', 'true');
+    parts.forEach((p, k) => { const u = new SpeechSynthesisUtterance(p); u.lang = document.documentElement.lang || 'en'; if (k === parts.length - 1) u.onend = () => lb.setAttribute('aria-pressed', 'false'); u.onerror = () => lb.setAttribute('aria-pressed', 'false'); synth.speak(u); });
+  }
+  if (!synth) lb.hidden = true;
+  else {
+    lb.addEventListener('click', () => lb.getAttribute('aria-pressed') === 'true' ? stopRead() : startRead());
+    addEventListener('pagehide', () => synth.cancel());
+  }
+})();
+</script>
+<script>
+/* Story format: Modern / Classic Novel / Manuscript / Journal / Verse.
+   Chosen in the ribbon, remembered per book on this device and, when the books table has a
+   story_format column, saved with the book so readers see it too. */
+(function(){
+  const $ = id => document.getElementById(id);
+  const FORMATS = { modern:'Modern', classic:'Classic Novel', manuscript:'Manuscript', journal:'Journal', verse:'Verse' };
+  const btn = $('sf-btn'), pop = $('sf-pop'), scrim = $('sf-scrim');
+  if (!btn || !pop) return;
+  let cur = 'modern';
+  const key = b => 'ink-sf-' + (b && b.id ? b.id : 'new');
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  function apply(f) {
+    if (!FORMATS[f]) f = 'modern';
+    cur = f;
+    document.body.setAttribute('data-sf', f);
+    $('sf-cur').textContent = FORMATS[f];
+    pop.querySelectorAll('.sf-opt').forEach(o => o.setAttribute('aria-selected', String(o.dataset.f === f)));
+  }
+  function forBook(book) {
+    let f = book && book.story_format;
+    if (!FORMATS[f]) f = get(key(book));
+    apply(FORMATS[f] ? f : 'modern');
+  }
+  function remember(f) {
+    if (typeof currentBook === 'undefined' || !currentBook) { set('ink-sf-new', f); return; }
+    set(key(currentBook), f);
+    if (currentBook.id && window._sb) {
+      try { window._sb.from('inkwell_books').update({ story_format: f }).eq('id', currentBook.id).then(() => {}, () => {}); } catch (e) {}
+    }
+  }
+  function open() { pop.classList.add('open'); scrim.classList.add('show'); btn.setAttribute('aria-expanded', 'true'); const s = pop.querySelector('.sf-opt[aria-selected="true"]'); if (s) s.focus({ preventScroll: true }); }
+  function close(back) { pop.classList.remove('open'); scrim.classList.remove('show'); btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus(); }
+
+  btn.addEventListener('click', () => pop.classList.contains('open') ? close() : open());
+  $('sf-x').addEventListener('click', () => close(true));
+  scrim.addEventListener('click', () => close());
+  document.addEventListener('mousedown', e => { if (pop.classList.contains('open') && !e.target.closest('#sf-wrap')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('open')) { close(true); e.stopImmediatePropagation(); } }, true);
+  pop.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const o = Array.from(pop.querySelectorAll('.sf-opt')), i = o.indexOf(document.activeElement);
+    if (i < 0) return; e.preventDefault();
+    o[(i + (e.key === 'ArrowDown' ? 1 : o.length - 1)) % o.length].focus();
+  });
+  $('sf-list').addEventListener('click', e => {
+    const o = e.target.closest('.sf-opt'); if (!o) return;
+    apply(o.dataset.f); remember(o.dataset.f);
+    if (typeof showToast === 'function') showToast(FORMATS[o.dataset.f] + ' format on');
+    close(true);
+  });
+
+  // follow the open book (wrap the page's own functions the way the other add-ons do)
+  const ob = window.openBook;
+  if (typeof ob === 'function') window.openBook = function (book) { const r = ob.apply(this, arguments); forBook(book); return r; };
+  const nb = window.initFreshBook;
+  if (typeof nb === 'function') window.initFreshBook = function () { const r = nb.apply(this, arguments); apply(get('ink-sf-new') || 'modern'); return r; };
+  // a brand-new book gets its own memory the moment it is first saved
+  const sv = window.saveAll;
+  if (typeof sv === 'function') window.saveAll = async function () {
+    const r = await sv.apply(this, arguments);
+    try { if (currentBook && currentBook.id && !get(key(currentBook))) { remember(cur); } } catch (e) {}
+    return r;
+  };
+  apply(get('ink-sf-new') || 'modern');
+})();
+</script>
+<script>
+/* Story preview: shows the open chapter the way readers will see it (with the chosen story format),
+   as a full preview or side by side with the editor, on a desktop, tablet or phone page. */
+(function(){
+  const $ = id => document.getElementById(id);
+  const btn = $('spv-btn'), stage = $('story-stage'), pv = $('spv'), body = $('spv-body'), ed = $('editor');
+  if (!btn || !stage || !pv || !ed) return;
+  let mode = 'edit', dev = 'desktop', zoom = 100, timer = null;
+
+  /* the preview wears exactly the editor's page styles: copy every "#editor …" rule once (so the two can't drift apart) */
+  (function mirror() {
+    const skip = /focus-mode|data-ed-|#editor:(focus|empty|has)|#editor::?(before|after)\b(?!.*hr)/;
+    function walk(rules, parent) {
+      Array.from(rules).forEach(r => {
+        if (r.type === 4) { try { walk(r.cssRules, r); } catch (e) {} }
+        else if (r.type === 1 && r.selectorText && /#editor(?![\w-])/.test(r.selectorText) && !skip.test(r.selectorText)) {
+          try { const host = parent || r.parentStyleSheet; host.insertRule(r.cssText.replace(/#editor(?![\w-])/g, '#spv-body'), host.cssRules.length); } catch (e) {}
+        }
+      });
+    }
+    Array.from(document.styleSheets).filter(s => { try { return s.cssRules && !s.href; } catch (e) { return false; } })
+      .forEach(s => { const n = s.cssRules.length; walk(Array.from(s.cssRules).slice(0, n), null); });
+  })();
+
+  function chapterList() { return (typeof chapters !== 'undefined' && chapters) ? chapters : []; }
+  function fillChapters() {
+    const sel = $('spv-ch'), list = chapterList(), at = typeof activeChapterIdx === 'number' ? activeChapterIdx : 0;
+    sel.innerHTML = list.map((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (c.chapter_number || i + 1) + '. ' + (i === at ? ($('chapter-title').value.trim() || c.title) : c.title) || ('Chapter ' + (i + 1)); return o.outerHTML; }).join('');
+    sel.value = String(at);
+    $('spv-prev').disabled = at <= 0; $('spv-next').disabled = at >= list.length - 1;
+  }
+  function render() {
+    const at = typeof activeChapterIdx === 'number' ? activeChapterIdx : 0, c = chapterList()[at];
+    $('spv-kicker').textContent = $('chapter-kicker').textContent;
+    $('spv-title').textContent = $('chapter-title').value.trim() || (c && c.title) || 'Untitled chapter';
+    body.innerHTML = typeof cleanStoryHTML === 'function' ? cleanStoryHTML(ed.innerHTML) : '';
+    body.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+    fillChapters();
+  }
+  function schedule() { if (mode === 'edit') return; clearTimeout(timer); timer = setTimeout(render, 250); }
+  function setMode(m) {
+    if (m === 'split' && innerWidth < 1100) m = 'preview';
+    mode = m; stage.dataset.view = m; pv.hidden = m === 'edit';
+    btn.setAttribute('aria-pressed', String(m !== 'edit'));
+    document.querySelectorAll('#spv-mode button').forEach(b => { const on = b.dataset.v === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    if (m !== 'edit') { render(); $('spv-scroll').scrollTop = 0; } else { try { ed.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function setDev(d) {
+    dev = d; pv.dataset.dev = d;
+    document.querySelectorAll('#spv-dev button').forEach(b => { const on = b.dataset.v === d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    try { localStorage.setItem('ink-spv-dev', d); } catch (e) {}
+  }
+  function setZoom(z) {
+    zoom = Math.max(80, Math.min(150, z)); pv.style.setProperty('--spz', zoom / 100);
+    $('spv-zv').textContent = zoom + '%'; $('spv-zm-').disabled = zoom <= 80; $('spv-zm+').disabled = zoom >= 150;
+  }
+  function goChapter(i) {
+    const list = chapterList(); if (i < 0 || i >= list.length || typeof loadChapter !== 'function') return;
+    if (i !== activeChapterIdx) {
+      saveCurrentChapterLocally(); activeChapterIdx = i; loadChapter(i);
+      if (typeof renderChapterList === 'function') renderChapterList();
+    }
+    render(); $('spv-scroll').scrollTop = 0;
+  }
+
+  btn.addEventListener('click', () => setMode(mode === 'edit' ? 'preview' : 'edit'));
+  $('spv-exit').addEventListener('click', () => setMode('edit'));
+  $('spv-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.v); });
+  $('spv-dev').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDev(b.dataset.v); });
+  $('spv-zm-').addEventListener('click', () => setZoom(zoom - 10));
+  $('spv-zm+').addEventListener('click', () => setZoom(zoom + 10));
+  $('spv-ch').addEventListener('change', e => goChapter(parseInt(e.target.value, 10)));
+  $('spv-prev').addEventListener('click', () => goChapter(activeChapterIdx - 1));
+  $('spv-next').addEventListener('click', () => goChapter(activeChapterIdx + 1));
+  $('spv-theme').addEventListener('click', () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark');
+    try { localStorage.setItem('ms_dark_mode', dark ? '0' : '1'); } catch (e) {}
+  });
+  ed.addEventListener('input', schedule);
+  $('chapter-title').addEventListener('input', schedule);
+  new MutationObserver(schedule).observe(ed, { childList: true });
+  new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ['data-sf'] });
+  window.addEventListener('resize', () => { if (mode === 'split' && innerWidth < 1100) setMode('preview'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && mode !== 'edit' && !document.querySelector('.sf-pop.open')) { setMode('edit'); e.stopImmediatePropagation(); } }, true);
+  // leaving the Story tab closes the preview
+  new MutationObserver(() => { if (document.body.classList.contains('blogs-mode') && mode !== 'edit') setMode('edit'); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  // keep it in step when the book changes
+  const ob = window.openBook;
+  if (typeof ob === 'function') window.openBook = function () { const r = ob.apply(this, arguments); schedule(); return r; };
+  try { const d = localStorage.getItem('ink-spv-dev'); if (/^(desktop|tablet|phone)$/.test(d)) setDev(d); } catch (e) {}
+  setZoom(100);
 })();
 </script>
 <script src="nav.js"></script>

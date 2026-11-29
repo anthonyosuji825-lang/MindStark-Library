@@ -777,6 +777,26 @@ html[data-theme="dark"] .btn-follow:hover,html[data-theme="dark"] .btn-follow.fo
   .story-sidebar{order:3;margin-bottom:2.5rem}
   .story-grid>div:first-child>.section:nth-child(3){order:4}
 }
+/* ── Story formats (chosen by the author in the Inkwell writing page) ── */
+.reader-content.sf-classic{text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+.reader-content.sf-classic p{margin:0;text-indent:1.7em}
+.reader-content.sf-classic :is(h1,h2,h3,blockquote)+p,.reader-content.sf-classic h2+p{text-indent:0}
+.reader-content.sf-classic>h2{text-align:center;text-indent:0}
+.reader-content.sf-classic>h2+p::first-letter{float:left;font:900 3.4em/.8 'Playfair Display',serif;padding:.07em .1em 0 0;color:#8a5f16}
+.reader-content.sf-manuscript{font-family:'Courier New',Courier,'DM Mono',monospace;line-height:2.1;max-width:780px}
+.reader-content.sf-manuscript p{margin:0;text-indent:2.6em;text-align:left}
+.reader-content.sf-manuscript :is(h1,h2,h3){font-family:inherit;text-transform:uppercase;letter-spacing:.08em;text-align:center}
+.reader-content.sf-manuscript h2+p{text-indent:0}
+.reader-content.sf-journal{font-family:'Caveat','Comic Sans MS',cursive;font-size:1.45em;line-height:2.1;padding-left:3.2rem;
+  background-image:linear-gradient(90deg,transparent 1.6rem,rgba(214,90,80,.38) 1.6rem,rgba(214,90,80,.38) calc(1.6rem + 1.5px),transparent calc(1.6rem + 1.5px))}
+.reader-content.sf-journal p{margin-bottom:.9em}
+.reader-content.sf-journal :is(h1,h2,h3){font-family:inherit;font-size:1.6em}
+.reader-content.sf-verse{max-width:620px;text-align:center;font-family:'Playfair Display',Georgia,serif;font-style:italic;line-height:2.05}
+.reader-content.sf-verse p{margin-bottom:.15em}
+.reader-content.sf-verse :is(em,i){font-style:normal}
+.reader-content.sf-verse>h2{font-style:italic;font-weight:400;text-align:center}
+.reader-content.sf-verse>h2::after{content:'';display:block;width:56px;height:1px;margin:1.2rem auto 0;background:var(--gold)}
+@media(max-width:720px){.reader-content.sf-verse p:not([align="center"]){text-align:center!important}.reader-content.sf-classic p:not([align="center"]){text-align:justify!important}.reader-content.sf-journal{padding-left:2.4rem;font-size:1.3em}}
 </style>
 <style id="reader-mobile">
 .r-aa,.r-topline,.r-pct-m,.r-prog-label,.rb-chev{display:none}
@@ -1871,6 +1891,10 @@ function renderReaderChapter() {
     </h2>
     ${sanitized || '<p style="opacity:.6;font-style:italic;">This chapter has no content yet.</p>'}
   `;
+  { // the author's chosen story format (modern is the plain default)
+    const fmt = currentBook && ['classic','manuscript','journal','verse'].includes(currentBook.story_format) ? currentBook.story_format : '';
+    contentEl.className = 'reader-content' + (fmt ? ' sf-' + fmt : '');
+  }
   applyReaderTheme();
   document.getElementById('reader-content-wrap').scrollTop = 0;
   document.getElementById('r-progress-fill').style.width = '0%';
