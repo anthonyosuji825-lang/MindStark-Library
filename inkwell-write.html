@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <link rel="icon" type="image/png" href="logo.png"/>
 <title>Write — MindStark Inkwell</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet"/>
 <script>try{if(localStorage.getItem('ms_dark_mode')==='1')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
 /* ── TOKENS ────────────────────────────────────────────────── */
@@ -892,6 +892,312 @@ body.insp-open .bw-scroll{padding-bottom:23rem}
 #blog-editor blockquote{padding:.2rem 0 .2rem 1.3rem;border:0;border-left:4px solid var(--ac);font:600 1.28rem/1.5 'DM Sans',sans-serif;font-style:normal;color:var(--brown);text-align:left}
 #blog-editor blockquote::before{content:none}
 #blog-editor aside{border-radius:14px;border-left-width:1px}
+
+/* ══════════════════════════════════════════════════════════════
+   CLEAN PASS — calm, flat, consistent (story + blog workspaces)
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --soft:0 1px 2px rgba(59,42,26,.05),0 10px 28px -20px rgba(59,42,26,.28);
+  --pop:0 1px 2px rgba(30,18,6,.08),0 22px 48px -20px rgba(30,18,6,.45);
+}
+html[data-theme="dark"]{
+  --soft:0 1px 2px rgba(0,0,0,.4),0 10px 28px -20px rgba(0,0,0,.7);
+  --pop:0 1px 2px rgba(0,0,0,.5),0 22px 48px -20px rgba(0,0,0,.85);
+}
+body::before{display:none}
+
+/* ── navbar ── */
+nav{background:var(--cream);-webkit-backdrop-filter:none;backdrop-filter:none}
+.save-status,.bw-status{font-size:.72rem}
+
+/* ── buttons: flat, no glow ── */
+.btn-sm{font-weight:600;letter-spacing:.005em}
+.btn-sm:disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+.btn-brown-sm{background:var(--brown);color:var(--cream);box-shadow:none}
+.btn-brown-sm:hover{background:color-mix(in srgb,var(--brown) 86%,var(--gold));color:var(--cream)}
+.btn-outline-sm{border-color:var(--border-bright)}
+.mob-gold{background:var(--gold);color:#1e1208;box-shadow:none}
+.modal-submit,.nbm-create{background:var(--brown);color:var(--cream);box-shadow:none}
+.modal-submit:hover,.nbm-create:hover{background:color-mix(in srgb,var(--brown) 86%,var(--gold));color:var(--cream)}
+html[data-theme="dark"] .btn-brown-sm,html[data-theme="dark"] .modal-submit,html[data-theme="dark"] .nbm-create,
+html[data-theme="dark"] .btn-brown-sm:hover,html[data-theme="dark"] .modal-submit:hover,html[data-theme="dark"] .nbm-create:hover{background:var(--gold);color:#1e1208;box-shadow:none}
+html[data-theme="dark"] .btn-brown-sm:hover,html[data-theme="dark"] .modal-submit:hover,html[data-theme="dark"] .nbm-create:hover{filter:brightness(1.07)}
+.modal-submit:disabled{opacity:.4}
+.submit-modal,.new-book-modal{box-shadow:var(--pop);border-color:var(--border)}
+.toast{box-shadow:var(--pop)}
+
+/* ── toolbar (both workspaces) ── */
+.toolbar{background:var(--card-bg);-webkit-backdrop-filter:none;backdrop-filter:none;padding:.45rem .9rem;gap:.1rem;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+.toolbar-group{background:none;padding:0;gap:.05rem;border-radius:0}
+.toolbar-divider{height:18px;margin:0 .45rem}
+.tool-btn{border-radius:8px;color:var(--muted);font-weight:600}
+.tool-btn:hover{background:color-mix(in srgb,var(--brown) 7%,transparent);color:var(--brown)}
+.tool-btn.active,.tool-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold-deep);box-shadow:none}
+.tool-btn.focus-btn{border-color:var(--border)}
+.tool-btn:disabled{opacity:.4;cursor:default}
+
+/* ── story: the page ── */
+.editor-wrap{background:var(--cream)}
+html .editor-inner,html[data-theme="dark"] .editor-inner{background:var(--paper);border-color:var(--border);box-shadow:var(--soft)}
+.editor-inner::before,body.focus-mode .editor-inner::before{display:none}
+.chapter-kicker{color:var(--muted)}
+.chapter-kicker::after{background:var(--border-bright);opacity:1}
+.chapter-title-input{letter-spacing:-.01em}
+#editor{color:var(--text)}
+.editor-footer{background:var(--card-bg)}
+.editor-hint{opacity:.8}
+
+/* ── story: chapters panel ── */
+.sidebar-panel{background:var(--surface)}
+.panel-head{padding:1.05rem 1.25rem .8rem}
+.book-meta{padding-bottom:1.15rem}
+.cover-upload{border-radius:5px 10px 10px 5px;box-shadow:var(--soft)}
+.cover-upload:hover{transform:none}
+.cover-upload::after{opacity:.7}
+.chapter-item{padding:.58rem .7rem;border-radius:10px}
+.chapter-item.active{background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:transparent;box-shadow:none}
+.chapter-item.active::before{left:0}
+.chapter-item.active .chapter-name{color:var(--brown)}
+.add-chapter-btn{border-radius:10px}
+.panel-footer{background:var(--surface)}
+.book-switch{margin-bottom:1rem}
+.book-banner{margin:0 0 1rem;padding:.7rem .85rem;border-radius:12px;font-size:.78rem;line-height:1.55;color:var(--text);background:color-mix(in srgb,var(--gold) 12%,var(--card-bg));border:1px solid var(--border-bright)}
+.book-banner b{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:.15rem}
+.book-banner.warn{background:color-mix(in srgb,var(--danger) 8%,var(--card-bg));border-color:color-mix(in srgb,var(--danger) 35%,transparent)}
+.book-banner.warn b{color:var(--danger)}
+.book-banner[hidden]{display:none}
+
+/* ── blog: ribbon + posts ── */
+.ws-tabs{background:var(--cream);border-bottom:1px solid var(--border)}
+.ws-tabset{background:color-mix(in srgb,var(--brown) 6%,transparent);padding:3px;border-radius:50px;gap:0}
+.ws-tab{padding:.42rem 1.15rem;font-size:.82rem}
+.ws-tab[aria-selected="true"],html[data-theme="dark"] .ws-tab[aria-selected="true"]{background:var(--card-bg);color:var(--brown);box-shadow:0 1px 3px rgba(59,42,26,.18)}
+html[data-theme="dark"] .ws-tab[aria-selected="true"]{background:color-mix(in srgb,var(--gold) 20%,var(--card-bg));color:var(--gold-deep);box-shadow:none}
+.bw-list{background:var(--surface)}
+.bw-item{border-left:0;border-radius:12px;padding:.55rem .6rem}
+.bw-item.active{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.bw-thumb{border-radius:10px}
+.bw-main{background:var(--cream)}
+.bw-paper{border-radius:20px;box-shadow:var(--soft)}
+.bw-cover{height:210px}
+.bw-cover.empty{background-image:none;background-color:color-mix(in srgb,var(--gold) 5%,var(--surface));border-bottom:1px dashed var(--border-bright)}
+.bw-cover.empty:hover,.bw-cover.drag{background-color:color-mix(in srgb,var(--gold) 11%,var(--surface))}
+.bw-cover-acts button{backdrop-filter:none;-webkit-backdrop-filter:none}
+.bw-foot{background:var(--card-bg)}
+.bw-bar{background:var(--card-bg)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1e1208}
+.ws-tools{box-shadow:var(--pop)}
+#img-insp,#yt-pop{box-shadow:var(--pop)}
+
+/* ── blog: insert buttons are icon-only on narrower screens ── */
+.tool-btn-wide .lb{white-space:nowrap}
+@media (min-width:768px) and (max-width:1599px){
+  .toolbar .tg-insert .tool-btn-wide .lb{display:none}
+  .toolbar .tg-insert .tool-btn-wide{min-width:36px;padding:0 .5rem}
+}
+
+/* ── blog: text style controls ── */
+.fx-btn{gap:.35rem;padding:0 .55rem;font-size:.8rem;color:var(--text);border:1px solid var(--border);background:var(--card-bg);font-weight:600}
+.fx-btn:hover{border-color:var(--border-bright);background:var(--card-bg);color:var(--text)}
+.fx-btn[aria-expanded="true"]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card-bg))}
+.fx-btn svg{width:11px;height:11px;opacity:.65}
+.fx-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-font{width:112px;justify-content:space-between}
+.fx-size{width:92px;justify-content:space-between}
+.fx-group{gap:.3rem}
+.fx-color{flex-direction:column;gap:2px;justify-content:center;border:1px solid transparent}
+.fx-color[aria-expanded="true"]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card-bg))}
+.fx-a{font:800 .98rem/1 'DM Sans',sans-serif;color:var(--text)}
+.fx-bar{display:block;width:16px;height:3px;border-radius:2px;background:var(--text)}
+#fx-pop{position:fixed;z-index:430;min-width:210px;max-width:calc(100vw - 16px);max-height:min(62vh,430px);overflow:auto;padding:.4rem;background:var(--card-bg);border:1px solid var(--border-bright);border-radius:14px;box-shadow:var(--pop)}
+#fx-pop[hidden]{display:none}
+.fx-opt{display:flex;align-items:baseline;justify-content:space-between;gap:1.2rem;width:100%;padding:.55rem .75rem;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:500 .95rem 'DM Sans',sans-serif}
+.fx-opt:hover{background:color-mix(in srgb,var(--gold) 11%,transparent)}
+.fx-opt[aria-selected="true"]{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--brown)}
+.fx-opt small{font:500 .7rem 'DM Sans',sans-serif;color:var(--muted)}
+.fx-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem;padding:.6rem .6rem .5rem}
+.fx-sw{width:100%;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid var(--card-bg);background:var(--c);box-shadow:0 0 0 1px var(--border-bright);cursor:pointer;transition:transform .12s}
+.fx-sw:hover{transform:scale(1.1)}
+.fx-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--c)}
+.fx-foot{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.15rem;padding:.55rem .65rem .35rem;border-top:1px solid var(--border);font:600 .78rem 'DM Sans',sans-serif;color:var(--muted)}
+.fx-foot input[type=color]{width:34px;height:26px;padding:0;border:1px solid var(--border-bright);border-radius:7px;background:none;cursor:pointer}
+#fx-pop.sheet{left:0!important;right:0;top:auto!important;bottom:0;max-width:none;border-radius:20px 20px 0 0;padding:.6rem .6rem calc(.9rem + env(safe-area-inset-bottom));max-height:62vh}
+#fx-pop.sheet .fx-opt{padding:.8rem .9rem;font-size:1.02rem}
+#fx-pop.sheet .fx-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:.7rem}
+
+/* the styled text itself (editor); the reader has the same rules */
+#blog-editor span[data-f="sans"]{font-family:'DM Sans',sans-serif}
+#blog-editor span[data-f="serif"]{font-family:'Lora',Georgia,serif}
+#blog-editor span[data-f="display"]{font-family:'Playfair Display',Georgia,serif}
+#blog-editor span[data-f="hand"]{font-family:'Caveat','Comic Sans MS',cursive;font-size:1.18em}
+#blog-editor span[data-f="mono"]{font-family:'DM Mono',ui-monospace,Menlo,monospace;font-size:.92em}
+#blog-editor span[data-sz="sm"]{font-size:.84em}
+#blog-editor span[data-sz="md"]{font-size:1em}
+#blog-editor span[data-sz="lg"]{font-size:1.3em}
+#blog-editor span[data-sz="xl"]{font-size:1.7em;line-height:1.25}
+#blog-editor span[data-sz="xxl"]{font-size:2.2em;line-height:1.2}
+#blog-editor span[data-c]{color:var(--tc)}
+html[data-theme="dark"] #blog-editor span[data-c][data-l="dk"]{color:inherit}
+html:not([data-theme="dark"]) #blog-editor span[data-c][data-l="lt"]{color:inherit}
+#blog-editor h1 span[data-sz],#blog-editor h2 span[data-sz],#blog-editor h3 span[data-sz]{line-height:inherit}
+
+/* ── phones ── */
+@media (max-width:767px){
+  .toolbar{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);padding-right:1.6rem}
+  .toolbar-divider{margin:0 .3rem}
+  .fx-font{width:96px}.fx-size{width:82px}
+  .tool-btn{min-width:38px;height:38px}
+  .ws-tabset{margin-right:.4rem}
+  .book-banner{font-size:.8rem}
+}
+@media print{.toolbar,.ws-tabs,.sidebar-panel,nav{display:none!important}}
+
+/* ═══ BLOG MENUS (Write / Upload / View), focus, embeds, preview ═══ */
+.tb-panel{display:contents}
+.tb-panel[hidden]{display:none!important}
+.tb-sp{flex:1;min-width:.5rem}
+.bw-main .toolbar{justify-content:flex-start}
+.bw-main .toolbar .focus-btn{flex-shrink:0;margin-left:.4rem}
+
+/* the menu switch in the ribbon */
+.bw-menu{display:inline-flex;flex-shrink:0;padding:3px;border-radius:50px;background:color-mix(in srgb,var(--brown) 6%,transparent)}
+.bw-menu button{display:inline-flex;align-items:center;gap:.4rem;border:0;background:none;color:var(--muted);font:600 .8rem 'DM Sans',sans-serif;padding:.42rem .95rem;border-radius:50px;cursor:pointer;transition:background .15s,color .15s}
+.bw-menu button svg{flex-shrink:0}
+.bw-menu button:hover{color:var(--text)}
+.bw-menu button.on{background:var(--card-bg);color:var(--brown);box-shadow:0 1px 2px rgba(59,42,26,.12)}
+.bw-menu button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+html[data-theme="dark"] .bw-menu button.on{background:color-mix(in srgb,var(--gold) 18%,var(--card-bg));color:var(--text)}
+@media (min-width:768px){ .ws-tabs .bw-actions .bw-menu{margin-right:.35rem} }
+@media (max-width:767px){
+  .bw-bar{flex-wrap:wrap;overflow:visible;white-space:normal;row-gap:.45rem}
+  .bw-actions .bw-menu{order:9;flex:1 1 100%;display:flex}
+  .bw-actions .bw-menu button{flex:1;justify-content:center}
+}
+
+/* Upload panel: labelled buttons (there is room) */
+.tg-upload .tool-btn-wide{gap:.45rem;padding:0 .75rem}
+.tg-upload .tool-btn-wide .lb{display:inline}
+.tb-panel .tool-btn-wide svg{flex-shrink:0}
+
+/* View panel */
+.vw-group{display:flex;align-items:center;gap:.45rem}
+.vw-l{font:700 .62rem 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.vw-seg{display:inline-flex;padding:2px;border-radius:9px;background:color-mix(in srgb,var(--brown) 7%,transparent)}
+.vw-seg button{border:0;background:none;color:var(--muted);font:600 .76rem 'DM Sans',sans-serif;padding:.32rem .7rem;border-radius:7px;cursor:pointer;white-space:nowrap}
+.vw-seg button.on{background:var(--card-bg);color:var(--brown);box-shadow:0 1px 2px rgba(59,42,26,.14)}
+html[data-theme="dark"] .vw-seg button.on{background:color-mix(in srgb,var(--gold) 20%,var(--card-bg));color:var(--text)}
+.vw-zv{font:500 .72rem 'DM Mono',monospace;color:var(--text);min-width:2.8em;text-align:center}
+.tool-btn:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:1099px){ #vw-mode button[data-v="split"]{display:none} }
+@media (max-width:1499px) and (min-width:768px){ .vw-l{display:none} }
+@media (max-width:1499px) and (min-width:768px){ #tbp-view .tool-btn-wide .lb{display:none} #tbp-view .tool-btn-wide{min-width:36px;padding:0 .5rem} }
+
+/* editor text zoom */
+#blog-editor{font-size:calc(1.06rem * var(--ed-zoom,1))}
+
+/* focus mode (blog) */
+body.bw-focus .ws-tabs,body.bw-focus .bw-list,body.bw-focus .bw-foot{display:none!important}
+body.bw-focus .bw-bar{display:none}
+body.bw-focus .bw-main .toolbar{position:fixed;top:.6rem;left:50%;transform:translateX(-50%);z-index:60;border:1px solid var(--border);border-radius:14px;box-shadow:var(--pop);max-width:calc(100vw - 150px);opacity:.0;transition:opacity .25s}
+body.bw-focus .bw-main .toolbar:hover,body.bw-focus .bw-main .toolbar:focus-within{opacity:1}
+body.bw-focus .bw-paper{background:transparent;border-color:transparent;box-shadow:none;max-width:720px}
+body.bw-focus .bw-scroll{padding-top:3.5rem}
+body.bw-focus #blog-ws{height:100vh;position:fixed;inset:0;z-index:50;background:var(--cream)}
+@media (max-width:767px){ .bw-main .toolbar .focus-btn span{display:none} .bw-main .toolbar .focus-btn{min-width:36px;padding:0;border:0} body.bw-focus .bw-main .toolbar{display:none} }
+
+/* social embed card in the editor */
+#blog-editor .ms-em{position:relative;clear:both;display:flex;align-items:center;gap:.95rem;margin:1.5em 0;padding:1rem 1.1rem;border:1px solid var(--border-bright);border-radius:14px;background:var(--surface);user-select:none;-webkit-user-select:none;font-family:'DM Sans',sans-serif;line-height:1.35}
+.ms-em-ic{flex-shrink:0;width:44px;height:44px;line-height:0;display:block}
+.ms-em-bd{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1}
+.ms-em-bd b{font-size:.92rem;color:var(--brown)}
+.ms-em-u{font-size:.76rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-em-bd em{font-style:normal;font-size:.72rem;color:var(--muted);opacity:.85}
+.ms-em-act{display:flex;gap:.4rem;flex-shrink:0}
+.ms-em-ch,.ms-em-x{border:1px solid var(--border-bright);background:var(--card-bg);color:var(--text);border-radius:50px;padding:.38rem .85rem;font:600 .76rem 'DM Sans',sans-serif;cursor:pointer}
+.ms-em-ch:hover{border-color:var(--gold)}
+.ms-em-x:hover{color:var(--danger);border-color:var(--danger)}
+.ms-em-ch:focus-visible,.ms-em-x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:600px){ #blog-editor .ms-em{flex-wrap:wrap} .ms-em-act{width:100%;justify-content:flex-end} .ms-em-bd em{display:none} }
+#em-pop{position:fixed;z-index:420;width:min(380px,calc(100vw - 16px));padding:1rem 1.05rem;border:1px solid var(--border-bright);border-radius:16px;background:var(--card-bg);box-shadow:var(--pop);display:flex;flex-direction:column;gap:.55rem}
+#em-pop[hidden]{display:none}
+#em-pop label{font:700 .95rem 'DM Sans',sans-serif;color:var(--brown)}
+#em-pop input{width:100%;padding:.65rem .8rem;border:1px solid var(--border-bright);border-radius:10px;background:var(--paper);color:var(--text);font:500 .9rem 'DM Sans',sans-serif;outline:none}
+#em-pop input:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+#em-pop .em-hint{font-size:.76rem;color:var(--muted);line-height:1.45}
+#em-pop .em-err{min-height:1.1em;font-size:.78rem;color:var(--danger)}
+#em-pop .em-acts{display:flex;justify-content:flex-end;gap:.5rem}
+
+/* stage: editor + preview */
+.bw-stage{flex:1;min-height:0;display:flex;position:relative}
+.bw-stage>.bw-scroll{flex:1 1 0;min-width:0}
+.bw-preview{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:color-mix(in srgb,var(--brown) 5%,var(--cream))}
+.bw-preview[hidden]{display:none}
+.bw-stage[data-view="split"]>.bw-scroll{border-right:1px solid var(--border)}
+.pv-bar{flex-shrink:0;display:flex;align-items:center;gap:.6rem;padding:.45rem 1rem;border-bottom:1px solid var(--border);background:var(--card-bg);font:600 .72rem 'DM Sans',sans-serif;color:var(--muted);letter-spacing:.04em}
+.pv-bar b{color:var(--brown);letter-spacing:.1em;text-transform:uppercase;font-size:.66rem}
+.pv-bar .sp{flex:1}
+.pv-bar button{border:1px solid var(--border-bright);background:var(--card-bg);color:var(--text);border-radius:50px;padding:.3rem .8rem;font:600 .74rem 'DM Sans',sans-serif;cursor:pointer}
+.pv-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:1.4rem 1rem 4rem;display:flex;justify-content:center;align-items:flex-start}
+.pv-frame{width:100%;max-width:820px;min-width:0;background:var(--paper);border:1px solid var(--border);border-radius:18px;box-shadow:var(--soft);overflow:hidden;transition:max-width .25s}
+.bw-preview[data-dev="tablet"] .pv-frame{max-width:640px}
+.bw-preview[data-dev="phone"] .pv-frame{max-width:390px;border-radius:30px;border-width:8px;border-color:color-mix(in srgb,var(--brown) 82%,#000)}
+.pv-cover{margin:0}.pv-cover[hidden]{display:none}
+.pv-cover img{display:block;width:100%;max-height:380px;object-fit:cover}
+.pv-head{padding:2rem 2.4rem 0}
+.bw-preview[data-dev="phone"] .pv-head{padding:1.4rem 1.2rem 0}
+.pv-topic{display:inline-block;font:700 .68rem 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep)}
+.pv-topic[hidden],.pv-sum[hidden]{display:none}
+.pv-title{font:800 2.1rem/1.15 'DM Sans',sans-serif;letter-spacing:-.028em;color:var(--brown);margin:.45rem 0 .6rem;overflow-wrap:anywhere}
+.pv-title.ph{opacity:.4}
+.bw-preview[data-dev="phone"] .pv-title{font-size:1.55rem}
+.pv-sum{font:400 1.08rem/1.6 'DM Sans',sans-serif;color:var(--muted);margin:0 0 .8rem}
+.pv-meta{font:500 .78rem 'DM Sans',sans-serif;color:var(--muted);padding-bottom:1.1rem;border-bottom:1px solid var(--border)}
+.pv-body{padding:1.4rem 2.4rem 2.4rem;font-family:'DM Sans',sans-serif;font-size:1.06rem;line-height:1.85;color:var(--text);overflow-wrap:anywhere;pointer-events:auto}
+.bw-preview[data-dev="phone"] .pv-body{padding:1.1rem 1.2rem 1.8rem;font-size:1rem}
+.pv-body .ms-yt,.pv-body .ms-em{position:relative;clear:both;margin:1.6em 0;border-radius:12px;overflow:hidden}
+.pv-body .ms-yt{aspect-ratio:16/9;background:#120b05}
+.pv-body .ms-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pv-body .ms-em iframe{display:block;width:100%;border:0;margin:0 auto}
+.pv-body .ms-em[data-k="ig"] iframe{max-width:540px;height:620px}
+.pv-body .ms-em[data-k="tt"] iframe{max-width:340px;height:740px}
+.pv-body .ms-em[data-k="fb"] iframe{max-width:500px;height:560px}
+.pv-body .ms-em[data-p="fv"] iframe{max-width:500px;height:300px}
+.pv-body video{max-width:100%}
+body.bw-previewing #bw-scroll .bw-paper{pointer-events:auto}
+#bw-preview .pv-body .ms-em{display:block!important;padding:0!important;border:0!important;background:none!important;margin:1.6em 0!important;user-select:auto!important}
+#bw-preview .pv-body .ms-em .ms-em-ic,#bw-preview .pv-body .ms-em .ms-em-bd,#bw-preview .pv-body .ms-em .ms-em-act{display:none}
+html[data-theme="dark"] .bw-preview[data-dev="phone"] .pv-frame{border-color:#3a2d1e}
+@media (max-width:1399px) and (min-width:768px){
+  .bw-main .toolbar .focus-btn span{display:none}
+  .bw-main .toolbar .focus-btn{min-width:36px;padding:0;border-color:transparent}
+  .bw-main .toolbar-divider{margin:0 .3rem}
+  .bw-main .toolbar .fx-font{min-width:0}
+}
+
+/* brand tiles */
+.tt-bg{fill:#000}.tt-fg{fill:#fff}
+html[data-theme="dark"] .tg-upload .tt-bg{fill:#fff}html[data-theme="dark"] .tg-upload .tt-fg{fill:#000}
+.tg-upload .tool-btn-wide svg{width:18px;height:18px}
+.tg-upload .tool-btn-wide{color:var(--text)}
+.tg-upload .tool-btn-wide:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+
+/* selection bubble: quick formatting above highlighted text */
+#sel-bar{position:fixed;z-index:400;display:flex;align-items:center;gap:1px;padding:4px;border-radius:12px;background:var(--brown);color:var(--cream);box-shadow:var(--pop);opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .12s,transform .12s}
+#sel-bar.show{opacity:1;transform:none;pointer-events:auto}
+#sel-bar[hidden]{display:none}
+#sel-bar button{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;min-width:32px;height:32px;padding:0 .5rem;border:0;border-radius:8px;background:none;color:inherit;font:600 .78rem 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+#sel-bar button:hover{background:rgba(255,255,255,.14)}
+#sel-bar button.active{background:rgba(255,255,255,.24)}
+#sel-bar button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#sel-bar .sb-serif{font-family:'Lora',Georgia,serif;font-size:.98rem}
+#sel-bar .sb-sep{width:1px;height:18px;margin:0 3px;background:rgba(255,255,255,.22)}
+#sel-bar .sb-chip svg{width:9px;height:9px;opacity:.75}
+#sel-bar .sb-a{flex-direction:column;gap:1px;font:800 .95rem 'Lora',Georgia,serif;line-height:1}
+#sel-bar .sb-a i{display:block;width:14px;height:3px;border-radius:2px;background:#fff}
+html[data-theme="dark"] #sel-bar{background:#2a2016;color:#f4ecde;border:1px solid var(--border-bright)}
+@media (max-width:767px){#sel-bar button{min-width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){#sel-bar{transition:none}}
 </style>
 </head>
 <body>
@@ -998,6 +1304,11 @@ body.insp-open .bw-scroll{padding-bottom:23rem}
 
       <!-- Book Meta -->
       <div class="book-meta">
+        <div class="meta-field book-switch" id="book-switch" hidden>
+          <label class="meta-label" for="book-select">Your books</label>
+          <select class="meta-select" id="book-select"></select>
+        </div>
+        <div class="book-banner" id="book-banner" hidden></div>
         <div class="meta-row">
           <div class="meta-field">
             <div class="cover-upload" id="cover-upload">
@@ -1156,9 +1467,15 @@ body.insp-open .bw-scroll{padding-bottom:23rem}
     <div class="bw-bar">
       <button class="btn-sm btn-outline-sm bw-posts-btn" id="bw-posts-btn" type="button" aria-label="Show posts">☰<span class="mh"> Posts</span></button>
       <div class="bw-actions" id="bw-actions">
+      <div class="bw-menu" id="bw-menu" role="tablist" aria-label="Editor menu">
+        <button type="button" role="tab" data-menu="write" aria-selected="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Write</button>
+        <button type="button" role="tab" data-menu="upload" aria-selected="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload</button>
+        <button type="button" role="tab" data-menu="view" aria-selected="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View</button>
+      </div>
       <span class="bw-status" id="bw-status" role="status">—</span>
       <span class="sp"></span>
-      <a class="btn-sm btn-outline-sm" id="bw-view" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none">View</a>
+      <a class="btn-sm btn-outline-sm" id="bw-view" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none" hidden>View</a>
+      <button class="btn-sm btn-outline-sm" id="bw-unpublish" type="button" style="display:none">Unpublish</button>
       <button class="btn-sm bw-danger" id="bw-delete" type="button">Delete</button>
       <button class="btn-sm btn-outline-sm" id="bw-save" type="button">Save<span class="mh"> draft</span></button>
       <button class="btn-sm btn-brown-sm" id="bw-publish" type="button">Publish</button>
@@ -1166,14 +1483,22 @@ body.insp-open .bw-scroll{padding-bottom:23rem}
     </div>
     <div class="toolbar" role="toolbar" aria-label="Blog formatting">
       <div class="toolbar-group">
-        <button class="tool-btn" title="Undo" aria-label="Undo" data-bcmd="undo">↶</button>
-        <button class="tool-btn" title="Redo" aria-label="Redo" data-bcmd="redo">↷</button>
+        <button class="tool-btn" title="Undo" aria-label="Undo" data-bcmd="undo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="tool-btn" title="Redo" aria-label="Redo" data-bcmd="redo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      </div>
+      <div class="toolbar-divider tb-fixed-div"></div>
+      <div class="tb-panel" id="tbp-write" data-panel="write" role="group" aria-label="Write tools">
+      <div class="toolbar-group fx-group" role="group" aria-label="Text style">
+        <button type="button" class="tool-btn fx-btn fx-font" id="fx-font" aria-haspopup="listbox" aria-expanded="false" title="Font" aria-label="Font"><span id="fx-font-l">Sans</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button type="button" class="tool-btn fx-btn fx-size" id="fx-size" aria-haspopup="listbox" aria-expanded="false" title="Text size" aria-label="Text size"><span id="fx-size-l">Normal</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button type="button" class="tool-btn fx-color" id="fx-color" aria-haspopup="dialog" aria-expanded="false" title="Text colour" aria-label="Text colour"><span class="fx-a">A</span><i class="fx-bar" id="fx-bar"></i></button>
+        <button type="button" class="tool-btn" id="fx-clear" title="Clear formatting from the selected text" aria-label="Clear formatting"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h10M10 5l-2 14"/><path d="m14 14 6 6M20 14l-6 6"/></svg></button>
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group">
-        <button class="tool-btn" title="Bold" aria-label="Bold" data-bcmd="bold"><span class="tb-serif" style="font-weight:900">B</span></button>
-        <button class="tool-btn" title="Italic" aria-label="Italic" data-bcmd="italic"><span class="tb-serif" style="font-style:italic">I</span></button>
-        <button class="tool-btn" title="Underline" aria-label="Underline" data-bcmd="underline"><span class="tb-serif" style="text-decoration:underline">U</span></button>
+        <button class="tool-btn" title="Bold (Ctrl+B)" aria-label="Bold" data-bcmd="bold"><span class="tb-serif" style="font-weight:900">B</span></button>
+        <button class="tool-btn" title="Italic (Ctrl+I)" aria-label="Italic" data-bcmd="italic"><span class="tb-serif" style="font-style:italic">I</span></button>
+        <button class="tool-btn" title="Underline (Ctrl+U)" aria-label="Underline" data-bcmd="underline"><span class="tb-serif" style="text-decoration:underline">U</span></button>
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group">
@@ -1185,32 +1510,82 @@ body.insp-open .bw-scroll{padding-bottom:23rem}
       </div>
       <div class="toolbar-divider"></div>
       <div class="toolbar-group">
-        <button class="tool-btn tool-btn-wide" title="Bullet list" data-bcmd="insertUnorderedList">• List</button>
-        <button class="tool-btn tool-btn-wide" title="Numbered list" data-bcmd="insertOrderedList">1. List</button>
-        <button class="tool-btn tool-btn-wide" title="Link" id="bw-link">Link</button>
+        <button class="tool-btn tool-btn-wide" title="Bullet list" aria-label="Bullet list" data-bcmd="insertUnorderedList">• List</button>
+        <button class="tool-btn tool-btn-wide" title="Numbered list" aria-label="Numbered list" data-bcmd="insertOrderedList">1. List</button>
+        <button class="tool-btn tool-btn-wide" title="Link" aria-label="Link" id="bw-link">Link</button>
       </div>
       <div class="toolbar-divider"></div>
-      <div class="toolbar-group">
-        <button class="tool-btn tool-btn-wide" id="bw-add-img" type="button" title="Add images (you can pick several)">
+      <div class="toolbar-group tg-insert">
+        <button type="button" class="tool-btn tool-btn-wide" id="ws-note" title="Turn the current paragraph into a note box, or back" aria-label="Note box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h10M7 13h6"/></svg><span class="lb">Note box</span></button>
+        <button type="button" class="tool-btn tool-btn-wide" id="ws-divider" title="Insert a divider line" aria-label="Divider">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h6M14 12h6"/><path d="m12 9 1 3-1 3-1-3z"/></svg><span class="lb">Divider</span></button>
+      </div>
+      </div>
+      <div class="tb-panel" id="tbp-upload" data-panel="upload" role="group" aria-label="Upload tools" hidden>
+      <div class="toolbar-group tg-upload" role="group" aria-label="Add pictures, videos and embeds">
+        <button class="tool-btn tool-btn-wide" id="bw-add-img" type="button" title="Add images (you can pick several)" aria-label="Add images (you can pick several)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg>
-          Images
+          <span class="lb">Images</span>
         </button>
         <input type="file" id="bw-img-input" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden/>
-        <button class="tool-btn tool-btn-wide" id="bw-add-vid" type="button" title="Add a video (MP4, WebM or MOV, up to 50 MB)">
+        <button class="tool-btn tool-btn-wide" id="bw-add-vid" type="button" title="Add a video (MP4, WebM or MOV, up to 50 MB)" aria-label="Add a video (MP4, WebM or MOV, up to 50 MB)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="13" height="13" rx="2.5"/><path d="m15.5 10 6-3.5v11l-6-3.5"/></svg>
-          Video
+          <span class="lb">Video</span>
         </button>
         <input type="file" id="bw-vid-input" accept="video/mp4,video/webm,video/quicktime,.mp4,.m4v,.webm,.mov" multiple hidden/>
-        <button class="tool-btn tool-btn-wide" id="bw-add-yt" type="button" title="Embed a YouTube video from a link" aria-haspopup="dialog" aria-expanded="false">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9.2 5 2.8-5 2.8z" fill="currentColor"/></svg>
-          YouTube
+        <button class="tool-btn tool-btn-wide" id="bw-add-yt" type="button" title="Embed a YouTube video from a link" aria-label="Embed a YouTube video from a link" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#FF0000"/><path d="m9.8 8.8 5.6 3.2-5.6 3.2z" fill="#fff"/></svg>
+          <span class="lb">YouTube</span>
         </button>
-        <button type="button" class="tool-btn tool-btn-wide" id="ws-note" title="Turn the current paragraph into a note box, or back">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h10M7 13h6"/></svg>Note box</button>
-        <button type="button" class="tool-btn tool-btn-wide" id="ws-divider" title="Insert a divider line">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h6M14 12h6"/><path d="m12 9 1 3-1 3-1-3z"/></svg>Divider</button>
       </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group tg-upload" role="group" aria-label="Embed from social media">
+        <button class="tool-btn tool-btn-wide" id="bw-add-fb" type="button" title="Embed a Facebook post or video" aria-label="Embed a Facebook post or video" data-em="fb" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#1877F2"/><path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V8.8c0-.2.1-.3.3-.3z" fill="#fff" transform="translate(0 -.5)"/></svg>
+          <span class="lb">Facebook</span>
+        </button>
+        <button class="tool-btn tool-btn-wide" id="bw-add-ig" type="button" title="Embed an Instagram post or reel" aria-label="Embed an Instagram post or reel" data-em="ig" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="url(#ink-ig)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.2" cy="7.9" r=".95" fill="#fff"/></svg>
+          <span class="lb">Instagram</span>
+        </button>
+        <button class="tool-btn tool-btn-wide" id="bw-add-tt" type="button" title="Embed a TikTok video" aria-label="Embed a TikTok video" data-em="tt" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" class="tt-bg"/><g transform="translate(5.6 5.1) scale(.5)"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" fill="#25F4EE" transform="translate(-1.1 -1.1)"/><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" fill="#FE2C55" transform="translate(1.1 1.1)"/><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" class="tt-fg"/></g></svg>
+          <span class="lb">TikTok</span>
+        </button>
+      </div>
+      </div>
+      <div class="tb-panel" id="tbp-view" data-panel="view" role="group" aria-label="View tools" hidden>
+      <div class="toolbar-group vw-group"><span class="vw-l">View</span>
+      <div class="vw-seg" id="vw-mode" role="group" aria-label="View mode">
+        <button type="button" data-v="edit" title="Just the editor" aria-pressed="false">Edit</button>
+        <button type="button" data-v="preview" title="See the post the way readers will" aria-pressed="false">Preview</button>
+        <button type="button" data-v="split" title="Editor and live preview together" aria-pressed="false">Side by side</button>
+      </div>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group vw-group vw-dev"><span class="vw-l">Device</span>
+      <div class="vw-seg" id="vw-dev" role="group" aria-label="Preview device">
+        <button type="button" data-v="desktop" title="Wide screen" aria-pressed="false">Desktop</button>
+        <button type="button" data-v="tablet" title="Tablet width" aria-pressed="false">Tablet</button>
+        <button type="button" data-v="phone" title="Phone width" aria-pressed="false">Phone</button>
+      </div>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group vw-group"><span class="vw-l">Text</span>
+        <button type="button" class="tool-btn" id="vw-zm-" title="Smaller text" aria-label="Smaller text">A−</button><output class="vw-zv" id="vw-zv">100%</output><button type="button" class="tool-btn" id="vw-zm+" title="Larger text" aria-label="Larger text">A+</button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group vw-group">
+        <button type="button" class="tool-btn tool-btn-wide" id="vw-theme" title="Switch between light and dark" aria-label="Switch light or dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg><span class="lb">Dark / Light</span></button>
+        <button type="button" class="tool-btn tool-btn-wide" id="vw-card" title="See how this post looks as a card in the feed" aria-label="Feed card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 12h18M9 12v8"/></svg><span class="lb">Feed card</span></button>
+        <button type="button" class="tool-btn tool-btn-wide" id="vw-feeds" title="Open the live post on the Feeds page (after you publish)" aria-label="Open on Feeds"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg><span class="lb">Open on Feeds</span></button>
+      </div>
+      </div>
+      <span class="tb-sp"></span>
+      <button class="tool-btn focus-btn" id="bw-focus" type="button" title="Focus mode (Esc to exit)" aria-label="Focus mode"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg> <span>Focus</span></button>
     </div>
+    <div class="bw-stage" id="bw-stage" data-view="edit">
     <div class="bw-scroll" id="bw-scroll">
       <div class="bw-paper">
         <div class="bw-cover empty" id="bw-cover" role="button" tabindex="0" aria-label="Add a cover image">
@@ -1234,10 +1609,38 @@ body.insp-open .bw-scroll{padding-bottom:23rem}
         </div>
       </div>
     </div>
+    <div class="bw-preview" id="bw-preview" data-dev="desktop" aria-label="Post preview" hidden>
+      <div class="pv-bar"><b>Preview</b><span>How readers will see it</span><span class="sp"></span><button type="button" id="pv-exit">Back to editing</button></div>
+      <div class="pv-scroll"><article class="pv-frame">
+        <figure class="pv-cover" id="pv-cover" hidden><img id="pv-cover-img" alt=""/></figure>
+        <header class="pv-head"><span class="pv-topic" id="pv-topic" hidden></span><h1 class="pv-title" id="pv-title"></h1><p class="pv-sum" id="pv-sum" hidden></p><div class="pv-meta" id="pv-meta"></div></header>
+        <div class="pv-body" id="pv-body"></div>
+      </article></div>
+    </div>
+    </div>
     <div class="bw-foot"><span><b id="bw-words">0</b> words</span><span id="bw-read">—</span><span><b id="bw-imgs">0</b> / 12 images</span><span><b id="bw-vids">0</b> / 4 videos</span><span style="margin-left:auto">Autosaves when you pause</span></div>
   </section>
 
   <!-- paste a YouTube link -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="ink-ig" cx=".3" cy="1.05" r="1.15"><stop offset="0" stop-color="#FFDD55"/><stop offset=".1" stop-color="#FFDD55"/><stop offset=".5" stop-color="#FF543E"/><stop offset="1" stop-color="#C837AB"/></radialGradient></defs></svg>
+  <div id="sel-bar" role="toolbar" aria-label="Quick text formatting" hidden>
+    <button type="button" data-bcmd="bold" aria-label="Bold" title="Bold (Ctrl+B)"><span class="sb-serif" style="font-weight:900">B</span></button>
+    <button type="button" data-bcmd="italic" aria-label="Italic" title="Italic (Ctrl+I)"><span class="sb-serif" style="font-style:italic">I</span></button>
+    <button type="button" data-bcmd="underline" aria-label="Underline" title="Underline (Ctrl+U)"><span class="sb-serif" style="text-decoration:underline">U</span></button>
+    <span class="sb-sep"></span>
+    <button type="button" class="sb-chip" id="sb-font" aria-haspopup="listbox" aria-expanded="false" title="Font"><span id="sb-font-l">Sans</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button type="button" class="sb-chip" id="sb-size" aria-haspopup="listbox" aria-expanded="false" title="Text size"><span id="sb-size-l">Normal</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <span class="sb-sep"></span>
+    <button type="button" class="sb-a" id="sb-color" aria-haspopup="dialog" aria-expanded="false" title="Text colour" aria-label="Text colour">A<i id="sb-bar"></i></button>
+  </div>
+  <div id="fx-pop" role="dialog" aria-label="Text style" hidden></div>
+  <div id="em-pop" role="dialog" aria-label="Embed from social media" hidden>
+    <label for="em-url" id="em-label">Paste a link</label>
+    <input type="text" id="em-url" autocomplete="off" spellcheck="false" inputmode="url"/>
+    <div class="em-hint" id="em-hint"></div>
+    <div class="em-err" id="em-err" role="alert"></div>
+    <div class="em-acts"><button type="button" class="btn-sm btn-outline-sm" id="em-cancel">Cancel</button><button type="button" class="btn-sm btn-brown-sm" id="em-add">Add to post</button></div>
+  </div>
   <div id="yt-pop" role="dialog" aria-label="Embed a YouTube video" hidden>
     <label for="yt-url">Paste a YouTube link</label>
     <input type="text" id="yt-url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" inputmode="url"/>
@@ -1355,10 +1758,12 @@ body.insp-open .bw-scroll{padding-bottom:23rem}
 <script>
 
 // ── TOAST ──────────────────────────────────────────────────────
+let toastTimer = null;
 function showToast(msg, duration = 3000) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), duration);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), duration);
 }
 
 // ── MOBILE NAV SHEET ───────────────────────────────────────────
@@ -1408,6 +1813,40 @@ let activeChapterIdx = 0;
 let autoSaveTimer = null;
 let isDirty = false;
 
+// ── SHARED HELPERS ─────────────────────────────────────────────
+let books = [], chaptersLoadFailed = false, saving = null, rev = 0;
+const STATUS_LABEL = { draft: 'Draft', submitted: 'Submitted', under_review: 'In review', rejected: 'Needs changes' };
+// The database raises plain-English messages (errcode 42501) for rules such as "published books are locked"
+function dbMsg(e) { return e && e.code === '42501' && e.message ? e.message : null; }
+function htmlText(html) {
+  const s = String(html || '').replace(/<\/(p|div|h[1-6]|blockquote|li)>|<br\s*\/?>/gi, ' ');
+  return new DOMParser().parseFromString('<body>' + s + '</body>', 'text/html').body.textContent || '';
+}
+// Chapters are plain prose: keep only what the toolbar can make, drop everything else (pasted junk, scripts, images)
+const STORY_OK = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'H1', 'H2', 'H3', 'BLOCKQUOTE']);
+const STORY_DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'FORM', 'TEXTAREA', 'INPUT', 'BUTTON', 'SELECT', 'NOSCRIPT', 'TEMPLATE', 'VIDEO', 'AUDIO', 'IMG', 'LINK', 'META', 'BASE']);
+const ALIGN_OK = ['left', 'center', 'right', 'justify'];
+function cleanStoryHTML(html) {
+  if (!html) return '';
+  const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+  const walk = (src, dst) => {
+    for (const n of Array.from(src.childNodes)) {
+      if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); continue; }
+      if (n.nodeType !== 1) continue;
+      const t = n.tagName;
+      if (STORY_DROP.has(t)) continue;
+      if (!STORY_OK.has(t)) { walk(n, dst); continue; }
+      const el = document.createElement(t.toLowerCase());
+      if (t !== 'BR' && /^(P|DIV|H1|H2|H3|BLOCKQUOTE)$/.test(t)) {
+        const al = (n.style && n.style.textAlign) || n.getAttribute('align');
+        if (ALIGN_OK.includes(al)) el.style.textAlign = al;
+      }
+      walk(n, el); dst.appendChild(el);
+    }
+  };
+  const out = document.createElement('div'); walk(doc.body, out); return out.innerHTML;
+}
+
 // ── AUTH CHECK ─────────────────────────────────────────────────
 async function checkAuth() {
   try {
@@ -1416,19 +1855,11 @@ async function checkAuth() {
     if (!user) { window.location.href = 'signin.html'; return; }
     currentUser = user;
 
-    // Check if admin — admins can write without being a creator
-    const { data: adminRow } = await window._sb
-      .from('inkwell_admins')
-      .select('id')
-      .eq('user_id', user.id)
-      .single();
-
-    // Check if approved creator
-    const { data: creator } = await window._sb
-      .from('inkwell_creators')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
+    const [adminRes, creatorRes] = await Promise.all([
+      window._sb.from('inkwell_admins').select('id').eq('user_id', user.id).maybeSingle(),
+      window._sb.from('inkwell_creators').select('*').eq('user_id', user.id).maybeSingle()
+    ]);
+    const adminRow = adminRes && adminRes.data, creator = creatorRes && creatorRes.data;
 
     if (!creator && !adminRow) {
       showToast('You need to be an approved creator to write here.', 5000);
@@ -1436,45 +1867,88 @@ async function checkAuth() {
       return;
     }
 
-    // If admin but not creator, create a virtual creator profile
-    currentCreator = creator || {
-      id: user.id,
-      user_id: user.id,
-      display_name: 'Anthony',
-      creator_type: 'novelist',
-    };
+    // An admin without a creator profile can look around, but books must belong to a creator row
+    currentCreator = creator || { id: user.id, user_id: user.id, display_name: 'Admin', creator_type: 'novelist', virtual: true };
 
     loadUserBooks();
-  } catch(e) { console.log('Auth:', e); }
+  } catch (e) { console.log('Auth:', e); }
 }
 
 // ── LOAD USER BOOKS ────────────────────────────────────────────
 async function loadUserBooks() {
   try {
     if (!window._sb) { initFreshBook(); return; }
-    const { data: books } = await window._sb
+    const { data, error } = await window._sb
       .from('inkwell_books')
       .select('*')
       .eq('creator_id', currentCreator.id)
-      .in('status', ['draft', 'submitted', 'under_review'])
-      .order('created_at', { ascending: false })
-      .limit(1);
+      .in('status', ['draft', 'submitted', 'under_review', 'rejected'])   // published books are locked by the database
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    books = data || [];
+    if (books.length) {
+      let pick = books[0];
+      try { const last = localStorage.getItem('ink-book'); const f = books.find(b => b.id === last); if (f) pick = f; } catch (e) {}
+      openBook(pick);
+    } else { renderBookSwitcher(); initFreshBook(); }
+  } catch (e) {
+    chaptersLoadFailed = true; setSaveStatus('Load failed');
+    showToast('Could not load your books. Refresh the page before writing.', 6000);
+  }
+}
 
-    if (books && books.length > 0) {
-      currentBook = books[0];
-      document.getElementById('book-title').value = currentBook.title || '';
-      document.getElementById('book-synopsis').value = currentBook.synopsis || '';
-      document.getElementById('book-genre').value = currentBook.genre || '';
-      if (currentBook.cover_url && window.showCoverPreview) window.showCoverPreview(currentBook.cover_url);
-      loadChapters();
-    } else {
-      initFreshBook();
-    }
-  } catch(e) { initFreshBook(); }
+function resetCover() {
+  const i = document.getElementById('cover-input'); if (i) i.value = '';
+  const p = document.getElementById('cover-preview'); p.removeAttribute('src'); p.style.display = 'none';
+  document.getElementById('cover-icon').style.display = '';
+  document.getElementById('cover-text').style.display = '';
+}
+
+function openBook(book) {
+  currentBook = book;
+  try { localStorage.setItem('ink-book', book.id); } catch (e) {}
+  document.getElementById('book-title').value = book.title || '';
+  document.getElementById('book-synopsis').value = book.synopsis || '';
+  document.getElementById('book-genre').value = book.genre || '';
+  resetCover();
+  if (book.cover_url && window.showCoverPreview) window.showCoverPreview(book.cover_url);
+  isDirty = false; clearTimeout(autoSaveTimer); setSaveStatus('Ready');
+  refreshBookState(); renderBookSwitcher();
+  loadChapters();
+}
+
+function renderBookSwitcher() {
+  const box = document.getElementById('book-switch'), sel = document.getElementById('book-select');
+  if (!box || !sel) return;
+  box.hidden = books.length < 2;
+  sel.innerHTML = books.map(b => `<option value="${esc(b.id)}">${esc(b.title || 'Untitled')} · ${esc(STATUS_LABEL[b.status] || b.status)}</option>`).join('');
+  if (currentBook) sel.value = currentBook.id;
+}
+
+// Banner + submit buttons follow the book's status
+function refreshBookState() {
+  const st = currentBook && currentBook.status;
+  const locked = st === 'submitted' || st === 'under_review';
+  ['nav-submit-btn', 'panel-submit-btn', 'mob-submit-btn'].forEach(id => {
+    const b = document.getElementById(id); if (!b) return;
+    b.disabled = locked; b.title = locked ? 'This book is already with the editorial team' : '';
+  });
+  const bn = document.getElementById('book-banner'); if (!bn) return;
+  if (locked) {
+    bn.className = 'book-banner'; bn.hidden = false;
+    bn.innerHTML = '<b>' + (st === 'under_review' ? 'In review' : 'Submitted') + '</b>The editorial team has this book. You can keep editing; they will see your latest save.';
+  } else if (st === 'rejected') {
+    bn.className = 'book-banner warn'; bn.hidden = false;
+    const note = currentBook.rejection_note ? esc(currentBook.rejection_note) : 'The editorial team asked for changes.';
+    bn.innerHTML = '<b>Needs changes</b>' + note + '<br>Edit the book, then submit it again.';
+  } else { bn.hidden = true; bn.innerHTML = ''; }
 }
 
 function initFreshBook() {
+  currentBook = null;
   chapters = [{ id: null, chapter_number: 1, title: 'Chapter 1', content: '', words: 0 }];
+  activeChapterIdx = 0;
+  refreshBookState();
   renderChapterList();
   loadChapter(0);
 }
@@ -1483,11 +1957,13 @@ function initFreshBook() {
 async function loadChapters() {
   try {
     if (!window._sb || !currentBook) return;
-    const { data } = await window._sb
+    chaptersLoadFailed = false;
+    const { data, error } = await window._sb
       .from('inkwell_chapters')
       .select('*')
       .eq('book_id', currentBook.id)
       .order('chapter_number', { ascending: true });
+    if (error) throw error;
 
     if (data && data.length > 0) {
       chapters = data.map(c => ({
@@ -1495,14 +1971,27 @@ async function loadChapters() {
         chapter_number: c.chapter_number,
         title: c.title || `Chapter ${c.chapter_number}`,
         content: c.content || '',
-        words: countWords(c.content || '')
+        words: countWords(htmlText(c.content || ''))
       }));
     } else {
       chapters = [{ id: null, chapter_number: 1, title: 'Chapter 1', content: '', words: 0 }];
     }
+    activeChapterIdx = 0;
     renderChapterList();
     loadChapter(0);
-  } catch(e) { initFreshBook(); }
+  } catch (e) {
+    // Never fall back to an empty chapter here: saving it would add a duplicate Chapter 1 next to the real ones
+    chaptersLoadFailed = true; setSaveStatus('Load failed');
+    showToast('Could not load your chapters. Refresh the page before writing.', 6000);
+  }
+}
+
+function renumberChapters() {
+  chapters.forEach((c, i) => {
+    const n = i + 1;
+    if (/^Chapter \d+$/.test(c.title)) c.title = 'Chapter ' + n;
+    c.chapter_number = n;
+  });
 }
 
 function esc(v) {
@@ -1542,21 +2031,23 @@ function renderChapterList() {
     btn.addEventListener('click', async e => {
       e.stopPropagation();
       const idx = parseInt(btn.dataset.del);
+      saveCurrentChapterLocally();                       // keep what you were typing in the open chapter
       const ch = chapters[idx];
+      if (!ch || chapters.length < 2) return;
       if (!confirm(`Remove "${ch.title}"? This cannot be undone.`)) return;
 
-      // Delete from Supabase if saved
       if (ch.id && window._sb) {
-        try { await window._sb.from('inkwell_chapters').delete().eq('id', ch.id); } catch(e) {}
+        const { error } = await window._sb.from('inkwell_chapters').delete().eq('id', ch.id);
+        if (error) { showToast(dbMsg(error) || 'Could not remove that chapter. Please try again.'); return; }
       }
 
       chapters.splice(idx, 1);
-      // Re-number chapters
-      chapters.forEach((c, i) => c.chapter_number = i + 1);
-      // Adjust active index
-      if (activeChapterIdx >= chapters.length) activeChapterIdx = chapters.length - 1;
+      if (idx < activeChapterIdx) activeChapterIdx--;
+      else if (activeChapterIdx >= chapters.length) activeChapterIdx = chapters.length - 1;
+      renumberChapters();
       renderChapterList();
       loadChapter(activeChapterIdx);
+      markDirty();                                       // new numbers are saved with the next save
       showToast('Chapter removed');
     });
   });
@@ -1568,7 +2059,7 @@ function loadChapter(idx) {
   const ch = chapters[idx];
   if (!ch) return;
   const editor = document.getElementById('editor');
-  editor.innerHTML = ch.content || '';
+  editor.innerHTML = cleanStoryHTML(ch.content || '');
   document.getElementById('chapter-title').value = ch.title || '';
   updateChapterWordCount();
 }
@@ -1577,9 +2068,9 @@ function saveCurrentChapterLocally() {
   const editor = document.getElementById('editor');
   const title = document.getElementById('chapter-title').value.trim();
   if (chapters[activeChapterIdx]) {
-    chapters[activeChapterIdx].content = editor.innerHTML;
+    chapters[activeChapterIdx].content = cleanStoryHTML(editor.innerHTML);
     chapters[activeChapterIdx].title = title || `Chapter ${chapters[activeChapterIdx].chapter_number}`;
-    chapters[activeChapterIdx].words = countWords(editor.innerText || editor.textContent);
+    chapters[activeChapterIdx].words = countWords(editor.innerText || editor.textContent || '');
   }
 }
 
@@ -1622,7 +2113,19 @@ editor.addEventListener('keydown', e => {
     }
   }
 });
-
+// Paste as clean text: no fonts, colours, images or hidden markup from Word or the web
+editor.addEventListener('paste', e => {
+  e.preventDefault();
+  const cd = e.clipboardData || window.clipboardData;
+  const text = ((cd && cd.getData('text/plain')) || '').replace(/\r\n?/g, '\n');
+  if (!text) return;
+  const parts = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (parts.length <= 1) document.execCommand('insertText', false, parts[0] || text);
+  else document.execCommand('insertHTML', false, parts.map(p => '<p>' + esc(p) + '</p>').join(''));
+});
+['dragover', 'drop'].forEach(ev => editor.addEventListener(ev, e => {
+  if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault();
+}));
 // Chapter title
 document.getElementById('chapter-title').addEventListener('input', function() {
   if (chapters[activeChapterIdx]) {
@@ -1674,15 +2177,13 @@ editor.addEventListener('mouseup', updateToolbarState);
 document.getElementById('cover-input').addEventListener('change', function() {
   const file = this.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const preview = document.getElementById('cover-preview');
-    preview.src = e.target.result;
-    preview.style.display = 'block';
-    document.getElementById('cover-icon').style.display = 'none';
-    document.getElementById('cover-text').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { showToast('Use a JPG, PNG, WebP or GIF picture'); this.value = ''; return; }
+  if (file.size > 10 * 1024 * 1024) { showToast('That picture is over 10 MB. Try a smaller one.'); this.value = ''; return; }
+  const preview = document.getElementById('cover-preview');
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
+  document.getElementById('cover-icon').style.display = 'none';
+  document.getElementById('cover-text').style.display = 'none';
   markDirty();
 });
 
@@ -1692,11 +2193,12 @@ async function uploadCover() {
   const file = input?.files?.[0];
   if (!file || !window._sb) return null;
   try {
-    const ext = file.name.split('.').pop();
+    let ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!/^[a-z0-9]{2,5}$/.test(ext)) ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' })[file.type] || 'jpg';
     const fileName = `covers/${currentUser.id}_${Date.now()}.${ext}`;
-    const { data, error } = await window._sb.storage
+    const { error } = await window._sb.storage
       .from('inkwell-files')
-      .upload(fileName, file, { upsert: true });
+      .upload(fileName, file, { upsert: true, contentType: file.type });
     if (error) return null;
     const { data: urlData } = window._sb.storage
       .from('inkwell-files')
@@ -1707,10 +2209,10 @@ async function uploadCover() {
 
 // ── DIRTY STATE ────────────────────────────────────────────────
 function markDirty() {
-  isDirty = true;
+  isDirty = true; rev++;
   setSaveStatus('Unsaved changes');
   clearTimeout(autoSaveTimer);
-  autoSaveTimer = setTimeout(saveAll, 30000); // auto-save every 30s
+  autoSaveTimer = setTimeout(() => saveAll(true), 30000); // quiet auto-save after 30s
 }
 function setSaveStatus(msg, isSaved = false) {
   const el = document.getElementById('save-status');
@@ -1719,9 +2221,21 @@ function setSaveStatus(msg, isSaved = false) {
 }
 
 // ── SAVE ───────────────────────────────────────────────────────
-async function saveAll() {
+// One save at a time: an auto-save and a manual save can no longer insert the same chapter twice.
+// Resolves true when everything was stored.
+async function saveAll(silent) {
+  while (saving) { try { await saving; } catch (e) {} }
+  saving = doSave(!!silent);
+  try { return await saving; } finally { saving = null; }
+}
+
+async function doSave(silent) {
+  if (chaptersLoadFailed) { showToast('Your chapters did not load, so saving is paused. Refresh the page.', 5000); setSaveStatus('Not saved'); return false; }
+  if (currentCreator && currentCreator.virtual) { showToast('Create your creator profile before saving a book.', 5000); setSaveStatus('Not saved'); return false; }
+  clearTimeout(autoSaveTimer);
   saveCurrentChapterLocally();
   setSaveStatus('Saving…');
+  const startRev = rev;
 
   const title = document.getElementById('book-title').value.trim() || 'Untitled';
   const synopsis = document.getElementById('book-synopsis').value.trim();
@@ -1732,58 +2246,66 @@ async function saveAll() {
       setSaveStatus('Saved locally', true);
       isDirty = false;
       renderChapterList();
-      return;
+      return true;
     }
 
-    // Upload cover if a new file was selected
+    // Upload the cover once, then forget the file so later saves do not upload it again
     const coverInput = document.getElementById('cover-input');
     let coverUrl = currentBook?.cover_url || null;
     if (coverInput?.files?.[0]) {
       const uploaded = await uploadCover();
-      if (uploaded) coverUrl = uploaded;
+      if (uploaded) { coverUrl = uploaded; coverInput.value = ''; }
+      else showToast('The cover picture could not be uploaded. The rest was saved.', 4500);
     }
 
-    // Upsert book
     let bookId = currentBook?.id;
     if (!bookId) {
       const { data: newBook, error: bookErr } = await window._sb
         .from('inkwell_books')
-        .insert({
-          creator_id: currentCreator.id,
-          title, synopsis, genre, cover_url: coverUrl, status: 'draft'
-        })
+        .insert({ creator_id: currentCreator.id, title, synopsis, genre, cover_url: coverUrl, status: 'draft' })
         .select().single();
       if (bookErr) throw bookErr;
-      currentBook = newBook;
-      bookId = newBook.id;
+      currentBook = newBook; bookId = newBook.id; books.unshift(newBook);
+      try { localStorage.setItem('ink-book', newBook.id); } catch (e) {}
     } else {
-      await window._sb.from('inkwell_books')
+      const { data: upd, error: updErr } = await window._sb.from('inkwell_books')
         .update({ title, synopsis, genre, cover_url: coverUrl })
-        .eq('id', bookId);
+        .eq('id', bookId).select().single();
+      if (updErr) throw updErr;
+      currentBook = upd;
+      const bi = books.findIndex(b => b.id === bookId); if (bi >= 0) books[bi] = upd;
     }
 
-    // Save chapters
+    // Chapters: keep every field in step, including the number after a removal
     for (let i = 0; i < chapters.length; i++) {
       const ch = chapters[i];
+      const body = cleanStoryHTML(ch.content);
       if (ch.id) {
-        await window._sb.from('inkwell_chapters')
-          .update({ title: ch.title, content: ch.content, updated_at: new Date().toISOString() })
-          .eq('id', ch.id);
+        const { data: rows, error } = await window._sb.from('inkwell_chapters')
+          .update({ chapter_number: ch.chapter_number, title: ch.title, content: body, updated_at: new Date().toISOString() })
+          .eq('id', ch.id).select('id');
+        if (error) throw error;
+        if (!rows || !rows.length) throw new Error('Chapter "' + ch.title + '" could not be updated');
       } else {
-        const { data: newCh } = await window._sb.from('inkwell_chapters')
-          .insert({ book_id: bookId, chapter_number: ch.chapter_number, title: ch.title, content: ch.content })
+        const { data: newCh, error } = await window._sb.from('inkwell_chapters')
+          .insert({ book_id: bookId, chapter_number: ch.chapter_number, title: ch.title, content: body })
           .select().single();
-        if (newCh) chapters[i].id = newCh.id;
+        if (error) throw error;
+        chapters[i].id = newCh.id;
       }
     }
 
-    setSaveStatus('Saved ✓', true);
-    isDirty = false;
+    refreshBookState(); renderBookSwitcher();
+    if (rev === startRev) { isDirty = false; setSaveStatus('Saved ✓', true); }
+    else setSaveStatus('Unsaved changes');                 // you kept typing while it saved
     renderChapterList();
-    showToast('Draft saved');
+    if (!silent) showToast('Draft saved');
+    return true;
   } catch(e) {
+    const m = dbMsg(e);
     setSaveStatus('Save failed');
-    showToast('Could not save. Please try again.');
+    showToast(m || 'Could not save. Please try again.', m ? 6000 : 3000);
+    return false;
   }
 }
 
@@ -1794,6 +2316,8 @@ document.getElementById('mob-save-btn').addEventListener('click', () => { saveAl
 
 // ── SUBMIT MODAL ───────────────────────────────────────────────
 function openSubmitModal() {
+  const st = currentBook && currentBook.status;
+  if (st === 'submitted' || st === 'under_review') { showToast('This book is already with the editorial team.'); return; }
   saveCurrentChapterLocally();
   const title = document.getElementById('book-title').value.trim();
   const genre = document.getElementById('book-genre').value;
@@ -1815,12 +2339,12 @@ function openSubmitModal() {
     {
       ok: !!synopsis,
       label: 'Synopsis written',
-      sub: synopsis ? synopsis.substring(0,60)+'…' : 'Write a short synopsis'
+      sub: synopsis ? synopsis.substring(0,60)+(synopsis.length > 60 ? '…' : '') : 'Write a short synopsis'
     },
     {
-      ok: chapterCount >= 1,
-      label: `${chapterCount} chapter${chapterCount !== 1 ? 's' : ''} written`,
-      sub: totalWords.toLocaleString() + ' total words'
+      ok: totalWords > 0,
+      label: `${chapterCount} chapter${chapterCount !== 1 ? 's' : ''}`,
+      sub: totalWords > 0 ? totalWords.toLocaleString() + ' total words' : 'Write something before you submit'
     },
   ];
 
@@ -1834,9 +2358,14 @@ function openSubmitModal() {
     </div>
   `).join('');
 
+  // Start from the question view every time (it used to stay on "Submitted!" after a first submit)
+  document.getElementById('submit-modal-body').style.display = '';
+  document.getElementById('submit-modal-footer').style.display = '';
+  document.getElementById('submit-success').classList.remove('visible');
+  const confirmBtn = document.getElementById('submit-confirm-btn');
   const allGood = checklist.every(c => c.ok);
-  document.getElementById('submit-confirm-btn').disabled = !allGood;
-  if (!allGood) document.getElementById('submit-confirm-btn').title = 'Complete all checklist items to submit';
+  confirmBtn.disabled = !allGood; confirmBtn.textContent = 'Submit book →';
+  confirmBtn.title = allGood ? '' : 'Complete all checklist items to submit';
 
   document.getElementById('submit-modal-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -1862,25 +2391,30 @@ document.getElementById('submit-modal-overlay').addEventListener('click', e => {
   if (e.target === document.getElementById('submit-modal-overlay')) closeSubmitModal();
 });
 
-// Confirm submit
+// Confirm submit: only after the save really worked
 document.getElementById('submit-confirm-btn').addEventListener('click', async () => {
   const btn = document.getElementById('submit-confirm-btn');
   btn.disabled = true; btn.textContent = 'Submitting…';
 
   try {
-    await saveAll();
+    const saved = await saveAll(true);
+    if (!saved) throw new Error('save');
     if (currentBook?.id && window._sb) {
-      await window._sb.from('inkwell_books')
+      const { data: upd, error } = await window._sb.from('inkwell_books')
         .update({ status: 'submitted' })
-        .eq('id', currentBook.id);
+        .eq('id', currentBook.id).select().single();
+      if (error) throw error;
+      currentBook = upd;
+      const bi = books.findIndex(b => b.id === upd.id); if (bi >= 0) books[bi] = upd;
+      refreshBookState(); renderBookSwitcher();
     }
     document.getElementById('submit-modal-body').style.display = 'none';
     document.getElementById('submit-modal-footer').style.display = 'none';
     document.getElementById('submit-success').classList.add('visible');
     showToast('Book submitted for review!');
   } catch(e) {
-    showToast('Something went wrong. Please try again.');
-    btn.disabled = false; btn.textContent = 'Submit Book →';
+    showToast(dbMsg(e) || 'Something went wrong. Please try again.');
+    btn.disabled = false; btn.textContent = 'Submit book →';
   }
 });
 
@@ -1910,28 +2444,39 @@ document.getElementById('nbm-create').addEventListener('click', async () => {
   btn.disabled = true; btn.textContent = 'Creating…';
 
   try {
+    // Keep the book you are leaving: save it first instead of dropping unsaved words
+    if (isDirty) { const ok = await saveAll(true); if (!ok) throw new Error('keep'); }
     if (window._sb && currentCreator) {
+      if (currentCreator.virtual) throw new Error('virtual');
       const { data: newBook, error } = await window._sb
         .from('inkwell_books')
         .insert({ creator_id: currentCreator.id, title, genre, status: 'draft' })
         .select().single();
       if (error) throw error;
+      books.unshift(newBook);
       currentBook = newBook;
+      try { localStorage.setItem('ink-book', newBook.id); } catch (e) {}
     }
     document.getElementById('book-title').value = title;
     document.getElementById('book-genre').value = genre;
     document.getElementById('book-synopsis').value = '';
+    document.getElementById('new-book-title').value = '';
+    document.getElementById('new-book-genre').value = '';
+    resetCover();
     chapters = [{ id: null, chapter_number: 1, title: 'Chapter 1', content: '', words: 0 }];
-    activeChapterIdx = 0;
+    activeChapterIdx = 0; chaptersLoadFailed = false; isDirty = false; clearTimeout(autoSaveTimer); setSaveStatus('Ready');
+    refreshBookState(); renderBookSwitcher();
     renderChapterList();
     loadChapter(0);
     closeNewBookModal();
     showToast(`"${title}" created`);
     document.getElementById('editor').focus();
   } catch(e) {
-    showToast('Could not create book. Please try again.');
+    if (e && e.message === 'keep') showToast('Your current book could not be saved, so a new one was not started.', 5000);
+    else if (e && e.message === 'virtual') showToast('Create your creator profile before starting a book.', 5000);
+    else showToast(dbMsg(e) || 'Could not create book. Please try again.');
   } finally {
-    btn.disabled = false; btn.textContent = 'Create Book →';
+    btn.disabled = false; btn.textContent = 'Create book →';
   }
 });
 
@@ -1948,9 +2493,25 @@ window.addEventListener('beforeunload', e => {
 });
 
 // ── INIT ───────────────────────────────────────────────────────
-document.addEventListener('supabase:ready', async () => {
+let booted = false;
+async function boot() {
+  if (booted) return; booted = true;
   await checkAuth();
-  setSaveStatus('Ready');
+  if (!chaptersLoadFailed) setSaveStatus('Ready');
+}
+document.addEventListener('supabase:ready', boot);
+if (window._sb) boot();                                // the event can fire before this script is listening
+
+// Switch between your books (shown when you have more than one)
+document.getElementById('book-select').addEventListener('change', async function () {
+  const target = books.find(b => b.id === this.value);
+  if (!target || (currentBook && target.id === currentBook.id)) return;
+  if (isDirty) {
+    const ok = await saveAll(true);
+    if (!ok) { this.value = currentBook ? currentBook.id : ''; return; }
+  }
+  openBook(target);
+  if (window.innerWidth < 768) closeSidebar();
 });
 
 </script>
@@ -2041,7 +2602,7 @@ document.addEventListener('supabase:ready', async () => {
   function imgCount() { return ed.querySelectorAll('figure.ms-img:not([data-k="video"])').length; }
   function vidCount() { return ed.querySelectorAll('figure.ms-img[data-k="video"], .ms-yt').length; }
   function counts() { const w = words(); $('bw-words').textContent = w.toLocaleString(); $('bw-read').textContent = w ? '~' + Math.max(1, Math.round(w / 230)) + ' min read' : '—'; $('bw-imgs').textContent = imgCount(); $('bw-vids').textContent = vidCount(); }
-  function mark() { if (typeof fixPairs === 'function') fixPairs(ed); dirty = true; setStatus('Unsaved changes'); clearTimeout(timer); timer = setTimeout(() => save(false), 30000); counts(); }
+  function mark() { if (typeof fixPairs === 'function') fixPairs(ed); dirty = true; setStatus('Unsaved changes'); clearTimeout(timer); timer = setTimeout(() => { if (!(cur && cur.status === 'published')) save(false); }, 30000); counts(); }
 
   function ctype() { return currentCreator ? currentCreator.creator_type : null; }
   function canUse() { return ctype() === 'both' || ctype() === 'blogger'; }
@@ -2104,7 +2665,7 @@ document.addEventListener('supabase:ready', async () => {
     ed.innerHTML = p.content || ''; prepFigures();
     showCover(p.cover_url || null);
     const live = p.status === 'published';
-    $('bw-publish').textContent = live ? 'Update post' : 'Publish';
+    $('bw-publish').textContent = live ? 'Update post' : 'Publish'; $('bw-unpublish').style.display = live ? '' : 'none';
     $('bw-delete').style.display = p.id ? '' : 'none';
     viewLink(p);
     dirty = false; setStatus(live ? 'Live' : (p.id ? 'Draft' : 'New post'), live); counts(); renderList();
@@ -2113,7 +2674,7 @@ document.addEventListener('supabase:ready', async () => {
   function viewLink(p) { const a = $('bw-view'); const live = p && p.id && p.status === 'published'; a.style.display = live ? '' : 'none'; if (live) a.href = 'feeds.html?id=' + encodeURIComponent(p.id); }
 
   async function openPost(p) {
-    if (dirty && !(await save(false))) return;
+    if (!(await leave())) return;
     fill(p); $('bw-list').classList.remove('open');
   }
   function newPost() { fill({ id: null, title: '', topic: '', summary: '', layout: 'editorial', accent: 'gold', content: '', cover_url: null, status: 'draft' }); $('bw-list').classList.remove('open'); $('bw-title').focus(); }
@@ -2188,7 +2749,7 @@ document.addEventListener('supabase:ready', async () => {
       }
     });
   }
-  function prepFigures() { ed.querySelectorAll('figure.ms-img').forEach(decorate); ed.querySelectorAll('div.ms-yt').forEach(decorYT); fixPairs(ed); }
+  function prepFigures() { ed.querySelectorAll('figure.ms-img').forEach(decorate); ed.querySelectorAll('div.ms-yt').forEach(decorYT); ed.querySelectorAll('div.ms-em').forEach(decorEM); fixPairs(ed); }
   function makeFigure(src, uploadingNow) {
     const f = document.createElement('figure'); f.className = 'ms-img' + (uploadingNow ? ' uploading' : '');
     Object.assign(f.dataset, DEF);
@@ -2202,7 +2763,7 @@ document.addEventListener('supabase:ready', async () => {
     if (!savedRange || !ed.contains(savedRange.endContainer)) return null;
     let n = savedRange.endContainer; while (n && n.parentNode !== ed) n = n.parentNode; return n || null;
   }
-  function ensureTail() { const kids = Array.from(ed.children).filter(n => !n.hasAttribute('data-ui')); const l = kids[kids.length - 1]; if (!l || /^(FIGURE|ASIDE|HR)$/.test(l.tagName) || l.classList.contains('ms-yt')) ed.insertAdjacentHTML('beforeend', '<p><br></p>'); }
+  function ensureTail() { const kids = Array.from(ed.children).filter(n => !n.hasAttribute('data-ui')); const l = kids[kids.length - 1]; if (!l || /^(FIGURE|ASIDE|HR)$/.test(l.tagName) || l.classList.contains('ms-yt') || l.classList.contains('ms-em')) ed.insertAdjacentHTML('beforeend', '<p><br></p>'); }
 
   async function addImages(list) {
     if (!canUse()) return;
@@ -2557,6 +3118,11 @@ document.addEventListener('supabase:ready', async () => {
       if (!/^[A-Za-z0-9_-]{11}$/.test(id)) { d.remove(); return; }
       [...d.attributes].forEach(a => d.removeAttribute(a.name)); d.textContent = ''; d.className = 'ms-yt'; d.setAttribute('data-yt', id);
     });
+    c.querySelectorAll('.ms-em').forEach(d => {                          // social embeds keep only a checked platform + id
+      const p = d.getAttribute('data-p'), id = d.getAttribute('data-id');
+      if (!emValid(p, id)) { d.remove(); return; }
+      [...d.attributes].forEach(a => d.removeAttribute(a.name)); d.textContent = ''; d.className = 'ms-em'; d.setAttribute('data-p', p); d.setAttribute('data-id', id);
+    });
     c.querySelectorAll('figure').forEach(f => {
       const vd = f.querySelector('video');
       if (vd) {
@@ -2585,6 +3151,7 @@ document.addEventListener('supabase:ready', async () => {
     });
     c.querySelectorAll('img').forEach(im => { if (!im.closest('figure')) im.remove(); });
     c.querySelectorAll('video').forEach(v => { if (!v.closest('figure')) v.remove(); });
+    sanitizeInline(c);
     return c.innerHTML;
   }
 
@@ -2601,17 +3168,19 @@ document.addEventListener('supabase:ready', async () => {
       if (cur.id) res = await sb().from('inkwell_blogs').update(row).eq('id', cur.id).select().single();
       else res = await sb().from('inkwell_blogs').insert({ ...row, creator_id: currentCreator.id }).select().single();
       if (res.error) throw res.error;
+      if (/data-(?:f|sz|c)="/.test(row.content || '') && !/data-(?:f|sz|c)="/.test((res.data && res.data.content) || ''))
+        showToast('Saved, but the database removed the font styling. Apply the text-styles SQL update first.', 9000);
       const i = posts.findIndex(p => p.id === res.data.id);
       if (i >= 0) posts[i] = res.data; else posts.unshift(res.data);
       cur = res.data; coverFile = null; coverCleared = false; dirty = false; clearTimeout(timer);
       if (cur.cover_url) showCover(cur.cover_url);
       const live = cur.status === 'published';
-      $('bw-publish').textContent = live ? 'Update post' : 'Publish';
+      $('bw-publish').textContent = live ? 'Update post' : 'Publish'; $('bw-unpublish').style.display = live ? '' : 'none';
       $('bw-delete').style.display = ''; viewLink(cur);
       setStatus(live ? 'Live ✓' : 'Saved ✓', true); renderList();
       if (toast) showToast(status === 'published' ? 'Post published' : status === 'draft' ? 'Moved back to drafts' : 'Draft saved');
       return true;
-    } catch (e) { setStatus('Save failed'); showToast('Could not save. Please try again.'); return false; }
+    } catch (e) { setStatus('Save failed'); showToast((e && e.code === '42501' && e.message) || 'Could not save. Please try again.', 5000); return false; }
     finally { busy = false; }
   }
 
@@ -2626,7 +3195,7 @@ document.addEventListener('supabase:ready', async () => {
 
   $('tab-story').addEventListener('click', () => setTab('story'));
   $('tab-blogs').addEventListener('click', () => setTab('blogs'));
-  $('bw-new').addEventListener('click', async () => { if (dirty && !(await save(false))) return; newPost(); });
+  $('bw-new').addEventListener('click', async () => { if (!(await leave())) return; newPost(); });
   $('bw-items').addEventListener('click', e => { const b = e.target.closest('.bw-item'); if (!b) return; const p = posts.find(x => x.id === b.dataset.id); if (p && p !== cur) openPost(p); else $('bw-list').classList.remove('open'); });
   $('bw-posts-btn').addEventListener('click', () => $('bw-list').classList.toggle('open'));
   $('bw-save').addEventListener('click', () => save(true));
@@ -2743,6 +3312,531 @@ document.addEventListener('supabase:ready', async () => {
     if ((e.ctrlKey || e.metaKey) && e.key === 's' && document.body.classList.contains('blogs-mode')) { e.preventDefault(); e.stopImmediatePropagation(); save(true); }
   }, true);
   window.addEventListener('beforeunload', e => { if (dirty || uploading) { e.preventDefault(); e.returnValue = ''; } });
+
+
+  /* ── leaving a post: drafts save on their own, a live post asks first ── */
+  async function leave() {
+    if (!dirty) return true;
+    if (cur && cur.status === 'published') {
+      if (confirm('Update the live post with your changes?\n\nOK saves and updates it. Cancel discards the changes.')) return await save(false);
+      dirty = false; clearTimeout(timer); return true;
+    }
+    return await save(false);
+  }
+  $('bw-unpublish').addEventListener('click', () => {
+    if (!cur || !cur.id) return;
+    if (!confirm('Take this post offline and move it back to drafts? Readers will no longer see it.')) return;
+    save(true, 'draft');
+  });
+
+  /* ── what gets saved: a short allow-list of tags and, for spans, only the three style attributes ── */
+  const FX_NAME = { sans: 'DM Sans', serif: 'Lora', display: 'Playfair Display', hand: 'Caveat', mono: 'DM Mono' };
+  const FX_LABEL = { sans: 'Sans', serif: 'Serif', display: 'Display', hand: 'Handwritten', mono: 'Mono' };
+  const SZ_NUM = { sm: '2', md: '3', lg: '5', xl: '6', xxl: '7' };
+  const SZ_LABEL = { sm: 'Small', md: 'Normal', lg: 'Large', xl: 'X-Large', xxl: 'Huge' };
+  const SZ_PREVIEW = { sm: '.85rem', md: '1rem', lg: '1.25rem', xl: '1.5rem', xxl: '1.85rem' };
+  const SZ_KW = { 'x-small': 'sm', 'small': 'sm', 'medium': 'md', 'large': 'lg', 'x-large': 'lg', 'xx-large': 'xl', 'xxx-large': 'xxl', '-webkit-xxx-large': 'xxl' };
+  const SZ_KW_REV = { sm: 'small', md: 'medium', lg: 'x-large', xl: 'xx-large', xxl: 'xxx-large' };
+  const COLORS = [['#2c1e0f', 'Ink'], ['#5b6472', 'Slate'], ['#c0392b', 'Red'], ['#d9622b', 'Ember'], ['#c8963e', 'Gold'], ['#3f7a55', 'Forest'],
+                  ['#1f8a8a', 'Teal'], ['#2f6fb0', 'Ocean'], ['#4b4fb3', 'Indigo'], ['#8e4f97', 'Plum'], ['#d6457a', 'Rose'], ['#7a4a21', 'Brown']];
+  const KEEP_TAGS = new Set(['P', 'BR', 'HR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'SUB', 'SUP', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'UL', 'OL', 'LI', 'A', 'DIV', 'SPAN', 'ASIDE', 'FIGURE', 'FIGCAPTION', 'IMG', 'VIDEO']);
+
+  function toHex(v) {
+    v = String(v || '').trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(v)) return v;
+    if (/^#[0-9a-f]{3}$/.test(v)) return '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    const m = v.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+    return m ? '#' + [m[1], m[2], m[3]].map(x => Math.min(255, +x).toString(16).padStart(2, '0')).join('') : null;
+  }
+  function lum(h) {
+    const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+  }
+  function famKey(s) {
+    s = String(s || '').toLowerCase();
+    if (/lora|georgia/.test(s)) return 'serif';
+    if (/playfair/.test(s)) return 'display';
+    if (/caveat/.test(s)) return 'hand';
+    if (/mono/.test(s)) return 'mono';
+    if (/dm sans|sans/.test(s)) return 'sans';
+    return null;
+  }
+  function unwrap(n) { while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n); n.remove(); }
+
+  /* editor: turn what the browser makes (style="…", <font>) into our own data-f / data-sz / data-c spans */
+  function normFx() {                                                   // moving nodes around would drop the user's selection, so put it back afterwards
+    const s0 = window.getSelection(), keep = s0 && s0.rangeCount && ed.contains(s0.anchorNode) && ed.contains(s0.focusNode) ? [s0.anchorNode, s0.anchorOffset, s0.focusNode, s0.focusOffset] : null;
+    try { normFx0(); } finally { if (keep && keep[0].isConnected && keep[2].isConnected) { try { s0.setBaseAndExtent(keep[0], keep[1], keep[2], keep[3]); } catch (e) {} } }
+  }
+  function normFx0() {
+    ed.querySelectorAll('b[style],strong[style],i[style],em[style],u[style],s[style],sub[style],sup[style],h1[style],h2[style],h3[style],h4[style],li[style],blockquote[style]').forEach(el => {
+      if (el.closest('figure.ms-img, .ms-yt, .ms-em')) return;                // the browser put the style on a bold/italic/heading element: move it onto an inner span
+      const st = el.style, ff = st.fontFamily, fs = st.fontSize, col = st.color;
+      if (!ff && !fs && !col) return;
+      const sp = document.createElement('span');
+      if (ff) sp.style.fontFamily = ff; if (fs) sp.style.fontSize = fs; if (col) sp.style.color = col;
+      st.removeProperty('font-family'); st.removeProperty('font-size'); st.removeProperty('color');
+      if (!el.getAttribute('style')) el.removeAttribute('style');
+      while (el.firstChild) sp.appendChild(el.firstChild);
+      el.appendChild(sp);
+    });
+    const list = ed.querySelectorAll('font, span[style]');
+    if (!list.length) return;
+    Array.from(list).forEach(n => {
+      if (!n.isConnected || n.closest('figure.ms-img, .ms-yt, .ms-em')) return;
+      let sp = n;
+      if (n.tagName === 'FONT') {
+        sp = document.createElement('span');
+        const col = toHex(n.getAttribute('color')); if (col) sp.style.color = col;
+        const face = n.getAttribute('face'); if (face) sp.style.fontFamily = face;
+        const k = ['x-small', 'x-small', 'small', 'medium', 'large', 'x-large', 'xx-large', 'xxx-large'][+n.getAttribute('size')]; if (k) sp.style.fontSize = k;
+        while (n.firstChild) sp.appendChild(n.firstChild);
+        n.replaceWith(sp);
+      } else if (/^\s*--tc:\s*#[0-9a-f]{6};?\s*$/i.test(n.getAttribute('style') || '')) return;     // already converted
+      const st = sp.style;
+      const f = famKey(st.fontFamily), z = SZ_KW[String(st.fontSize || '').toLowerCase()], c = toHex(st.color) || toHex(sp.getAttribute('data-c'));
+      if (f) sp.setAttribute('data-f', f);
+      if (z) sp.setAttribute('data-sz', z);
+      sp.removeAttribute('style');
+      if (c) { sp.setAttribute('data-c', c); sp.style.setProperty('--tc', c); const L = lum(c); sp.setAttribute('data-l', L < .1 ? 'dk' : L > .85 ? 'lt' : 'mid'); }
+      if (!sp.hasAttribute('data-f') && !sp.hasAttribute('data-sz') && !sp.hasAttribute('data-c')) unwrap(sp);
+    });
+  }
+  /* the reverse, used only while clearing formatting so the browser can split styled runs for us */
+  function denormFx() {
+    ed.querySelectorAll('span[data-f],span[data-sz],span[data-c]').forEach(s => {
+      if (s.closest('figure.ms-img, .ms-yt, .ms-em')) return;
+      const f = s.getAttribute('data-f'), z = s.getAttribute('data-sz'), c = s.getAttribute('data-c');
+      if (f && FX_NAME[f]) s.style.fontFamily = FX_NAME[f];
+      if (z && SZ_KW_REV[z]) s.style.fontSize = SZ_KW_REV[z];
+      if (c) s.style.color = c;
+      ['data-f', 'data-sz', 'data-c', 'data-l'].forEach(a => s.removeAttribute(a)); s.style.removeProperty('--tc');
+    });
+  }
+
+  /* saving: strip everything except the allow-list; a span keeps at most one attribute each (nested when it has several) */
+  function sanitizeInline(root) {
+    Array.from(root.querySelectorAll('*')).forEach(n => {
+      if (!root.contains(n) || n === root) return;
+      if (n.closest('figure, .ms-yt, .ms-em')) return;                                // pictures, videos and YouTube are handled above
+      const t = n.tagName;
+      if (!KEEP_TAGS.has(t)) { unwrap(n); return; }
+      if (t === 'IMG' || t === 'VIDEO') { n.remove(); return; }
+      if (t === 'A') {
+        const h = (n.getAttribute('href') || '').trim();
+        [...n.attributes].forEach(a => n.removeAttribute(a.name));
+        if (/^(https?:|mailto:)/i.test(h)) n.setAttribute('href', h); else unwrap(n);
+        return;
+      }
+      if (t === 'SPAN') {
+        const f = n.getAttribute('data-f'), z = n.getAttribute('data-sz'), c = toHex(n.getAttribute('data-c'));
+        const list = [];
+        if (FX_NAME[f]) list.push(['data-f', f]);
+        if (SZ_NUM[z]) list.push(['data-sz', z]);
+        if (c) list.push(['data-c', c]);
+        [...n.attributes].forEach(a => n.removeAttribute(a.name));
+        if (!list.length) { unwrap(n); return; }
+        n.setAttribute(list[0][0], list[0][1]);
+        let host = n;
+        for (let i = 1; i < list.length; i++) {
+          const s = document.createElement('span'); s.setAttribute(list[i][0], list[i][1]);
+          while (host.firstChild) s.appendChild(host.firstChild);
+          host.appendChild(s); host = s;
+        }
+        return;
+      }
+      [...n.attributes].forEach(a => n.removeAttribute(a.name));
+    });
+  }
+
+  /* ── toolbar: font, size, colour ── */
+  const fxPop = $('fx-pop');
+  let fxFor = null;
+  function nodeAt() {
+    const s = window.getSelection();
+    let n = (s && s.rangeCount && ed.contains(s.anchorNode)) ? s.anchorNode : (savedRange && ed.contains(savedRange.startContainer) ? savedRange.startContainer : null);
+    if (n && n.nodeType === 3) n = n.parentElement;
+    return n;
+  }
+  function curVal(kind) {
+    const n = nodeAt(); if (!n) return null;
+    const at = kind === 'f' ? 'data-f' : kind === 'sz' ? 'data-sz' : 'data-c';
+    const el = n.closest('[' + at + ']');
+    return el && ed.contains(el) ? el.getAttribute(at) : null;
+  }
+  function syncFx() {
+    const f = curVal('f'), z = curVal('sz'), c = curVal('c');
+    $('fx-font-l').textContent = FX_LABEL[f] || FX_LABEL.sans;
+    $('fx-size-l').textContent = SZ_LABEL[z] || SZ_LABEL.md;
+    $('fx-bar').style.background = c || '';
+    if ($('sb-font-l')) { $('sb-font-l').textContent = FX_LABEL[f] || FX_LABEL.sans; $('sb-size-l').textContent = SZ_LABEL[z] || SZ_LABEL.md; $('sb-bar').style.background = c || ''; }
+  }
+  function syncTb() {
+    const s = window.getSelection(); if (!s || !s.rangeCount || !ed.contains(s.anchorNode)) return;
+    document.querySelectorAll('#blog-ws [data-bcmd]').forEach(b => {
+      if (!/^(bold|italic|underline|insertUnorderedList|insertOrderedList)$/.test(b.dataset.bcmd)) return;
+      let on = false; try { on = document.queryCommandState(b.dataset.bcmd); } catch (e) {}
+      b.classList.toggle('active', on);
+    });
+    let blk = ''; try { blk = String(document.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, ''); } catch (e) {}
+    document.querySelectorAll('#blog-ws [data-bblock]').forEach(b => b.classList.toggle('active', b.dataset.bblock !== 'p' && b.dataset.bblock === blk));
+  }
+  let fxRaf = 0;
+  document.addEventListener('selectionchange', () => {
+    if (!document.body.classList.contains('blogs-mode')) return;
+    cancelAnimationFrame(fxRaf); fxRaf = requestAnimationFrame(() => { syncFx(); syncTb(); });
+  });
+
+  function fxClose() {
+    fxPop.hidden = true; fxPop.className = '';
+    ['fx-font', 'fx-size', 'fx-color'].forEach(i => $(i).setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('#sel-bar [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    fxFor = null;
+  }
+  function fxOpen(kind, btn) {
+    if (fxFor === kind) { fxClose(); return; }
+    fxClose(); rememberRange();
+    const cur = curVal(kind);
+    let h = '';
+    if (kind === 'f') {
+      h = '<div role="listbox" aria-label="Font">' + Object.keys(FX_NAME).map(k =>
+        '<button type="button" class="fx-opt" role="option" data-v="' + k + '" aria-selected="' + ((cur || 'sans') === k) + '" style="font-family:\'' + FX_NAME[k] + '\',sans-serif">' +
+        FX_LABEL[k] + '<small>' + (k === 'sans' ? 'Default' : FX_NAME[k]) + '</small></button>').join('') + '</div>';
+    } else if (kind === 'sz') {
+      h = '<div role="listbox" aria-label="Text size">' + Object.keys(SZ_LABEL).map(k =>
+        '<button type="button" class="fx-opt" role="option" data-v="' + k + '" aria-selected="' + ((cur || 'md') === k) + '" style="font-size:' + SZ_PREVIEW[k] + '">' +
+        SZ_LABEL[k] + '</button>').join('') + '</div>';
+    } else {
+      h = '<div class="fx-grid" role="group" aria-label="Text colour">' + COLORS.map(c =>
+        '<button type="button" class="fx-sw" data-v="' + c[0] + '" style="--c:' + c[0] + '" aria-label="' + c[1] + '" title="' + c[1] + '" aria-pressed="' + (cur === c[0]) + '"></button>').join('') + '</div>' +
+        '<div class="fx-foot"><span>Custom colour</span><input type="color" id="fx-custom" value="' + (cur || '#c8963e') + '" aria-label="Pick a custom colour"></div>';
+    }
+    fxPop.innerHTML = h; fxPop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    if (matchMedia('(max-width:767px)').matches) { fxPop.className = 'sheet'; fxPop.style.left = fxPop.style.top = ''; }
+    else {
+      const r = btn.getBoundingClientRect(), w = fxPop.offsetWidth;
+      fxPop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+      fxPop.style.top = (r.bottom + 6) + 'px';
+    }
+    fxFor = kind;
+  }
+  function runFx(kind, val) {
+    restoreRange();
+    const s = window.getSelection();
+    if (!s.rangeCount || !ed.contains(s.anchorNode)) { showToast('Click in the text first'); return; }
+    try {
+      document.execCommand('styleWithCSS', false, true);
+      if (kind === 'f') document.execCommand('fontName', false, FX_NAME[val]);
+      else if (kind === 'sz') document.execCommand('fontSize', false, SZ_NUM[val]);
+      else document.execCommand('foreColor', false, val);
+    } finally { document.execCommand('styleWithCSS', false, false); }
+    normFx(); mark(); syncFx();
+    if (s.isCollapsed) showToast('Now type: your next words use this style');
+  }
+  function clearFx() {
+    restoreRange();
+    const s = window.getSelection();
+    if (!s.rangeCount || s.isCollapsed || !ed.contains(s.anchorNode)) { showToast('Select some text first'); return; }
+    denormFx(); document.execCommand('removeFormat'); normFx(); mark(); syncFx();
+  }
+  $('fx-font').addEventListener('click', e => fxOpen('f', e.currentTarget));
+  $('fx-size').addEventListener('click', e => fxOpen('sz', e.currentTarget));
+  $('fx-color').addEventListener('click', e => fxOpen('c', e.currentTarget));
+  $('fx-clear').addEventListener('click', clearFx);
+  fxPop.addEventListener('mousedown', e => { if (!e.target.closest('input')) e.preventDefault(); });
+  fxPop.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b || !fxFor) return;
+    const k = fxFor; fxClose(); runFx(k, b.dataset.v);
+  });
+  fxPop.addEventListener('change', e => {
+    if (e.target.id !== 'fx-custom' || fxFor !== 'c') return;
+    const v = toHex(e.target.value); fxClose(); if (v) runFx('c', v);
+  });
+  document.addEventListener('pointerdown', e => { if (!fxPop.hidden && !fxPop.contains(e.target) && !e.target.closest('#fx-font,#fx-size,#fx-color,#sel-bar')) fxClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !fxPop.hidden) fxClose(); });
+  $('bw-scroll').addEventListener('scroll', fxClose, { passive: true });
+  window.addEventListener('resize', fxClose);
+  ed.addEventListener('input', normFx);
+
+  /* ═══ Ribbon menus: Write / Upload / View ═══ */
+  const MENUS = ['write', 'upload', 'view'];
+  let menu = 'write';
+  function setMenu(m, focus) {
+    if (!MENUS.includes(m)) m = 'write';
+    menu = m;
+    document.querySelectorAll('#bw-menu [data-menu]').forEach(b => { const on = b.dataset.menu === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    document.querySelectorAll('.tb-panel').forEach(p => { p.hidden = p.dataset.panel !== m; });
+    try { localStorage.setItem('ink-bmenu', m); } catch (e) {}
+    if (focus) { const b = document.querySelector('#bw-menu [data-menu="' + m + '"]'); if (b) b.focus(); }
+  }
+  $('bw-menu').addEventListener('mousedown', e => { if (e.target.closest('[data-menu]')) e.preventDefault(); });   // keep the text selection while switching menus
+  $('bw-menu').addEventListener('click', e => { const b = e.target.closest('[data-menu]'); if (b) setMenu(b.dataset.menu); });
+  $('bw-menu').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); setMenu(MENUS[(MENUS.indexOf(menu) + (e.key === 'ArrowRight' ? 1 : MENUS.length - 1)) % MENUS.length], true);
+  });
+  try { const m0 = localStorage.getItem('ink-bmenu'); if (MENUS.includes(m0)) setMenu(m0); else setMenu('write'); } catch (e) { setMenu('write'); }
+
+  /* ═══ Social embeds: Facebook, Instagram, TikTok ═══
+     The post keeps only a short, checked reference (<div class="ms-em" data-p="ig" data-id="p/ABC123">);
+     the feeds page builds the iframe from it, and nothing loads from those sites until a reader presses play. */
+  const EM_MAX = 6;
+  const EM_ID = { ig: /^(?:p|reel|tv)\/[A-Za-z0-9_-]{5,40}$/, tt: /^[0-9]{8,25}$/, fb: /^[A-Za-z0-9_.%\/=~?-]{3,255}$/, fv: /^[A-Za-z0-9_.%\/=~?-]{3,255}$/ };
+  const EM_NAME = { fb: 'Facebook post', fv: 'Facebook video', ig: 'Instagram', tt: 'TikTok' };
+  const EM_CFG = {
+    fb: { title: 'Paste a Facebook link', ph: 'https://www.facebook.com/…/posts/…', hint: 'Works with public posts, photos and videos. Copy the link from the post’s Share menu.' },
+    ig: { title: 'Paste an Instagram link', ph: 'https://www.instagram.com/p/…', hint: 'Works with public posts and reels (/p/, /reel/ or /tv/ links).' },
+    tt: { title: 'Paste a TikTok link', ph: 'https://www.tiktok.com/@name/video/…', hint: 'Use the full link that contains /video/. Short vm.tiktok.com links can’t be used; open the video in a browser and copy that address.' }
+  };
+  function emValid(p, id) { return !!(EM_ID[p] && typeof id === 'string' && EM_ID[p].test(id) && !/\.\./.test(id)); }
+  function emFromUrl(kind, raw) {
+    let s = String(raw || '').trim(); if (!s) return { err: 'Paste a link first.' };
+    const iframe = s.match(/\bsrc\s*=\s*["']([^"']+)["']/i); if (/^<iframe/i.test(s) && iframe) s = iframe[1].replace(/&amp;/g, '&');   // a pasted embed code works too
+    let u; try { u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return { err: 'That doesn’t look like a link.' }; }
+    const h = u.hostname.toLowerCase().replace(/^(www|m|web|mbasic|mobile)\./, '');
+    if (kind === 'ig') {
+      if (h !== 'instagram.com') return { err: 'That isn’t an Instagram link.' };
+      const m = u.pathname.match(/\/(p|reels?|tv)\/([A-Za-z0-9_-]{5,40})/);
+      if (!m) return { err: 'Open the post or reel on Instagram and copy its link (it contains /p/ or /reel/).' };
+      return { p: 'ig', id: (m[1] === 'reels' ? 'reel' : m[1]) + '/' + m[2] };
+    }
+    if (kind === 'tt') {
+      if (h === 'vm.tiktok.com' || h === 'vt.tiktok.com' || (h === 'tiktok.com' && /^\/t\//.test(u.pathname))) return { err: 'That’s a short TikTok link. Open it in a browser and copy the full address (it contains /video/).' };
+      if (h !== 'tiktok.com') return { err: 'That isn’t a TikTok link.' };
+      const m = u.pathname.match(/\/(?:video|v)\/(\d{8,25})/) || u.pathname.match(/\/embed\/v2\/(\d{8,25})/);
+      if (!m) return { err: 'Use the full link to one video (it contains /video/ and a long number).' };
+      return { p: 'tt', id: m[1] };
+    }
+    if (h === 'fb.watch' || h === 'fb.me') return { err: 'That’s a short Facebook link. Open it and copy the full address from the browser.' };
+    if (h !== 'facebook.com' && h !== 'fb.com') return { err: 'That isn’t a Facebook link.' };
+    const path = u.pathname.replace(/^\/+/, '');
+    if (!path) return { err: 'Paste the link to one post or video, not a page.' };
+    const keep = ['story_fbid', 'id', 'fbid', 'v', 'set'], q = keep.filter(k => u.searchParams.get(k) && /^[A-Za-z0-9_.-]+$/.test(u.searchParams.get(k))).map(k => k + '=' + u.searchParams.get(k)).join('~');
+    const id = path + (q ? '?' + q : '');
+    const video = /(^|\/)(videos?|reel|reels|watch)(\/|$)/i.test(path);
+    if (!EM_ID.fb.test(id) || /\.\./.test(id)) return { err: 'That Facebook link has characters we can’t use. Try the Share → Copy link version.' };
+    return { p: video ? 'fv' : 'fb', id: id };
+  }
+  function emLink(p, id) {
+    if (p === 'ig') return 'https://www.instagram.com/' + id + '/';
+    if (p === 'tt') return 'https://www.tiktok.com/video/' + id;
+    return 'https://www.facebook.com/' + id.replace(/~/g, '&');
+  }
+  const EM_ICON = {
+    fb: '<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#1877F2"/><path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V8.8c0-.2.1-.3.3-.3z" fill="#fff" transform="translate(0 -.5)"/></svg>',
+    ig: '<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="url(#ink-ig)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.2" cy="7.9" r=".95" fill="#fff"/></svg>',
+    tt: '<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" class="tt-bg"/><g transform="translate(5.6 5.1) scale(.5)"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" fill="#25F4EE" transform="translate(-1.1 -1.1)"/><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" fill="#FE2C55" transform="translate(1.1 1.1)"/><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" class="tt-fg"/></g></svg>'
+  };
+  function emKind(p) { return p === 'fv' ? 'fb' : p; }
+  function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; e.setAttribute('data-ui', ''); if (text != null) e.textContent = text; return e; }
+  function decorEM(d) {
+    const p = d.getAttribute('data-p'), id = d.getAttribute('data-id') || '';
+    if (!emValid(p, id)) { d.remove(); return; }
+    d.textContent = ''; d.className = 'ms-em'; d.setAttribute('contenteditable', 'false'); d.dataset.k = emKind(p);
+    const ic = mk('span', 'ms-em-ic'); ic.innerHTML = EM_ICON[emKind(p)];
+    const bd = mk('span', 'ms-em-bd'); bd.append(mk('b', '', EM_NAME[p]), mk('span', 'ms-em-u', emLink(p, id).replace(/^https:\/\/(www\.)?/, '')), mk('em', '', 'Readers see it on the post page. Nothing loads until they press play.'));
+    const ch = mk('button', 'ms-em-ch', 'Change'); ch.type = 'button'; ch.setAttribute('aria-label', 'Change this embed');
+    const x = mk('button', 'ms-em-x', 'Remove'); x.type = 'button'; x.setAttribute('aria-label', 'Remove this embed');
+    const act = mk('span', 'ms-em-act'); act.append(ch, x);
+    d.append(ic, bd, act);
+  }
+  function emCount() { return ed.querySelectorAll('.ms-em').length; }
+
+  const emPop = $('em-pop');
+  let emBtn = null, emTarget = null, emKindNow = 'ig';
+  function emClose() { emPop.hidden = true; document.querySelectorAll('[data-em]').forEach(b => b.setAttribute('aria-expanded', 'false')); emTarget = null; emBtn = null; }
+  function emPlace(anchor, alignRight) {
+    const r = anchor.getBoundingClientRect(), w = emPop.offsetWidth, h = emPop.offsetHeight;
+    emPop.style.left = Math.max(8, Math.min(alignRight ? r.right - w : r.left, innerWidth - w - 8)) + 'px';
+    emPop.style.top = Math.max(8, Math.min(r.bottom + 8, innerHeight - h - 8)) + 'px';
+  }
+  function emOpen(kind, anchor, target) {
+    emKindNow = kind; emTarget = target || null; emBtn = anchor;
+    const c = EM_CFG[kind];
+    $('em-label').textContent = target ? 'Paste a new ' + (kind === 'fb' ? 'Facebook' : kind === 'ig' ? 'Instagram' : 'TikTok') + ' link' : c.title;
+    $('em-url').placeholder = c.ph; $('em-hint').textContent = c.hint; $('em-err').textContent = '';
+    $('em-add').textContent = target ? 'Change' : 'Add to post';
+    $('em-url').value = target ? emLink(target.getAttribute('data-p'), target.getAttribute('data-id')) : '';
+    if (!target) rememberRange();
+    document.querySelectorAll('[data-em]').forEach(b => b.setAttribute('aria-expanded', b === anchor ? 'true' : 'false'));
+    emPop.hidden = false; emPlace(anchor, !!target); $('em-url').focus(); if (target) $('em-url').select();
+  }
+  function emAdd() {
+    const r = emFromUrl(emKindNow, $('em-url').value);
+    if (r.err) { $('em-err').textContent = r.err; $('em-url').focus(); return; }
+    if (emTarget) {
+      const t = emTarget;
+      if (t.isConnected && (t.getAttribute('data-id') !== r.id || t.getAttribute('data-p') !== r.p)) { t.setAttribute('data-p', r.p); t.setAttribute('data-id', r.id); decorEM(t); mark(); showToast('Embed changed'); }
+      emClose(); return;
+    }
+    if (emCount() >= EM_MAX) { $('em-err').textContent = 'A post can hold ' + EM_MAX + ' social embeds. Remove one to add another.'; return; }
+    let ref = insertionRef(); const blank = isBlank(ref) ? ref : null;
+    const d = document.createElement('div'); d.className = 'ms-em'; d.setAttribute('data-p', r.p); d.setAttribute('data-id', r.id); decorEM(d);
+    if (ref && ref.parentNode === ed) ref.after(d); else ed.appendChild(d);
+    if (blank && blank.parentNode === ed) blank.remove();
+    let nx = d.nextElementSibling;
+    if (!nx || nx.hasAttribute('data-ui') || /^(FIGURE|ASIDE|HR)$/.test(nx.tagName) || nx.classList.contains('ms-yt') || nx.classList.contains('ms-em')) { nx = document.createElement('p'); nx.innerHTML = '<br>'; d.after(nx); }
+    try { const rg = document.createRange(); rg.setStart(nx, 0); rg.collapse(true); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); rememberRange(); } catch (e) {}   // caret moves below the embed, so the next one lands under it
+    ensureTail(); emClose(); counts(); mark();
+    d.scrollIntoView({ block: 'center', behavior: 'smooth' }); showToast(EM_NAME[r.p] + ' embed added');
+  }
+  document.querySelectorAll('[data-em]').forEach(b => {
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => { if (!emPop.hidden && emBtn === b) { emClose(); return; } if (!$('yt-pop').hidden) $('yt-cancel').click(); emOpen(b.dataset.em, b); });
+  });
+  $('bw-add-yt').addEventListener('click', () => { if (!emPop.hidden) emClose(); }, true);
+  $('em-add').addEventListener('click', emAdd);
+  $('em-cancel').addEventListener('click', emClose);
+  $('em-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); emAdd(); } if (e.key === 'Escape') { const b = emBtn; emClose(); if (b) b.focus(); } });
+  $('em-url').addEventListener('input', () => { $('em-err').textContent = ''; });
+  document.addEventListener('mousedown', e => { if (!emPop.hidden && !e.target.closest('#em-pop') && !e.target.closest('[data-em]') && !e.target.closest('.ms-em-ch')) emClose(); });
+  ed.addEventListener('click', e => { const b = e.target.closest('.ms-em-ch'); if (!b) return; e.preventDefault(); const d = b.closest('.ms-em'); emOpen(emKind(d.getAttribute('data-p')), b, d); });
+  ed.addEventListener('click', e => { const x = e.target.closest('.ms-em-x'); if (!x) return; e.preventDefault(); x.closest('.ms-em').remove(); ensureTail(); counts(); mark(); });
+  window.addEventListener('resize', () => { if (!emPop.hidden && emBtn) emPlace(emBtn, !!emTarget); });
+
+  /* ═══ View menu: edit / preview / side by side, device size, text zoom, theme, feed card, Feeds page ═══ */
+  const stage = $('bw-stage'), pv = $('bw-preview'), pvBody = $('pv-body');
+  let vMode = 'edit', vDev = 'desktop', zoom = 100, pvTimer = null;
+
+  /* the preview wears exactly the editor's content styles: copy every "#blog-editor …" rule once (so the two can never drift apart) */
+  (function mirrorStyles() {
+    function walk(rules, parent) {
+      Array.from(rules).forEach(r => {
+        if (r.type === 4) { try { walk(r.cssRules, r); } catch (e) {} }
+        if (r.type === 1 && r.selectorText && r.selectorText.indexOf('#blog-editor') > -1 && r.selectorText.indexOf('body.focus-mode') < 0 && !/#blog-editor(:focus|::before|:empty)/.test(r.selectorText)) {
+          try { (parent || r.parentStyleSheet).insertRule(r.cssText.replace(/#blog-editor/g, '#bw-preview .pv-body'), (parent ? parent.cssRules.length : r.parentStyleSheet.cssRules.length)); } catch (e) {}
+        }
+      });
+    }
+    const sheets = Array.from(document.styleSheets).filter(s => { try { return s.cssRules && !s.href; } catch (e) { return false; } });
+    sheets.forEach(s => { const n = s.cssRules.length; const rules = Array.from(s.cssRules).slice(0, n); walk(rules, null); });
+  })();
+
+  function embedFrame(p, id) {
+    const f = document.createElement('iframe');
+    f.setAttribute('loading', 'lazy'); f.setAttribute('allowfullscreen', ''); f.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation');
+    if (p === 'ig') f.src = 'https://www.instagram.com/' + id + '/embed/captioned/';
+    else if (p === 'tt') f.src = 'https://www.tiktok.com/embed/v2/' + id;
+    else f.src = 'https://www.facebook.com/plugins/' + (p === 'fv' ? 'video' : 'post') + '.php?href=' + encodeURIComponent('https://www.facebook.com/' + id.replace(/~/g, '&')) + '&show_text=' + (p === 'fv' ? 'false' : 'true') + '&width=500';
+    return f;
+  }
+  function renderPreview() {
+    const title = $('bw-title').value.trim(), sum = $('bw-summary').value.trim(), topic = $('bw-topic').value.trim();
+    $('pv-topic').textContent = topic; $('pv-topic').hidden = !topic;
+    $('pv-title').textContent = title || 'Untitled post'; $('pv-title').classList.toggle('ph', !title);
+    $('pv-sum').textContent = sum; $('pv-sum').hidden = !sum;
+    const cimg = $('bw-cover-img'), has = !$('bw-cover').classList.contains('empty') && cimg.getAttribute('src');
+    $('pv-cover').hidden = !has; if (has) $('pv-cover-img').src = cimg.getAttribute('src');
+    const w = words(); $('pv-meta').textContent = 'You · just now · ' + (w ? Math.max(1, Math.round(w / 230)) : 1) + ' min read';
+    pvBody.innerHTML = cleanHTML();
+    pvBody.querySelectorAll('.ms-yt').forEach(d => {
+      const id = d.getAttribute('data-yt'), f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id; f.setAttribute('allowfullscreen', ''); f.setAttribute('loading', 'lazy'); f.title = 'YouTube video'; d.appendChild(f);
+    });
+    pvBody.querySelectorAll('.ms-em').forEach(d => {
+      const p = d.getAttribute('data-p'), id = d.getAttribute('data-id'); if (!emValid(p, id)) { d.remove(); return; }
+      d.dataset.k = emKind(p); const f = embedFrame(p, id); f.title = EM_NAME[p]; d.appendChild(f);
+    });
+    pvBody.querySelectorAll('video').forEach(v => { v.controls = true; });
+    pvBody.querySelectorAll('a').forEach(a => { a.addEventListener('click', e => e.preventDefault()); });
+  }
+  function schedulePreview() { if (vMode === 'edit') return; clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 350); }
+  function setView(m) {
+    if (m === 'split' && innerWidth < 1100) m = 'preview';
+    vMode = m; stage.dataset.view = m; pv.hidden = m === 'edit';
+    document.querySelectorAll('#vw-mode button').forEach(b => { const on = b.dataset.v === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $('bw-scroll').toggleAttribute('inert', m === 'preview'); $('bw-scroll').style.display = m === 'preview' ? 'none' : '';
+    document.body.classList.toggle('bw-previewing', m !== 'edit');
+    if (m !== 'edit') { renderPreview(); pv.scrollTop = 0; }
+  }
+  function setDev(d) {
+    vDev = d; pv.dataset.dev = d;
+    document.querySelectorAll('#vw-dev button').forEach(b => { const on = b.dataset.v === d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function setZoom(z) {
+    zoom = Math.max(80, Math.min(150, z)); document.documentElement.style.setProperty('--ed-zoom', zoom / 100);
+    $('vw-zv').textContent = zoom + '%'; $('vw-zm-').disabled = zoom <= 80; $('vw-zm+').disabled = zoom >= 150;
+    try { localStorage.setItem('ink-bzoom', String(zoom)); } catch (e) {}
+  }
+  $('vw-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  $('vw-dev').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setDev(b.dataset.v); if (vMode === 'edit') setView(innerWidth >= 1100 ? 'split' : 'preview'); });
+  $('vw-zm-').addEventListener('click', () => setZoom(zoom - 10));
+  $('vw-zm+').addEventListener('click', () => setZoom(zoom + 10));
+  $('vw-theme').addEventListener('click', () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark');
+    try { localStorage.setItem('ms_dark_mode', dark ? '0' : '1'); } catch (e) {}
+  });
+  $('vw-card').addEventListener('click', () => { const b = $('ws-style-btn'); if (b) b.click(); });
+  function syncFeedsBtn() {
+    const a = $('bw-view'), ok = !!(a && a.style.display !== 'none' && a.getAttribute('href') && a.getAttribute('href') !== '#'), b = $('vw-feeds');
+    b.disabled = !ok; b.title = ok ? 'Open the live post on the Feeds page' : 'Publish the post first, then you can open it on the Feeds page';
+  }
+  $('vw-feeds').addEventListener('click', () => { const a = $('bw-view'); if (a && a.getAttribute('href') && a.getAttribute('href') !== '#') window.open(a.href, '_blank', 'noopener'); });
+  new MutationObserver(syncFeedsBtn).observe($('bw-view'), { attributes: true, attributeFilter: ['href', 'style'] }); syncFeedsBtn();
+  ['bw-title', 'bw-summary', 'bw-topic'].forEach(id => $(id).addEventListener('input', schedulePreview));
+  ed.addEventListener('input', schedulePreview);
+  new MutationObserver(schedulePreview).observe(ed, { childList: true });
+  window.addEventListener('resize', () => { if (vMode === 'split' && innerWidth < 1100) setView('preview'); });
+  try { const z0 = parseInt(localStorage.getItem('ink-bzoom'), 10); if (z0) setZoom(z0); } catch (e) {}
+  setDev('desktop'); setView('edit');
+  $('pv-exit').addEventListener('click', () => setView('edit'));
+
+  /* ═══ Focus mode for the blog editor ═══ */
+  function setBlogFocus(on) {
+    document.body.classList.toggle('focus-mode', on); document.body.classList.toggle('bw-focus', on);
+    if (on) { if (vMode !== 'edit') setView('edit'); ed.focus(); }
+  }
+  $('bw-focus').addEventListener('click', () => setBlogFocus(true));
+  $('focus-exit').addEventListener('click', () => { if (document.body.classList.contains('bw-focus')) setBlogFocus(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('bw-focus') && emPop.hidden && $('fx-pop').hidden) setBlogFocus(false);
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'f' || e.key === 'F') && document.body.classList.contains('blogs-mode')) { e.preventDefault(); setBlogFocus(!document.body.classList.contains('bw-focus')); }
+  });
+
+
+  /* ═══ Selection bubble: quick bold / italic / underline / font / size / colour above highlighted text ═══ */
+  const selBar = $('sel-bar');
+  let selDown = false, selT = 0;
+  function selRange() {
+    if (!document.body.classList.contains('blogs-mode') || vMode === 'preview') return null;
+    const s = window.getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return null;
+    if (!ed.contains(s.anchorNode) || !ed.contains(s.focusNode)) return null;
+    const r = s.getRangeAt(0); if (!r.toString().trim()) return null;
+    const n = r.commonAncestorContainer, el = n.nodeType === 1 ? n : n.parentElement;
+    if (!el || el.closest('.ms-yt, .ms-em, figure.ms-img')) return null;
+    return r;
+  }
+  function selHide() { selBar.classList.remove('show'); selBar.hidden = false; setTimeout(() => { if (!selBar.classList.contains('show')) selBar.hidden = true; }, 160); }
+  function selUpdate() {
+    const r = selRange();
+    if (!r) { if (fxPop.hidden) { if (!selBar.hidden) selHide(); } return; }
+    const rc = r.getBoundingClientRect(); if (!rc.width && !rc.height) return;
+    selBar.hidden = false;
+    const w = selBar.offsetWidth, h = selBar.offsetHeight, coarse = matchMedia('(pointer:coarse)').matches;
+    let top = coarse ? rc.bottom + 14 : rc.top - h - 10;
+    if (top < 8) top = rc.bottom + 10;
+    if (top + h > innerHeight - 8) top = Math.max(8, rc.top - h - 10);
+    selBar.style.left = Math.max(8, Math.min(rc.left + rc.width / 2 - w / 2, innerWidth - w - 8)) + 'px';
+    selBar.style.top = top + 'px';
+    requestAnimationFrame(() => selBar.classList.add('show'));
+  }
+  function selSoon(ms) { clearTimeout(selT); selT = setTimeout(selUpdate, ms); }
+  document.addEventListener('selectionchange', () => { if (!selDown) selSoon(140); });
+  document.addEventListener('pointerdown', e => { if (e.target.closest('#sel-bar')) return; selDown = true; if (!e.target.closest('#fx-pop')) selHide(); }, true);
+  document.addEventListener('pointerup', () => { if (!selDown) return; selDown = false; selSoon(30); }, true);
+  ed.addEventListener('keyup', e => { if (e.shiftKey || /^(Arrow|Home|End)/.test(e.key) || (e.ctrlKey && e.key.toLowerCase() === 'a')) selSoon(30); });
+  $('bw-scroll').addEventListener('scroll', () => { if (selBar.classList.contains('show')) selSoon(0); }, { passive: true });
+  window.addEventListener('resize', () => selSoon(60));
+  ['mousedown', 'pointerdown'].forEach(ev => selBar.addEventListener(ev, e => e.preventDefault()));
+  selBar.addEventListener('click', e => { if (e.target.closest('[data-bcmd]')) { restoreRange(); } }, true);        // touch taps can drop the selection first; put it back before B / I / U run
+  selBar.addEventListener('pointerdown', () => { rememberRange(); }, true);
+  $('sb-font').addEventListener('click', e => fxOpen('f', e.currentTarget));
+  $('sb-size').addEventListener('click', e => fxOpen('sz', e.currentTarget));
+  $('sb-color').addEventListener('click', e => fxOpen('c', e.currentTarget));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !selBar.hidden && fxPop.hidden) selHide(); });
 
   let tries = 0;
   (function wait() {
