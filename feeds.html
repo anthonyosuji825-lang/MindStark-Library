@@ -559,7 +559,7 @@ html[data-theme="dark"] #post .abar .btn.sub:not(.following){color:#1a1208}
 #post .article hr{height:1px;border:0;margin:2.4em 0;background:var(--rule)}
 #post .article hr::before,#post .article hr::after{content:none}
 #post .article figcaption{font:400 .86rem/1.5 'DM Sans',sans-serif;font-style:normal;color:var(--muted);text-align:left;padding:0}
-#post .article figure.ms-img img,#post .article figure.ms-img video,#post .article .ms-yt{box-shadow:0 16px 38px -26px rgba(59,42,26,.55)}
+#post .article figure.ms-img img,#post .article figure.ms-img video,#post .article .ms-yt,#post .article .em-card{box-shadow:0 16px 38px -26px rgba(59,42,26,.55)}
 #post .endmark{display:none}
 #post .toc{border-radius:14px;border:1px solid color-mix(in srgb,var(--ac) 26%,transparent);border-left-width:1px;background:color-mix(in srgb,var(--ac) 7%,var(--card-bg))}
 #post .toc-h{font:700 .9rem 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;color:var(--brown)}
@@ -600,7 +600,7 @@ html[data-theme="dark"] body.post-mode::before{background:radial-gradient(70% 56
 html[data-theme="dark"] #post[data-layout="classic"] .post-main{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 280px),var(--card-bg);border-color:rgba(245,240,232,.09);box-shadow:0 36px 70px -36px #000}
 html[data-theme="dark"] #post .article{color:rgba(245,240,232,.9)}
 html[data-theme="dark"] #post .article img,html[data-theme="dark"] #post .cover{filter:brightness(.93) contrast(1.03)}
-html[data-theme="dark"] #post .article figure.ms-img img,html[data-theme="dark"] #post .article figure.ms-img video,html[data-theme="dark"] #post .article .ms-yt,html[data-theme="dark"] #post .cover{box-shadow:0 22px 50px -28px #000}
+html[data-theme="dark"] #post .article figure.ms-img img,html[data-theme="dark"] #post .article figure.ms-img video,html[data-theme="dark"] #post .article .ms-yt,html[data-theme="dark"] #post .article .em-card,html[data-theme="dark"] #post .cover{box-shadow:0 22px 50px -28px #000}
 html[data-theme="dark"] #post .ab{background:rgba(245,240,232,.04)}
 html[data-theme="dark"] #post .ab:hover{background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac-deep)}
 html[data-theme="dark"] #post .ab.on{background:color-mix(in srgb,var(--ac) 20%,transparent)}
@@ -780,7 +780,7 @@ html[data-theme="dark"] #post .cover{box-shadow:0 40px 80px -36px #000}
 #post .article blockquote::after{content:"";position:absolute;left:0;top:18%;bottom:18%;width:4px;border-radius:4px;background:var(--ac)}
 #post .article aside{border-radius:22px;border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);padding:1.3rem 1.5rem;
   background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 11%,var(--card-bg)),var(--card-bg))}
-#post .article figure.ms-img img,#post .article figure.ms-img video,#post .article .ms-yt{border-radius:22px}
+#post .article figure.ms-img img,#post .article figure.ms-img video,#post .article .ms-yt,#post .article .em-card{border-radius:22px}
 #post .article figure.ms-img[data-s="sq"] img,#post .article figure.ms-img[data-s="sq"] video{border-radius:4px}
 #post .article figure.ms-img[data-s="circle"] img,#post .article figure.ms-img[data-s="circle"] video{border-radius:50%}
 #post .article figcaption{text-align:center;font-style:italic}
@@ -962,7 +962,7 @@ button,a,.ab,.fc-b{-webkit-tap-highlight-color:transparent}
   #post .article blockquote::before{font-size:4rem;left:.6rem;top:-.2rem}
   #post .article aside{padding:1.05rem 1.15rem;border-radius:18px;font-size:.98rem}
   #post .article figure.ms-img{margin:1.6em auto}
-  #post .article figure.ms-img img,#post .article figure.ms-img video,#post .article .ms-yt{border-radius:16px}
+  #post .article figure.ms-img img,#post .article figure.ms-img video,#post .article .ms-yt,#post .article .em-card{border-radius:16px}
   #post .article .yt-play{width:60px;height:60px;margin:-30px 0 0 -30px}
   #post .article .yt-play::after{left:23px;top:17px;border-width:13px 0 13px 20px}
   #post .article hr{margin:2.4em 0}
@@ -1055,7 +1055,7 @@ html[data-theme="dark"] #post .cover{box-shadow:none}
 #post .author-card{box-shadow:none}
 #post .article blockquote{background:color-mix(in srgb,var(--ac) 8%,var(--card-bg))}
 #post .article blockquote::before{opacity:.22}
-html[data-theme="dark"] #post .article figure.ms-img img,html[data-theme="dark"] #post .article figure.ms-img video,html[data-theme="dark"] #post .article .ms-yt{box-shadow:none}
+html[data-theme="dark"] #post .article figure.ms-img img,html[data-theme="dark"] #post .article figure.ms-img video,html[data-theme="dark"] #post .article .ms-yt,html[data-theme="dark"] #post .article .em-card{box-shadow:none}
 #post .abar .ab,#post .abar .sh.sh-ic{box-shadow:none}
 .back{box-shadow:none}
 
@@ -1980,23 +1980,47 @@ html body #post .article :is(h1,h2,h3,h4)::before{content:none!important;display
 html[data-theme="dark"] #post .article span[data-c][data-l="dk"]{color:inherit}
 html:not([data-theme="dark"]) #post .article span[data-c][data-l="lt"]{color:inherit}
 
-/* ── social embeds (Facebook / Instagram / TikTok), click to load ── */
-.article .ms-em{clear:both;margin:2.2em auto 0;max-width:540px}
-.article .ms-em .em-go{display:flex;flex-direction:column;gap:.2rem;align-items:flex-start;width:100%;text-align:left;cursor:pointer;border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.25rem 1.1rem 4.4rem;background:var(--card-bg) no-repeat 1.2rem center/34px 34px;color:var(--text);font:500 .9rem 'DM Sans',sans-serif;min-height:76px}
-.article .ms-em[data-k="fb"] .em-go{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%221%22 y=%221%22 width=%2222%22 height=%2222%22 rx=%226%22 fill=%22%231877F2%22/%3E%3Cpath d=%22M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V8.8c0-.2.1-.3.3-.3z%22 fill=%22%23fff%22 transform=%22translate%280 -.5%29%22/%3E%3C/svg%3E")}
-.article .ms-em[data-k="ig"] .em-go{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22 cx=%22.3%22 cy=%221.05%22 r=%221.15%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFDD55%22/%3E%3Cstop offset=%22.1%22 stop-color=%22%23FFDD55%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23FF543E%22/%3E%3Cstop offset=%221%22 stop-color=%22%23C837AB%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%221%22 y=%221%22 width=%2222%22 height=%2222%22 rx=%226%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%225.2%22 y=%225.2%22 width=%2213.6%22 height=%2213.6%22 rx=%224%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.7%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223.2%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.7%22/%3E%3Ccircle cx=%2216.2%22 cy=%227.9%22 r=%22.95%22 fill=%22%23fff%22/%3E%3C/svg%3E")}
-.article .ms-em[data-k="tt"] .em-go{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%221%22 y=%221%22 width=%2222%22 height=%2222%22 rx=%226%22 fill=%22%23000%22/%3E%3Cg transform=%22translate%285.6 5.1%29 scale%28.5%29%22%3E%3Cpath d=%22M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z%22 fill=%22%2325F4EE%22 transform=%22translate%28-1.1 -1.1%29%22/%3E%3Cpath d=%22M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z%22 fill=%22%23FE2C55%22 transform=%22translate%281.1 1.1%29%22/%3E%3Cpath d=%22M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z%22 fill=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E")}
-.article .ms-em .em-go b{font-size:1rem;color:var(--brown)}
-.article .ms-em .em-go span{font-size:.8rem;color:var(--muted)}
-.article .ms-em .em-go:hover{border-color:var(--gold)}
-.article .ms-em .em-go:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.article .ms-em.loaded iframe{display:block;width:100%;border:0;border-radius:14px;background:var(--card-bg)}
-.article .ms-em[data-k="ig"].loaded iframe{height:640px}
-.article .ms-em[data-k="tt"].loaded iframe{max-width:340px;height:740px;margin:0 auto}
-.article .ms-em[data-k="fb"].loaded iframe{max-width:500px;height:560px;margin:0 auto}
-.article .ms-em[data-p="fv"].loaded iframe{height:300px}
-.article .em-open{display:block;max-width:540px;margin:.55rem auto 0;font:500 .82rem 'DM Sans',sans-serif;color:var(--muted);text-decoration:none}
-.article .em-open:hover{color:var(--gold-deep);text-decoration:underline}
+/* ── embeds: YouTube, TikTok, Instagram, Facebook (autoplay on by default, switch in the footer) ── */
+.article .ms-em{clear:both;margin:2.2em auto 1.8em;width:100%;max-width:540px}
+.article .ms-em[data-k="tt"]{max-width:360px}
+.article .ms-em[data-k="ig"]{max-width:480px}
+.article .em-card{border-radius:12px;overflow:hidden;background:#120b05;box-shadow:0 24px 50px -28px rgba(59,42,26,.6)}
+.article .em-bar{display:flex;align-items:center;gap:.55rem;padding:.55rem .85rem;background:var(--card-bg);border-bottom:1px solid var(--border);color:var(--brown);font:600 .78rem 'DM Sans',sans-serif}
+.article .em-bar i{margin-left:auto;font-style:normal;font-weight:500;color:var(--muted)}
+.article .em-ico{flex:none;width:20px;height:20px;background:no-repeat center/contain}
+.article .ms-em[data-k="fb"] .em-ico{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%221%22 y=%221%22 width=%2222%22 height=%2222%22 rx=%226%22 fill=%22%231877F2%22/%3E%3Cpath d=%22M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V8.8c0-.2.1-.3.3-.3z%22 fill=%22%23fff%22 transform=%22translate%280 -.5%29%22/%3E%3C/svg%3E")}
+.article .ms-em[data-k="ig"] .em-ico{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22 cx=%22.3%22 cy=%221.05%22 r=%221.15%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFDD55%22/%3E%3Cstop offset=%22.1%22 stop-color=%22%23FFDD55%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23FF543E%22/%3E%3Cstop offset=%221%22 stop-color=%22%23C837AB%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x=%221%22 y=%221%22 width=%2222%22 height=%2222%22 rx=%226%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%225.2%22 y=%225.2%22 width=%2213.6%22 height=%2213.6%22 rx=%224%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.7%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223.2%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.7%22/%3E%3Ccircle cx=%2216.2%22 cy=%227.9%22 r=%22.95%22 fill=%22%23fff%22/%3E%3C/svg%3E")}
+.article .ms-em[data-k="tt"] .em-ico{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%221%22 y=%221%22 width=%2222%22 height=%2222%22 rx=%226%22 fill=%22%23000%22/%3E%3Cg transform=%22translate%285.6 5.1%29 scale%28.5%29%22%3E%3Cpath d=%22M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z%22 fill=%22%2325F4EE%22 transform=%22translate%28-1.1 -1.1%29%22/%3E%3Cpath d=%22M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z%22 fill=%22%23FE2C55%22 transform=%22translate%281.1 1.1%29%22/%3E%3Cpath d=%22M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z%22 fill=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E")}
+.article .em-stage{position:relative;background:#120b05}
+.article .ms-em[data-k="tt"] .em-stage{aspect-ratio:9/16}
+.article .ms-em[data-k="ig"] .em-stage{aspect-ratio:5/7}
+.article .ms-em[data-p="fb"] .em-stage{height:560px;max-height:75vh}
+.article .ms-em[data-p="fv"] .em-stage{aspect-ratio:16/9}
+.article .em-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.article .em-stage.loading::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.09) 50%,transparent 70%) 0 0/220% 100%;animation:emsh 1.3s linear infinite}
+@keyframes emsh{to{background-position:-220% 0}}
+.article .em-go{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;cursor:pointer;color:#fff7e6;display:flex;align-items:flex-end;justify-content:center}
+.article .ms-em[data-k="tt"] .em-go{background:linear-gradient(165deg,#0b0b0d,#1d0d17 60%,#08282a)}
+.article .ms-em[data-k="ig"] .em-go{background:linear-gradient(165deg,#241033,#5a1a3a 58%,#8a3a1f)}
+.article .ms-em[data-k="fb"] .em-go{background:linear-gradient(165deg,#0b1d3d,#14407d)}
+.article .em-go::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(14,8,3,.5))}
+.article .em-go small{position:relative;padding:0 1rem 1rem;font:500 .78rem/1.4 'DM Sans',sans-serif;opacity:.85}
+.article .em-go:hover .yt-play{transform:scale(1.08);background:var(--ac)}
+.article .em-go:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+/* footer row: autoplay switch on the left, the only link out on the right */
+.article .em-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.55rem 0 0;font:500 .8rem 'DM Sans',sans-serif}
+.article .ms-yt + .em-foot{margin:-1.5em 0 1.8em}
+/* the article's generic "every div gets a bottom margin" rule must not stretch the cards */
+#post .article .em-card,#post .article .em-bar,#post .article .em-stage,#post .article .ms-em .em-foot{margin-bottom:0}
+.article .em-foot a{color:var(--muted);text-decoration:none;border-bottom:1px dotted currentColor;text-align:right}
+.article .em-foot a:hover{color:var(--ac-deep)}
+.article .ap-sw{display:inline-flex;align-items:center;gap:.5rem;border:0;background:none;padding:.15rem 0;cursor:pointer;color:var(--muted);font:600 .76rem 'DM Sans',sans-serif}
+.article .ap-knob{position:relative;flex:none;width:30px;height:17px;border-radius:50px;background:var(--border-bright);transition:background .2s}
+.article .ap-knob::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}
+.article .ap-sw[aria-checked="true"] .ap-knob{background:var(--ac,var(--gold))}
+.article .ap-sw[aria-checked="true"] .ap-knob::after{transform:translateX(13px)}
+.article .ap-sw:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){.article .ap-knob,.article .ap-knob::after{transition:none}.article .em-stage.loading::after{animation:none}}
 </style>
 </head>
 <body>
@@ -2178,11 +2202,6 @@ const DROP_WHOLE = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','M
 const EM_RE = { ig: /^(?:p|reel|tv)\/[A-Za-z0-9_-]{5,40}$/, tt: /^[0-9]{8,25}$/, fb: /^[A-Za-z0-9_.%\/=~?-]{3,255}$/, fv: /^[A-Za-z0-9_.%\/=~?-]{3,255}$/ };
 const EM_LABEL = { fb: 'Facebook post', fv: 'Facebook video', ig: 'Instagram', tt: 'TikTok' };
 function emUrl(p, id) { return p === 'ig' ? 'https://www.instagram.com/' + id + '/' : p === 'tt' ? 'https://www.tiktok.com/video/' + id : 'https://www.facebook.com/' + id.replace(/~/g, '&'); }
-function emSrc(p, id) {
-  if (p === 'ig') return 'https://www.instagram.com/' + id + '/embed/captioned/';
-  if (p === 'tt') return 'https://www.tiktok.com/embed/v2/' + id;
-  return 'https://www.facebook.com/plugins/' + (p === 'fv' ? 'video' : 'post') + '.php?href=' + encodeURIComponent(emUrl(p, id)) + '&show_text=' + (p === 'fv' ? 'false' : 'true') + '&width=500';
-}
 function cleanNode(src, dst) {
   for (const n of Array.from(src.childNodes)) {
     if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); continue; }
@@ -2396,6 +2415,96 @@ async function loadSide() {
 }
 
 
+/* ── EMBEDS: YouTube, TikTok, Instagram, Facebook ──
+   Autoplay is on by default and the reader can switch it off (remembered on this device).
+   Browsers only allow autoplay with the sound off, so a video the page starts begins muted; a video the
+   reader starts with the play button has sound. Instagram offers no autoplay at all: its card loads, a tap plays it.
+   Every frame is sandboxed WITHOUT popups and top navigation, so clicking inside a player can never open
+   another tab or move the page. The only way out is the link under the player. */
+const AP_KEY = 'ms_autoplay';
+const autoplayOn = () => { try { return localStorage.getItem(AP_KEY) !== '0'; } catch (e) { return true; } };
+const EM_SANDBOX = 'allow-scripts allow-same-origin allow-presentation';
+const EM_ALLOW = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+const EM_BRAND = { fb: 'Facebook', fv: 'Facebook', ig: 'Instagram', tt: 'TikTok' };
+const EM_KIND = { fb: 'Post', fv: 'Video', ig: 'Post or reel', tt: 'Video' };
+let embedIO = null;
+function mkFrame(src, title) {
+  const f = document.createElement('iframe');
+  f.src = src; f.title = title; f.setAttribute('sandbox', EM_SANDBOX); f.setAttribute('allow', EM_ALLOW);
+  f.setAttribute('allowfullscreen', ''); f.referrerPolicy = 'strict-origin-when-cross-origin';
+  return f;
+}
+function ytSrc(id, muted) {
+  return 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1' + (muted ? '&mute=1' : '') + '&rel=0&playsinline=1&modestbranding=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '');
+}
+function emSrc(p, id, muted) {
+  if (p === 'ig') return 'https://www.instagram.com/' + id + '/embed/captioned/';
+  if (p === 'tt') return 'https://www.tiktok.com/player/v1/' + id + '?autoplay=1' + (muted ? '&muted=1' : '') + '&rel=0&music_info=1&native_context_menu=0&closed_caption=1';
+  return 'https://www.facebook.com/plugins/' + (p === 'fv' ? 'video' : 'post') + '.php?href=' + encodeURIComponent(emUrl(p, id)) + '&show_text=' + (p === 'fv' ? 'false' : 'true') + '&width=500' + (p === 'fv' ? '&autoplay=true' : '');
+}
+function setAutoplay(on) { try { localStorage.setItem(AP_KEY, on ? '1' : '0'); } catch (e) {} setupEmbeds($('body')); }
+function mkFoot(href, text) {
+  const row = document.createElement('div'); row.className = 'em-foot';
+  const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'ap-sw'; sw.setAttribute('role', 'switch');
+  sw.setAttribute('aria-checked', String(autoplayOn()));
+  sw.title = 'Videos start by themselves (muted) while this is on';
+  sw.innerHTML = '<span class="ap-knob" aria-hidden="true"></span><span>Autoplay</span>';
+  sw.addEventListener('click', () => setAutoplay(!autoplayOn()));
+  const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = text;
+  row.append(sw, a); return row;
+}
+function mkPoster(cls, label, sub, go) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label);
+  b.innerHTML = '<span class="yt-play" aria-hidden="true"></span>' + (sub ? '<small></small>' : '');
+  if (sub) b.querySelector('small').textContent = sub;
+  b.addEventListener('click', go);
+  return b;
+}
+function setupEmbeds(root) {
+  if (embedIO) { embedIO.disconnect(); embedIO = null; }
+  const auto = autoplayOn();
+  if (auto && 'IntersectionObserver' in window) embedIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { embedIO.unobserve(e.target); if (e.target._go) e.target._go(true); } }), { threshold: .4 });
+  const arm = (d, go) => { d._go = go; if (!auto) return; if (embedIO) embedIO.observe(d); else go(true); };
+
+  root.querySelectorAll('.ms-yt').forEach(d => {
+    const yid = d.getAttribute('data-yt'); if (!/^[A-Za-z0-9_-]{11}$/.test(yid || '')) return;
+    const nx = d.nextElementSibling; if (nx && nx.classList.contains('em-foot')) nx.remove();
+    d.classList.remove('yt-bad'); d.textContent = '';
+    const go = muted => { if (d.classList.contains('yt-bad')) return; d.textContent = ''; d.appendChild(mkFrame(ytSrc(yid, muted), 'YouTube video player')); };
+    const b = mkPoster('yt-go', 'Play YouTube video', '', () => go(false));
+    b.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg")';
+    d.appendChild(b);
+    const probe = new Image();
+    probe.onerror = () => { if (!navigator.onLine) return; d.classList.add('yt-bad'); d.textContent = ''; const m = document.createElement('div'); m.className = 'yt-go'; m.innerHTML = '<span class="yt-msg"><b>This video isn’t available</b><span>It may have been removed, made private, or the link was copied wrongly.</span></span>'; d.appendChild(m); };
+    probe.src = 'https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg';
+    d.after(mkFoot('https://www.youtube.com/watch?v=' + yid, 'Can’t see the video? Watch it on YouTube ↗'));
+    arm(d, go);
+  });
+
+  root.querySelectorAll('.ms-em').forEach(d => {
+    const p = d.dataset.p, id = d.dataset.id; if (!EM_RE[p] || !EM_RE[p].test(id)) return;
+    d.dataset.k = p === 'fv' ? 'fb' : p; d.textContent = '';
+    const brand = EM_BRAND[p];
+    const card = document.createElement('div'); card.className = 'em-card';
+    const bar = document.createElement('div'); bar.className = 'em-bar';
+    const ico = document.createElement('span'); ico.className = 'em-ico'; ico.setAttribute('aria-hidden', 'true');
+    const nm = document.createElement('span'); nm.textContent = brand;
+    const kind = document.createElement('i'); kind.textContent = EM_KIND[p];
+    bar.append(ico, nm, kind);
+    const stage = document.createElement('div'); stage.className = 'em-stage';
+    const go = muted => {
+      stage.textContent = ''; stage.classList.add('loading');
+      const f = mkFrame(emSrc(p, id, muted), EM_LABEL[p]);
+      f.addEventListener('load', () => stage.classList.remove('loading'));
+      stage.appendChild(f);
+    };
+    stage.appendChild(mkPoster('em-go', 'Play ' + EM_LABEL[p], 'Loads from ' + brand + ' when it plays', () => go(false)));
+    card.append(bar, stage);
+    d.append(card, mkFoot(emUrl(p, id), 'Open on ' + brand + ' ↗'));
+    arm(d, go);
+  });
+}
+
 /* ── READER EXTRAS: contents list, picture viewer, looping clips, floating action bar ── */
 function enhance(root) {
   const hs = Array.from(root.querySelectorAll('h2')).filter(h => (h.textContent || '').trim());
@@ -2413,37 +2522,7 @@ function enhance(root) {
     const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); }), { threshold: .35 });
     clips.forEach(v => { v.muted = true; v.loop = true; io.observe(v); });
   }
-  root.querySelectorAll('.ms-yt').forEach(d => {                     // click-to-play: nothing from YouTube loads until the reader presses play
-    const yid = d.getAttribute('data-yt'), b = document.createElement('button');
-    b.type = 'button'; b.className = 'yt-go'; b.setAttribute('aria-label', 'Play YouTube video');
-    b.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg")';
-    b.innerHTML = '<span class="yt-play" aria-hidden="true"></span>';
-    b.addEventListener('click', () => {
-      const f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + yid + '?autoplay=1&rel=0&playsinline=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '');
-      f.title = 'YouTube video player'; f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
-      f.referrerPolicy = 'strict-origin-when-cross-origin'; f.setAttribute('loading', 'lazy');
-      d.textContent = ''; d.appendChild(f);
-    });
-    d.appendChild(b);
-    const probe = new Image();
-    probe.onerror = () => { if (!navigator.onLine) return; d.classList.add('yt-bad'); b.disabled = true; b.setAttribute('aria-label', 'This video is not available'); b.innerHTML = '<span class="yt-msg"><b>This video isn\u2019t available</b><span>It may have been removed, made private, or the link was copied wrongly.</span></span>'; };
-    probe.src = 'https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg';
-    d.insertAdjacentHTML('afterend', '<div class="yt-cap"><a href="https://www.youtube.com/watch?v=' + yid + '" target="_blank" rel="noopener noreferrer">Can\u2019t see the video? Watch it on YouTube \u2197</a></div>');
-  });
-  root.querySelectorAll('.ms-em').forEach(d => {                       // click-to-load: nothing from Facebook / Instagram / TikTok loads until the reader asks
-    const p = d.dataset.p, id = d.dataset.id; if (!EM_RE[p] || !EM_RE[p].test(id) || d.dataset.on) return; d.dataset.on = '1'; d.dataset.k = p === 'fv' ? 'fb' : p;
-    const link = emUrl(p, id), b = document.createElement('button'); b.type = 'button'; b.className = 'em-go';
-    b.innerHTML = '<b>Show ' + EM_LABEL[p] + '</b><span>Loads from ' + (p === 'ig' ? 'Instagram' : p === 'tt' ? 'TikTok' : 'Facebook') + ' when you press this</span>';
-    b.addEventListener('click', () => {
-      const f = document.createElement('iframe'); f.src = emSrc(p, id); f.title = EM_LABEL[p]; f.setAttribute('allowfullscreen', ''); f.setAttribute('loading', 'lazy');
-      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation'); f.referrerPolicy = 'strict-origin-when-cross-origin';
-      d.classList.add('loaded'); d.textContent = ''; d.appendChild(f);
-    });
-    d.appendChild(b);
-    const a = document.createElement('a'); a.className = 'em-open'; a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open on ' + (p === 'ig' ? 'Instagram' : p === 'tt' ? 'TikTok' : 'Facebook') + ' \u2197';
-    d.after(a);
-  });
+  setupEmbeds(root);
   { const th = document.querySelector('#toc .toc-h'); if (th && !th.dataset.on) { th.dataset.on = '1'; th.setAttribute('role', 'button'); th.tabIndex = 0; th.setAttribute('aria-expanded', 'false');
     const tg = () => { const o = $('toc').classList.toggle('open'); th.setAttribute('aria-expanded', String(o)); };
     th.addEventListener('click', () => { if (matchMedia('(min-width:0px)').matches) tg(); });

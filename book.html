@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
+  <script>try{if(localStorage.getItem('ms_dark_mode')==='1')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+  <meta name="theme-color" content="#f6f2ea" id="tc"/>
+  <script>try{var m=document.getElementById('tc'),f=function(){m.content=document.documentElement.getAttribute('data-theme')==='dark'?'#0e0a07':'#f6f2ea'};f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}</script>
   <script src="supabase.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <!-- Favicon & Meta -->
@@ -289,6 +292,60 @@
       .books-grid.list-view .book-footer{margin-top:.6rem}
     }
   </style>
+<style id="dark">
+/* ═══ Dark mode: one calm palette (near-black page, lifted surfaces, warm ivory text, brighter gold) ═══ */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0e0a07;--paper-2:#14100b;--surface:#17110b;
+  --ink:#f2eadb;--ink-2:#f2eadb;--muted:#a99b86;--faint:#7d7060;
+  --gold:#d9a84c;--gold-soft:rgba(217,168,76,.14);--rust:#e0825d;--green:#7fbf94;
+  --line:rgba(245,240,232,.09);--line-strong:rgba(245,240,232,.17);
+  --shadow:0 0 0 1px rgba(245,240,232,.06),0 10px 26px -12px rgba(0,0,0,.7);
+  --shadow-hover:0 0 0 1px rgba(217,168,76,.35),0 20px 40px -16px rgba(0,0,0,.8);
+}
+html[data-theme="dark"] ::selection{background:rgba(217,168,76,.3)}
+html[data-theme="dark"] nav{background:rgba(14,10,7,.9);border-bottom-color:var(--line)}
+
+/* continue reading: stays a dark card (its text colours are fixed light) */
+html[data-theme="dark"] .continue-card{background:#1a130d;border:1px solid var(--line);color:var(--ink)}
+html[data-theme="dark"] .continue-card::after{background:radial-gradient(circle at 90% 0%,rgba(217,168,76,.12),transparent 55%)}
+html[data-theme="dark"] .continue-cover{box-shadow:0 0 0 1px var(--line),0 8px 18px -8px rgba(0,0,0,.7)}
+html[data-theme="dark"] .continue-body p,html[data-theme="dark"] .continue-prog span{color:var(--muted)}
+html[data-theme="dark"] .continue-prog .bar{background:rgba(245,240,232,.12)}
+html[data-theme="dark"] .continue-btn{color:#1e1208}
+html[data-theme="dark"] .continue-btn:hover{background:#e6b95f}
+
+/* buttons and badges: dark text on the brighter gold */
+html[data-theme="dark"] .m-badge,html[data-theme="dark"] .status-reading{background:var(--gold);color:#1e1208}
+html[data-theme="dark"] .status-finished{background:var(--green);color:#10200f}
+html[data-theme="dark"] .status-unread{background:rgba(14,10,7,.8);color:var(--ink)}
+html[data-theme="dark"] .rm-btn{background:rgba(23,17,11,.92);border:1px solid var(--line);color:var(--muted)}
+html[data-theme="dark"] .rm-btn:hover{background:var(--rust);border-color:var(--rust);color:#1e1208}
+html[data-theme="dark"] .clear-all-btn:hover{background:rgba(224,130,93,.1)}
+html[data-theme="dark"] .btn-danger{color:#1e1208}
+html[data-theme="dark"] .btn-danger:hover{background:#ec9573}
+
+/* covers, list rows, empty state */
+html[data-theme="dark"] .book-cover img{filter:brightness(.94)}
+html[data-theme="dark"] .books-grid.list-view .book-card:hover{background:rgba(217,168,76,.05)}
+html[data-theme="dark"] .books-grid.list-view .book-cover{box-shadow:0 0 0 1px var(--line)}
+html[data-theme="dark"] .empty-state{background:rgba(245,240,232,.03)}
+
+/* dialog, toast, footer */
+html[data-theme="dark"] .modal-overlay{background:rgba(0,0,0,.65)}
+html[data-theme="dark"] .modal{border:1px solid var(--line);box-shadow:0 24px 64px rgba(0,0,0,.65)}
+html[data-theme="dark"] .modal-icon{background:rgba(224,130,93,.14)}
+html[data-theme="dark"] .toast{background:#241b13;color:var(--ink);border:1px solid var(--line-strong);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+html[data-theme="dark"] footer{background:#080605;color:rgba(245,240,232,.45);border-top:1px solid var(--line)}
+@media(max-width:860px){
+  html[data-theme="dark"] .m-bottom-nav{background:linear-gradient(to bottom,rgba(14,10,7,0),rgba(14,10,7,.94) 40%,#0e0a07)}
+}
+</style>
+<style id="navpill">
+/* current page in the nav: a gold pill */
+.nav-links a.active{padding:.42rem 1rem;border-radius:50px;background:rgba(185,133,47,.14);color:#8a5f16;font-weight:600;box-shadow:none}
+html[data-theme="dark"] .nav-links a.active{background:rgba(217,168,76,.16);color:#e8bb62;box-shadow:none}
+</style>
 </head>
 <body>
 

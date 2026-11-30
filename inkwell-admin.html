@@ -499,6 +499,7 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
     <button class="tab-btn" data-tab="books" role="tab">Submitted books <span class="tab-badge" id="book-badge">0</span></button>
     <button class="tab-btn" data-tab="approved" role="tab">Approved</button>
     <button class="tab-btn" data-tab="rejected" role="tab">Rejected</button>
+    <button class="tab-btn" data-tab="resignations" role="tab">Resignations <span class="tab-badge" id="resign-badge">0</span></button>
     <button class="tab-btn" data-tab="announcements" role="tab">Announcements</button>
   </div>
 
@@ -527,6 +528,13 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
   <div class="queue-section" id="tab-rejected">
     <div id="rejected-list">
       <div class="queue-empty"><span>📁</span>Loading rejected…</div>
+    </div>
+  </div>
+
+  <!-- Resignations -->
+  <div class="queue-section" id="tab-resignations">
+    <div id="resignations-list">
+      <div class="queue-empty"><span>👋</span>Loading resignations…</div>
     </div>
   </div>
 
@@ -748,6 +756,7 @@ async function loadAll() {
     loadBooks(),
     loadDecisions(),
     loadAnnouncements(),
+    loadResignations(),
   ]);
 }
 
@@ -1218,6 +1227,71 @@ document.getElementById('modal-confirm-btn').addEventListener('click', async () 
     btn.textContent = 'Confirm';
   }
 });
+
+// ── RESIGNATIONS ───────────────────────────────────────────────
+// Creators who leave Inkwell. The hand-over check is a note and a flag: it never stops a creator leaving.
+function rEl(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v); });
+  kids.flat().forEach(k => { if (k != null) n.append(k.nodeType ? k : document.createTextNode(k)); });
+  return n;
+}
+const rDate = d => d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+
+async function loadResignations() {
+  const list = document.getElementById('resignations-list');
+  if (!list || typeof window._sb === 'undefined') return;
+  try {
+    const { data, error } = await window._sb.from('inkwell_resignations')
+      .select('*, inkwell_creators(display_name, mindstark_id, creator_type)')
+      .in('status', ['notice', 'completed']).order('requested_at', { ascending: false });
+    if (error) throw error;
+    const rows = data || [];
+    const active = rows.filter(r => r.status === 'notice').length;
+    const badge = document.getElementById('resign-badge');
+    if (badge) badge.textContent = active;
+    if (!rows.length) { list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '👋' }), 'No resignations.')); return; }
+    list.replaceChildren(...rows.map(renderResignation));
+  } catch (e) {
+    console.error('Failed to load resignations:', e);
+    list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '⚠️' }), 'Could not load resignations.'));
+  }
+}
+
+function renderResignation(r) {
+  const c = r.inkwell_creators || {};
+  const open = r.status === 'notice';
+  const card = rEl('div', { class: 'queue-card ' + (open ? 'st-pending' : 'st-approved') });
+  const top = rEl('div', { class: 'card-top' },
+    rEl('div', { class: 'card-avatar', text: (c.display_name || '?')[0].toUpperCase() }),
+    rEl('div', { class: 'card-info' },
+      rEl('div', { class: 'card-name', text: c.display_name || 'Unknown creator' }),
+      rEl('div', { class: 'card-meta', text: 'ID: ' + (c.mindstark_id || '—') + ' · ' + (r.kind === 'blogger' ? 'Blogger' : 'Writer') + ' · resigned ' + rDate(r.requested_at) })),
+    rEl('span', { class: 'card-status-pill ' + (open ? 'pill-pending' : 'pill-approved'), text: open ? 'Notice period' : 'Completed' }));
+  const body = rEl('div', { class: 'card-body' },
+    rEl('div', { class: 'card-section-label', text: 'Reason' }),
+    rEl('div', { class: 'card-text', style: 'white-space:pre-wrap', text: r.reason }),
+    rEl('div', { class: 'card-section-label', text: open ? 'Work comes down on' : 'Work taken down' }),
+    rEl('div', { class: 'card-text', text: open ? rDate(r.effective_at) : rDate(r.completed_at) + ' (' + ((r.works_withdrawn || {}).books || 0) + ' book(s), ' + ((r.works_withdrawn || {}).blogs || 0) + ' post(s)); kept privately until ' + rDate(r.purge_after) }));
+  card.append(top, body);
+  if (r.kind === 'writer') {
+    const sel = rEl('select', { class: 'field', 'aria-label': 'Hand-over status' },
+      ...[['pending', 'Hand-over: not checked yet'], ['cleared', 'Hand-over: cleared'], ['issues', 'Hand-over: needs attention']].map(([v, t]) => { const o = rEl('option', { value: v, text: t }); if (r.handover_status === v) o.selected = true; return o; }));
+    const note = rEl('textarea', { class: 'field', rows: '2', maxlength: '1000', placeholder: 'Note for the record. If you choose "needs attention" the creator sees this note.' });
+    note.value = r.admin_note || '';
+    const save = rEl('button', { class: 'btn-review', type: 'button', text: 'Save hand-over check' });
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      const { error } = await window._sb.rpc('inkwell_admin_resignation_review', { p_id: r.id, p_handover: sel.value, p_note: note.value });
+      save.disabled = false;
+      showToast(error ? 'Could not save: ' + error.message : 'Hand-over check saved');
+    });
+    body.append(rEl('div', { class: 'card-section-label', text: 'Hand-over check' }), sel, note, rEl('div', { class: 'card-actions' }, save));
+  } else {
+    body.append(rEl('div', { class: 'card-text', style: 'color:var(--muted);font-style:italic', text: 'Bloggers have no hand-over check.' }));
+  }
+  return card;
+}
 
 // ── INIT ───────────────────────────────────────────────────────
 document.addEventListener('supabase:ready', async () => { await checkAuth(); });

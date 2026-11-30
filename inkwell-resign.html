@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex"/>
+<title>Resign as a creator — MindStark Inkwell</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script>try{if(localStorage.getItem('ms_dark_mode')==='1')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+:root{--cream:#f5f0e8;--warm:#ede5d5;--brown:#3b2a1a;--gold:#c8963e;--text:#2c1e0f;--muted:#7a6652;--border:rgba(200,150,62,.18);--border-bright:rgba(200,150,62,.38);--card-bg:#fff;--surface:#faf6ef;--danger:#b4321f;--ok:#2f7a4a}
+html[data-theme="dark"]{--cream:#0f0a05;--warm:#17100a;--brown:#f5f0e8;--text:rgba(245,240,232,.92);--muted:rgba(245,240,232,.55);--border:rgba(200,150,62,.14);--border-bright:rgba(200,150,62,.38);--card-bg:#1e1510;--surface:#17100a;--danger:#e6806e;--ok:#6fc08a}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);line-height:1.6;min-height:100vh}
+.top{display:flex;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,2.4rem);border-bottom:1px solid var(--border);background:var(--card-bg)}
+.top a{color:var(--brown);text-decoration:none;font-weight:600;font-size:.9rem}
+.top a:hover{color:var(--gold)}
+.top .sp{flex:1}
+main{max-width:720px;margin:0 auto;padding:2rem clamp(1rem,4vw,1.6rem) 4rem}
+h1{font:900 clamp(1.6rem,4vw,2.1rem)/1.2 'Playfair Display',serif;color:var(--brown);margin-bottom:.5rem}
+.lead{color:var(--muted);margin-bottom:1.6rem}
+.card{background:var(--card-bg);border:1px solid var(--border-bright);border-radius:18px;padding:1.4rem 1.4rem 1.5rem;margin-bottom:1.1rem}
+.card h2{font:700 1.05rem 'DM Sans',sans-serif;color:var(--brown);margin-bottom:.7rem}
+.steps{list-style:none;counter-reset:s;display:grid;gap:.75rem}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2rem 1fr;gap:.75rem;align-items:start;font-size:.93rem}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);font-weight:700}
+.steps b{color:var(--brown)}
+.note{font-size:.86rem;color:var(--muted);margin-top:.8rem}
+label{display:block;font-weight:600;font-size:.9rem;color:var(--brown);margin-bottom:.4rem}
+textarea{width:100%;min-height:130px;resize:vertical;padding:.8rem .9rem;border:1px solid var(--border-bright);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
+textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.count{font-size:.78rem;color:var(--muted);text-align:right;margin-top:.25rem}
+.chk{display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem;margin:1rem 0}
+.chk input{margin-top:.3rem;accent-color:var(--gold)}
+.btn{border:0;border-radius:50px;padding:.75rem 1.5rem;font:600 .92rem 'DM Sans',sans-serif;cursor:pointer;background:var(--brown);color:var(--cream)}
+html[data-theme="dark"] .btn{background:var(--gold);color:#1e1208}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.ghost{background:transparent;color:var(--brown);border:1px solid var(--border-bright)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.msg{border-radius:12px;padding:.85rem 1rem;font-size:.9rem;margin-bottom:1rem;border:1px solid var(--border-bright);background:var(--surface)}
+.msg.warn{border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+.msg.good{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.big{font:900 1.5rem 'Playfair Display',serif;color:var(--brown)}
+.pill{display:inline-block;font:700 .7rem 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .65rem;border-radius:50px;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold)}
+.log{list-style:none;display:grid;gap:.7rem;border-left:2px solid var(--border-bright);padding-left:1rem;margin-top:.4rem}
+.log li{font-size:.88rem}
+.log time{display:block;font-size:.75rem;color:var(--muted)}
+.reason{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border-radius:10px;padding:.7rem .85rem;font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--brown);color:var(--cream);padding:.7rem 1.2rem;border-radius:50px;font-size:.88rem;transition:.25s;max-width:92vw;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><a href="inkwell-write.html">← Back to writing</a><span class="sp"></span><a href="inkwell.html">Inkwell</a></div>
+<main>
+  <h1>Resign as a creator</h1>
+  <p class="lead" id="lead">Leaving Inkwell is allowed any time you follow the steps below.</p>
+  <div id="view"><p class="note">Loading…</p></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="supabase.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const view = $('view');
+let me = null, creator = null, resignation = null, events = [], pendingBooks = 0;
+
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3600); }
+function el(tag, props, ...kids){
+  const n = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); });
+  kids.flat().forEach(k => { if (k != null) n.append(k.nodeType ? k : document.createTextNode(k)); });
+  return n;
+}
+const fmtDate = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtTime = d => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const EVENT_LABEL = {
+  requested: 'Resignation submitted', cancelled: 'Resignation cancelled',
+  handover_pending: 'Hand-over check reopened', handover_cleared: 'Hand-over cleared by the editorial team',
+  handover_issues: 'Note from the editorial team', completed: 'Your work was taken down'
+};
+const days = () => (creator && creator.creator_type === 'blogger') ? 7 : 30;
+
+async function load(){
+  if (!window._sb) return document.addEventListener('supabase:ready', load, { once: true });
+  const { data: { user } } = await window._sb.auth.getUser();
+  if (!user) { location.href = 'signin.html?next=' + encodeURIComponent('inkwell-resign.html'); return; }
+  me = user;
+  const { data: c } = await window._sb.from('inkwell_creators').select('id,display_name,creator_type').eq('user_id', user.id).maybeSingle();
+  creator = c;
+  if (!creator) { view.replaceChildren(el('div', { class: 'card' }, el('p', { text: 'You are not an Inkwell creator, so there is nothing to resign from.' }))); return; }
+  const { data: r } = await window._sb.from('inkwell_resignations').select('*').eq('user_id', user.id).in('status', ['notice', 'completed']).maybeSingle();
+  resignation = r || null;
+  if (resignation) {
+    const { data: ev } = await window._sb.from('inkwell_resignation_events').select('action,note,created_at').eq('resignation_id', resignation.id).order('created_at', { ascending: true });
+    events = ev || [];
+  } else {
+    const { count } = await window._sb.from('inkwell_books').select('id', { count: 'exact', head: true }).eq('creator_id', creator.id).in('status', ['submitted', 'under_review']);
+    pendingBooks = count || 0;
+  }
+  render();
+}
+
+function timeline(){
+  const items = events.filter(e => e.action !== 'handover_pending').map(e => {
+    const showNote = e.note && e.action !== 'requested';
+    return el('li', {}, el('b', { text: EVENT_LABEL[e.action] || e.action }), showNote ? el('div', { text: e.note }) : null, el('time', { text: fmtTime(e.created_at) }));
+  });
+  return items.length ? el('div', { class: 'card' }, el('h2', { text: 'What has happened so far' }), el('ul', { class: 'log' }, items)) : null;
+}
+
+function render(){
+  if (resignation && resignation.status === 'notice') return renderNotice();
+  if (resignation && resignation.status === 'completed') return renderDone();
+  renderForm();
+}
+
+function renderForm(){
+  const n = days(), isBlog = creator.creator_type === 'blogger';
+  $('lead').textContent = 'Leaving Inkwell is allowed any time you follow the steps below. Nothing is deleted straight away.';
+  const parts = [];
+  parts.push(el('div', { class: 'card' }, el('h2', { text: 'How it works' }),
+    el('ol', { class: 'steps' },
+      el('li', {}, el('div', {}, el('b', { text: 'Your tools switch off now. ' }), 'You can no longer write, edit or publish. Your published work stays online for readers.')),
+      el('li', {}, el('div', {}, el('b', { text: n + ' days of notice. ' }), 'You can cancel at any point in these ' + n + ' days and everything goes back to normal.')),
+      isBlog ? null : el('li', {}, el('div', {}, el('b', { text: 'A hand-over check. ' }), 'The editorial team looks at your account (for example a book still waiting for a decision). They may leave you a note, but they cannot stop you leaving.')),
+      el('li', {}, el('div', {}, el('b', { text: 'Your work is taken down. ' }), 'When the notice ends, your published ' + (isBlog ? 'posts' : 'books and posts') + ' are unpublished and kept privately for 30 days, then they can be deleted.')),
+      el('li', {}, el('div', {}, el('b', { text: 'Your MindStark account stays. ' }), 'You keep reading as a member. Deleting the whole account is a separate step you can take once your resignation is complete.'))
+    ),
+    el('p', { class: 'note', text: 'Likes and comments on your work go away with the work. Resigning is about leaving Inkwell as a creator; being removed for breaking the rules is a different process.' })));
+
+  if (pendingBooks) {
+    parts.push(el('div', { class: 'msg warn' }, 'You have ' + pendingBooks + ' book' + (pendingBooks > 1 ? 's' : '') + ' waiting for the editorial team. Wait for the decision, or take ' + (pendingBooks > 1 ? 'them' : 'it') + ' back to draft in your workspace, then come back here.'));
+  }
+
+  const ta = el('textarea', { id: 'reason', maxlength: '1000', placeholder: 'A few words on why you are leaving. This is for our records and is never shown to readers.' });
+  const cnt = el('div', { class: 'count', text: '0 / 1000' });
+  const ack = el('input', { type: 'checkbox', id: 'ack' });
+  const go = el('button', { class: 'btn danger', type: 'button', text: 'Resign as a creator' });
+  const check = () => { const len = ta.value.trim().length; cnt.textContent = ta.value.length + ' / 1000'; go.disabled = !(len >= 10 && ack.checked) || !!pendingBooks; };
+  ta.addEventListener('input', check); ack.addEventListener('change', check);
+  go.addEventListener('click', async () => {
+    go.disabled = true; go.textContent = 'Submitting…';
+    const { error } = await window._sb.rpc('inkwell_resign', { p_reason: ta.value.trim() });
+    if (error) { toast(error.message || 'Could not submit your resignation.'); go.textContent = 'Resign as a creator'; check(); return; }
+    toast('Resignation received.'); await load();
+  });
+  check();
+  parts.push(el('div', { class: 'card' }, el('h2', { text: 'Your resignation' }),
+    el('label', { for: 'reason', text: 'Why are you leaving?' }), ta, cnt,
+    el('label', { class: 'chk', for: 'ack' }, ack, el('span', { text: 'I understand that my tools switch off now, and that my published work will be taken down after ' + n + ' days unless I cancel.' })),
+    el('div', { class: 'row' }, go, el('a', { class: 'btn ghost', href: 'inkwell-write.html', style: 'text-decoration:none', text: 'Stay' }))));
+  view.replaceChildren(...parts);
+}
+
+function renderNotice(){
+  $('lead').textContent = 'Your resignation is in its notice period.';
+  const left = Math.max(0, Math.ceil((new Date(resignation.effective_at) - Date.now()) / 86400000));
+  const parts = [];
+  parts.push(el('div', { class: 'card' }, el('span', { class: 'pill', text: 'Notice period' }),
+    el('p', { class: 'big', style: 'margin:.6rem 0 .2rem', text: left === 0 ? 'Ends today' : left + ' day' + (left === 1 ? '' : 's') + ' left' }),
+    el('p', { text: 'Your published work stays online until ' + fmtDate(resignation.effective_at) + '. Your writing tools are switched off until then.' }),
+    el('div', { class: 'row', style: 'margin-top:1rem' },
+      el('button', { class: 'btn', type: 'button', text: 'Cancel my resignation', onclick: async ev => {
+        if (!confirm('Cancel your resignation and switch your tools back on?')) return;
+        ev.target.disabled = true;
+        const { error } = await window._sb.rpc('inkwell_cancel_resignation');
+        if (error) { toast(error.message || 'Could not cancel.'); ev.target.disabled = false; return; }
+        toast('Welcome back. Your tools are on again.'); setTimeout(() => location.href = 'inkwell-write.html', 900);
+      } }))));
+  if (resignation.handover_status === 'issues' && resignation.admin_note) {
+    const m = el('div', { class: 'msg warn' }, el('b', { text: 'A note from the editorial team: ' }), el('span', { text: resignation.admin_note }));
+    parts.push(m);
+  } else if (resignation.handover_status === 'cleared' && resignation.kind === 'writer') {
+    parts.push(el('div', { class: 'msg good', text: 'The editorial team has checked your hand-over. Nothing more is needed from you.' }));
+  }
+  parts.push(el('div', { class: 'card' }, el('h2', { text: 'The reason you gave' }), el('div', { class: 'reason', text: resignation.reason })));
+  const t = timeline(); if (t) parts.push(t);
+  view.replaceChildren(...parts);
+}
+
+function renderDone(){
+  $('lead').textContent = 'Your resignation is complete.';
+  const w = resignation.works_withdrawn || {};
+  const parts = [];
+  parts.push(el('div', { class: 'card' }, el('span', { class: 'pill', text: 'Complete' }),
+    el('p', { style: 'margin-top:.7rem', text: 'You resigned as an Inkwell creator. ' + (w.books || 0) + ' book(s) and ' + (w.blogs || 0) + ' post(s) were taken down on ' + fmtDate(resignation.completed_at) + '.' }),
+    el('p', { class: 'note', text: 'Your work is kept privately until ' + fmtDate(resignation.purge_after) + ' and can be deleted after that. You still have your MindStark account as a reader. To come back as a creator later, you would apply again.' })));
+  const t = timeline(); if (t) parts.push(t);
+  view.replaceChildren(...parts);
+}
+
+load();
+</script>
+</body>
+</html>

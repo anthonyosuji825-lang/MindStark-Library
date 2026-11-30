@@ -124,14 +124,19 @@ Writers use the **Blogs** tab in `inkwell-write.html` (list of posts, rich-text 
 **Decided.** Creators cannot simply delete their MindStark account. They must **resign as a creator first**. There is no delete-account feature on the site yet; the database currently blocks deleting any account that still owns creator work.
 
 ### Resignation
-**Proposed (agreed in principle; numbers open).**
-- A creator submits a resignation with a reason (for the record). It is **reversible during the notice period**, and every step is logged with who and when.
-- Resigning removes their Inkwell tools and, after the notice period, **unpublishes their work**, which is kept privately for a retention period before permanent deletion. After that they may delete their MindStark account or keep it.
-- **Bloggers (lighter):** short notice, no admin handover check, automatic confirmation.
-- **Admins check the handover, they do not veto.** A creator who follows the process is always allowed to leave. The check is for things like a book stuck in review or an open dispute.
-- Removal of a creator for breaking the rules is a **separate** process, recorded separately.
-- Reader activity on removed work (likes, comments) goes with the work. A deleted writer's comments elsewhere show as "Deleted user".
-- **Open numbers:** notice for book writers (30 days proposed, 14 suggested as less resented), notice for bloggers (7 days proposed), retention (30 days proposed), and whether a book under review blocks resignation.
+**Built.** Numbers chosen as a working default; change them in `inkwell_resign()` in the database.
+- A creator resigns on `inkwell-resign.html` (linked from the "Creator account" pill in the writing page) and must give a reason (10 to 1000 characters, for the record only).
+- **Tools switch off immediately** (database trigger `inkwell_resigned_block`: no new or edited books, chapters or posts). Published work stays online during notice.
+- **Notice:** 30 days for writers (including "both"), 7 days for bloggers. The creator can **cancel any time during notice**; tools switch back on.
+- **A book waiting for review blocks resigning** until it is decided or taken back to draft.
+- **Hand-over check (writers only):** the admin Resignations tab shows each case; admins set the check to pending, cleared or needs attention and leave a note (the creator sees it if "needs attention"). It **never blocks leaving**.
+- **When notice ends** (job runs every 15 minutes) published books and posts become `withdrawn` (invisible to readers, kept privately), the resignation becomes `completed`, and `purge_after` is set 30 days out. **Nothing is deleted automatically yet**: permanent deletion after retention is a manual admin step for now.
+- Every step is written to `inkwell_resignation_events` (who and when). Creators and admins get notifications (type `resignation`).
+- After completing, the person keeps their MindStark account as a reader. Coming back as a creator means applying again.
+- Bloggers: lighter (short notice, no hand-over check).
+- Removal of a creator for breaking the rules is a **separate** process, not built yet.
+- Reader activity on removed work (likes, comments) goes with the work.
+- **Still to decide:** whether the notice should be 14 instead of 30 days for writers; the account-deletion screen (none exists yet; the database still blocks deleting any account that owns creator work); automatic purge after retention.
 - Privacy laws (including Nigeria's NDPA) give people a right to erasure. Waiting periods and a resignation step are fine; a permanent block on deletion is not.
 
 ### Paid works
