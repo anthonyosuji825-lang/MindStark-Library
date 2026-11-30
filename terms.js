@@ -386,8 +386,8 @@
             <div class="tm-section-title"><span class="tm-num">1</span> Membership Plans</div>
             <ul>
               <li><strong>Basic (Free):</strong> Browse & read all public domain books, up to 10 bookmarks</li>
-              <li><strong>Reader Pro — ₦9,000/month or ₦86,400/year:</strong> Unlimited bookmarks, reading progress sync, ad-free experience</li>
-              <li><strong>Scholar — ₦19,000/month or ₦182,400/year:</strong> Everything in Pro plus writer tools, early access, and priority support</li>
+              <li><strong>Reader Pro — ₦2,500/month or ₦24,000/year:</strong> Unlimited bookmarks, reading progress sync, ad-free experience</li>
+              <li><strong>Scholar — ₦5,000/month or ₦48,000/year:</strong> Everything in Pro plus writer tools, early access, and priority support</li>
             </ul>
           </div>
 
