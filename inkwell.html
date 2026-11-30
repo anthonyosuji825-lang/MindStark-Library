@@ -1278,7 +1278,7 @@ body.dark-mode .ms-scrolling::-webkit-scrollbar-thumb{background:rgba(224,176,88
       </div>
       <div class="agree-row" id="agree-row" style="margin-bottom:.75rem">
         <div class="agree-box" id="agree-box"></div>
-        <div class="agree-text">I agree to the MindStark Inkwell content guidelines and understand my application will be reviewed by the editorial team.</div>
+        <div class="agree-text">I agree to the MindStark Inkwell content guidelines and the <a href="inkwell-agreement.html" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--gold)">Creator Agreement</a>, and understand my application will be reviewed by the editorial team.</div>
       </div>
       <div class="agree-row" id="exclusivity-row" style="margin-bottom:.75rem">
         <div class="agree-box" id="exclusivity-box"></div>
@@ -1893,6 +1893,13 @@ async function submitApplication() {
       status: 'pending',
     });
     if (error) throw error;
+    // The Creator Agreement was agreed to on this form: record which version.
+    try {
+      if (currentUser) {
+        const { data: ver } = await window._sb.rpc('inkwell_agreement_version');
+        if (ver) await window._sb.rpc('inkwell_accept_agreement', { p_version: ver });
+      }
+    } catch (e) { /* the writing page asks again if this did not go through */ }
     for(let i=1;i<=5;i++){const el=document.getElementById(`step-${i}`);if(el)el.style.display='none';}
     document.getElementById('modal-footer').style.display='none';
     document.getElementById('modal-success').classList.add('visible');

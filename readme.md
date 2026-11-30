@@ -143,14 +143,21 @@ Writers use the **Blogs** tab in `inkwell-write.html` (list of posts, rich-text 
 **Proposed.** If MindStark has *paid* for a work, the work stays published for a **minimum term** even if the creator resigns, and early removal means repaying a pro-rata share. The stronger protection is **staged payment** (see section 6), so there is nothing to claw back. Whether a repayment clause is enforceable depends on the contract and the creator's country. Get legal review.
 
 ### Ownership and exclusivity
-**Open.**
-- Suggested model: the **writer keeps ownership** and gives MindStark a licence to show and promote the work.
-- Books today: the application says a published book is **exclusive to MindStark while it stays published**, and rights return on unpublish.
-- Blogs: no exclusivity today. A short window (for example 30 days) is an option.
-- Still to decide: translation, audio and adaptation rights (suggested: not without written permission); use for AI training (suggested: not without permission); what happens to posts when an account is deleted (suggested: takedown by default).
+**Written into Creator Agreement v1.0 (needs legal review before you rely on it).**
+- The **writer keeps ownership**. MindStark gets a licence, only while the work is published, to host and show it, let paying members read it offline, and promote it with excerpts, covers and link previews.
+- **Not granted:** translation, audio, adaptation or print rights, and **AI training** (both need written permission).
+- **Books** are exclusive to MindStark while published; rights return when the book comes down (matches the application form). **Blogs** are not exclusive. A short blog window (for example 30 days) is still an option for a later version.
+- Account deleted without resigning: treated as a resignation, takedown by default, 30 days private retention.
+
+### Creator Agreement (built)
+- Page: `inkwell-agreement.html` (14 numbered sections, "short version" box, version and date at the top). Contact addresses used: `legal@` and `privacy@mindstarklibrary.com` (already used on the site). Governing law is Nigeria, matching `terms_conditions.html`.
+- **Versioning:** the current version lives in the database function `inkwell_agreement_version()` (now `1.0`). To make everyone accept a new version, edit the page text, update `data-version` in the page, and change that function. Acceptances are stored in `inkwell_agreement_acceptances` (user, version, time); clients cannot write to it, only the `inkwell_accept_agreement()` function can.
+- **Where people accept:** (1) the application form (link in the guidelines tick-box, recorded on submit); (2) the writing page, where `inkwell-agreement-gate.js` shows a short summary and Accept button to any creator who has not accepted the current version; (3) the page itself, for signed-in users.
+- **Enforcement:** database trigger `aa_inkwell_agreement_required` refuses to send a book for review or publish a blog post until the current version is accepted (admins are exempt). Turn it on or off with `alter table inkwell_books|inkwell_blogs enable|disable trigger aa_inkwell_agreement_required`.
+- Payments are described only as principles (wallet, holding period, no fake activity, tax) because earnings are not built; the page says plainly that nothing is promised until terms are published.
 
 ### Community and legal pages still to write
-Creator Agreement (accepted at application, like the exclusivity box), comment/community guidelines under the comment box, a **Report** button on posts and comments feeding the admin page, and a **Privacy & Cookies** page with a cookie notice. The site stores sign-in, dark-mode and membership state in the browser, and creator applications collect ID documents, so privacy wording needs a lawyer.
+Comment/community guidelines under the comment box, a **Report** button on posts and comments feeding the admin page, and a **Privacy & Cookies** page with a cookie notice (it must mention third-party embeds from YouTube, Facebook, Instagram and TikTok, and that the site stores sign-in, dark-mode, autoplay and membership state in the browser). Creator applications collect ID documents, so privacy wording needs a lawyer. `terms_conditions.html` still refers to the NDPR 2019; the Nigeria Data Protection Act 2023 is the current law, so ask a lawyer to update it.
 
 ---
 
