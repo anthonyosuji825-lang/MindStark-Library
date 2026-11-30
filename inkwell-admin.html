@@ -497,6 +497,7 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
   <div class="tabs reveal" role="tablist">
     <button class="tab-btn active" data-tab="applications" role="tab">Applications <span class="tab-badge" id="app-badge">0</span></button>
     <button class="tab-btn" data-tab="books" role="tab">Submitted books <span class="tab-badge" id="book-badge">0</span></button>
+    <button class="tab-btn" data-tab="chapters" role="tab">New chapters <span class="tab-badge" id="chap-badge">0</span></button>
     <button class="tab-btn" data-tab="approved" role="tab">Approved</button>
     <button class="tab-btn" data-tab="rejected" role="tab">Rejected</button>
     <button class="tab-btn" data-tab="resignations" role="tab">Resignations <span class="tab-badge" id="resign-badge">0</span></button>
@@ -528,6 +529,13 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
   <div class="queue-section" id="tab-rejected">
     <div id="rejected-list">
       <div class="queue-empty"><span>📁</span>Loading rejected…</div>
+    </div>
+  </div>
+
+  <!-- New chapters for published books -->
+  <div class="queue-section" id="tab-chapters">
+    <div id="chapters-list">
+      <div class="queue-empty"><span>📖</span>Loading new chapters…</div>
     </div>
   </div>
 
@@ -757,6 +765,7 @@ async function loadAll() {
     loadDecisions(),
     loadAnnouncements(),
     loadResignations(),
+    loadChapterSubs(),
   ]);
 }
 
@@ -1290,6 +1299,64 @@ function renderResignation(r) {
   } else {
     body.append(rEl('div', { class: 'card-text', style: 'color:var(--muted);font-style:italic', text: 'Bloggers have no hand-over check.' }));
   }
+  return card;
+}
+
+// ── NEW CHAPTERS FOR PUBLISHED BOOKS ───────────────────────────
+// A writer adds a chapter to a live book. It stays private until it is approved here; approving publishes it and notifies followers.
+function plainText(html) { return (new DOMParser().parseFromString(String(html || '').replace(/<\/(p|div|h\d|li|blockquote)>|<br\s*\/?>/gi, '$&\n'), 'text/html').body.textContent || '').replace(/\n{3,}/g, '\n\n').trim(); }
+
+async function loadChapterSubs() {
+  const list = document.getElementById('chapters-list');
+  if (!list || typeof window._sb === 'undefined') return;
+  try {
+    const { data, error } = await window._sb.from('inkwell_chapter_submissions')
+      .select('*, inkwell_books(title, creator_id, inkwell_creators(display_name, mindstark_id))')
+      .eq('status', 'submitted').order('submitted_at', { ascending: true });
+    if (error) throw error;
+    const rows = data || [];
+    const badge = document.getElementById('chap-badge');
+    if (badge) badge.textContent = rows.length;
+    if (!rows.length) { list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '📖' }), 'No new chapters waiting for review.')); return; }
+    list.replaceChildren(...rows.map(renderChapterSub));
+  } catch (e) {
+    console.error('Failed to load chapter submissions:', e);
+    list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '⚠️' }), 'Could not load new chapters.'));
+  }
+}
+
+function renderChapterSub(r) {
+  const book = r.inkwell_books || {};
+  const c = book.inkwell_creators || {};
+  const text = plainText(r.content);
+  const words = text ? text.split(/\s+/).length : 0;
+  const card = rEl('div', { class: 'queue-card st-pending' });
+  card.append(
+    rEl('div', { class: 'card-top' },
+      rEl('div', { class: 'card-avatar', text: (c.display_name || '?')[0].toUpperCase() }),
+      rEl('div', { class: 'card-info' },
+        rEl('div', { class: 'card-name', text: (r.title || 'Untitled chapter') + ' · ' + (book.title || 'Untitled book') }),
+        rEl('div', { class: 'card-meta', text: (c.display_name || 'Unknown writer') + ' · ID: ' + (c.mindstark_id || '—') + ' · ' + words.toLocaleString() + ' words · sent ' + rDate(r.submitted_at) })),
+      rEl('span', { class: 'card-status-pill pill-pending', text: 'Awaiting review' })));
+  const full = rEl('div', { class: 'card-text', style: 'white-space:pre-wrap;max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem', text: text || '(empty)' });
+  full.hidden = true;
+  const toggle = rEl('button', { class: 'btn-review', type: 'button', text: 'Read chapter' });
+  toggle.addEventListener('click', () => { full.hidden = !full.hidden; toggle.textContent = full.hidden ? 'Read chapter' : 'Hide chapter'; });
+  const note = rEl('textarea', { class: 'field', rows: '2', maxlength: '1000', placeholder: 'Note to the writer. Required when you send a chapter back.' });
+  const ok = rEl('button', { class: 'btn-approve', type: 'button', text: 'Approve & publish' });
+  const no = rEl('button', { class: 'btn-reject', type: 'button', text: 'Send back' });
+  const act = async (approve) => {
+    if (!approve && !note.value.trim()) { showToast('Add a note so the writer knows what to change.'); note.focus(); return; }
+    if (approve && !confirm('Publish this chapter now? Followers of the book will be notified.')) return;
+    ok.disabled = no.disabled = true;
+    const { error } = await window._sb.rpc('inkwell_admin_review_chapter', { p_id: r.id, p_approve: approve, p_note: note.value.trim() || null });
+    if (error) { showToast('Could not complete that: ' + error.message); ok.disabled = no.disabled = false; return; }
+    showToast(approve ? 'Chapter published' : 'Chapter sent back');
+    loadChapterSubs();
+  };
+  ok.addEventListener('click', () => act(true));
+  no.addEventListener('click', () => act(false));
+  card.append(rEl('div', { class: 'card-body' }, rEl('div', { class: 'card-actions' }, toggle), full, rEl('div', { class: 'card-section-label', text: 'Your note' }), note, rEl('div', { class: 'card-actions' }, ok, no)));
   return card;
 }
 

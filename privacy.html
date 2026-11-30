@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Favicon & Meta -->
+<link rel="icon" type="image/png" href="logo.png"/>
+<link rel="apple-touch-icon" href="logo.png"/>
+<meta property="og:image" content="https://mind-stark-library.vercel.app/logo.png"/>
+<meta property="og:title" content="MindStark Library"/>
+<meta property="og:description" content="70,000+ free books. Read anywhere, anytime."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://mind-stark-library.vercel.app"/>
+  <title>Privacy &amp; Cookies — MindStark Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --cream:#f5f0e8;--warm:#ede5d5;--brown:#3b2a1a;--gold:#c8963e;
+      --rust:#a0522d;--text:#2c1e0f;--muted:#7a6652;--white:#ffffff;
+      --border:rgba(200,150,62,.18);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);line-height:1.7}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:200;background:rgba(245,240,232,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 2rem;max-width:1280px;margin:0 auto}
+    .logo{display:flex;flex-direction:column;line-height:1;text-decoration:none}
+    .logo-main{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--brown)}
+    .logo-sub{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{text-decoration:none;color:var(--muted);font-size:.9rem;font-weight:500;transition:color .2s}
+    .nav-links a:hover{color:var(--gold)}
+    .nav-cta{background:var(--brown);color:var(--cream)!important;padding:.5rem 1.25rem;border-radius:50px;transition:background .2s!important}
+    .nav-cta:hover{background:var(--gold)!important}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:.4rem;background:none;border:none;z-index:300}
+    .hamburger span{display:block;width:24px;height:2px;background:var(--brown);border-radius:2px;transition:all .3s}
+    .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .hamburger.open span:nth-child(2){opacity:0}
+    .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    .mobile-menu{display:none;position:fixed;inset:0;background:var(--cream);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+    .mobile-menu.open{display:flex}
+    .mobile-menu a{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--brown);text-decoration:none}
+    .mobile-menu a:hover{color:var(--gold)}
+    .mobile-menu .mob-cta{background:var(--brown);color:var(--cream)!important;padding:.75rem 2rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:1rem!important}
+
+    /* PAGE HEADER */
+    .page-header{background:var(--brown);padding:3.5rem 2rem;position:relative;overflow:hidden}
+    .page-header::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(200,150,62,.15),transparent 60%);pointer-events:none}
+    .page-header-inner{max-width:800px;margin:0 auto;position:relative;z-index:1}
+    .breadcrumb{font-size:.78rem;color:rgba(245,240,232,.5);margin-bottom:.75rem}
+    .breadcrumb a{color:var(--gold);text-decoration:none}
+    .breadcrumb a:hover{text-decoration:underline}
+    .page-header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;color:var(--cream);margin-bottom:.5rem}
+    .page-header p{color:rgba(245,240,232,.6);font-size:.92rem}
+    .last-updated{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;background:rgba(200,150,62,.12);border:1px solid rgba(200,150,62,.2);border-radius:50px;padding:.35rem 1rem;font-size:.75rem;color:var(--gold)}
+
+    /* LAYOUT */
+    .terms-layout{display:grid;grid-template-columns:240px 1fr;max-width:1060px;margin:0 auto;padding:2.5rem 2rem 5rem;gap:2.5rem;align-items:start}
+
+    /* TABLE OF CONTENTS */
+    .toc{position:sticky;top:88px;background:var(--white);border:1px solid var(--border);border-radius:16px;padding:1.5rem;overflow:hidden}
+    .toc-title{font-size:.72rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+    .toc-list{list-style:none;display:flex;flex-direction:column;gap:.1rem}
+    .toc-list a{display:block;font-size:.83rem;color:var(--muted);text-decoration:none;padding:.4rem .6rem;border-radius:8px;transition:all .2s;line-height:1.4}
+    .toc-list a:hover{color:var(--gold);background:var(--warm)}
+    .toc-list a.active{color:var(--gold);background:rgba(200,150,62,.08);font-weight:500}
+    .toc-num{font-size:.7rem;color:var(--gold);margin-right:.35rem;font-weight:600}
+
+    /* CONTENT */
+    .terms-content{min-width:0}
+
+    /* INTRO BANNER */
+    .intro-banner{background:rgba(200,150,62,.08);border:1px solid rgba(200,150,62,.2);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:2rem;display:flex;gap:1rem;align-items:flex-start}
+    .intro-banner-icon{font-size:1.5rem;flex-shrink:0;margin-top:.1rem}
+    .intro-banner p{font-size:.88rem;color:var(--rust);line-height:1.7}
+    .intro-banner strong{color:var(--brown)}
+
+    /* SECTIONS */
+    .terms-section{margin-bottom:2.5rem;scroll-margin-top:100px}
+    .section-header{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:2px solid var(--border)}
+    .section-num{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--white);font-size:.82rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .section-header h2{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--brown)}
+    .section-icon{font-size:1.2rem}
+
+    /* Text styles */
+    .terms-content p{font-size:.92rem;color:var(--text);margin-bottom:1rem;line-height:1.8}
+    .terms-content h3{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--brown);margin:1.5rem 0 .6rem}
+    .terms-content ul,.terms-content ol{padding-left:1.5rem;margin-bottom:1rem}
+    .terms-content li{font-size:.92rem;color:var(--text);margin-bottom:.5rem;line-height:1.7}
+    .terms-content strong{color:var(--brown);font-weight:600}
+    .terms-content a{color:var(--gold);text-decoration:none}
+    .terms-content a:hover{text-decoration:underline}
+
+    /* Highlight boxes */
+    .highlight-box{border-radius:12px;padding:1rem 1.25rem;margin:1rem 0;font-size:.88rem;line-height:1.7}
+    .highlight-box.warning{background:rgba(229,62,62,.06);border-left:3px solid #e53e3e;color:#742a2a}
+    .highlight-box.info{background:rgba(200,150,62,.07);border-left:3px solid var(--gold);color:var(--rust)}
+    .highlight-box.success{background:rgba(74,103,65,.07);border-left:3px solid #6db86d;color:#276128}
+
+    /* Contact card */
+    .contact-card{background:var(--brown);border-radius:16px;padding:2rem;text-align:center;margin-top:2rem}
+    .contact-card h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--cream);margin-bottom:.5rem}
+    .contact-card p{color:rgba(245,240,232,.6);font-size:.88rem;margin-bottom:1.25rem}
+    .contact-links{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+    .contact-link{display:inline-flex;align-items:center;gap:.4rem;background:rgba(200,150,62,.15);border:1px solid rgba(200,150,62,.3);color:var(--gold);padding:.5rem 1.1rem;border-radius:50px;font-size:.85rem;font-weight:500;text-decoration:none;transition:all .2s}
+    .contact-link:hover{background:var(--gold);color:var(--brown)}
+
+    /* Progress indicator */
+    .reading-progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:9999;transition:width .1s;width:0%}
+
+    /* FOOTER */
+    footer{background:#1e1208;color:rgba(245,240,232,.4);text-align:center;padding:2rem;font-size:.82rem}
+    footer a{color:var(--gold);text-decoration:none}
+
+    /* RESPONSIVE */
+    @media(max-width:860px){
+      .nav-links{display:none}.hamburger{display:flex}
+      .terms-layout{grid-template-columns:1fr;padding:1.5rem 1.25rem 4rem}
+      .toc{position:static;margin-bottom:1.5rem}
+    }
+    @media(max-width:560px){
+      .section-header h2{font-size:1.1rem}
+      .contact-links{flex-direction:column;align-items:center}
+    }
+    .terms-content table{width:100%;border-collapse:collapse;margin:0 0 1.25rem;font-size:.86rem;background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .terms-content th,.terms-content td{text-align:left;vertical-align:top;padding:.65rem .85rem;border-bottom:1px solid var(--border);line-height:1.55}
+    .terms-content th{background:var(--warm);color:var(--brown);font-weight:600;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+    .terms-content tr:last-child td{border-bottom:0}
+    .terms-content code{font-size:.8rem;background:var(--warm);padding:.1rem .35rem;border-radius:5px}
+    .tbl-wrap{overflow-x:auto;margin-bottom:1rem}
+    .tbl-wrap table{min-width:520px;margin-bottom:0}
+  </style>
+</head>
+<body>
+
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-main">MindStark</span>
+        <span class="logo-sub">Library</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="browse.html">Browse</a></li>
+        <li><a href="book.html">My Books</a></li>
+        <li><a href="feeds.html">News</a></li>
+        <li><a href="membership.html">Membership</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="signin.html" class="nav-cta">Sign In</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="browse.html" onclick="closeMobile()">Browse</a>
+    <a href="book.html" onclick="closeMobile()">My Books</a>
+    <a href="feeds.html" onclick="closeMobile()">News</a>
+    <a href="membership.html" onclick="closeMobile()">Membership</a>
+    <a href="about.html" onclick="closeMobile()">About</a>
+    <a href="signin.html" class="mob-cta" onclick="closeMobile()">Sign In</a>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="breadcrumb"><a href="index.html">Home</a> › Privacy &amp; Cookies</div>
+      <h1>Privacy &amp; Cookies</h1>
+      <p>What we collect, what stays in your browser, and who else is involved.</p>
+      <div class="last-updated">📅 Last updated: 30 November 2026</div>
+    </div>
+  </div>
+
+  <div class="terms-layout">
+    <aside class="toc">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#s1"><span class="toc-num">01</span> Short version</a></li>
+        <li><a href="#s2"><span class="toc-num">02</span> Who we are</a></li>
+        <li><a href="#s3"><span class="toc-num">03</span> What we collect</a></li>
+        <li><a href="#s4"><span class="toc-num">04</span> Cookies and browser storage</a></li>
+        <li><a href="#s5"><span class="toc-num">05</span> Other companies involved</a></li>
+        <li><a href="#s6"><span class="toc-num">06</span> How we use your data</a></li>
+        <li><a href="#s7"><span class="toc-num">07</span> How long we keep it</a></li>
+        <li><a href="#s8"><span class="toc-num">08</span> Your rights</a></li>
+        <li><a href="#s9"><span class="toc-num">09</span> Children</a></li>
+        <li><a href="#s10"><span class="toc-num">10</span> Security</a></li>
+        <li><a href="#s11"><span class="toc-num">11</span> Changes to this page</a></li>
+      </ul>
+    </aside>
+
+    <div class="terms-content">
+      <div class="terms-section" id="s1">
+        <div class="section-header">
+          <div class="section-num">1</div>
+          <span class="section-icon">👀</span>
+          <h2>Short version</h2>
+        </div>
+        <div class="highlight-box success"><strong>In plain words:</strong> we collect what we need to run your account, your library and your membership. We do not sell your data and we do not run advertising or tracking cookies. Some things are stored in your own browser, and a few outside services (listed below) are contacted when you use the features that depend on them.</div>
+<ul>
+<li>Your account, library, bookmarks and notes are stored with our database provider so they follow you between devices.</li>
+<li>Card details go straight to Paystack. We never see or store them.</li>
+<li>Creator applications include ID documents. These are kept private and only the admin team can see them.</li>
+<li>Videos and posts from YouTube, Facebook, Instagram and TikTok are loaded from those companies when they appear on the News page. They can see your visit and may set their own cookies.</li>
+<li>You can ask us to show, correct or delete your data at <a href="mailto:privacy@mindstarklibrary.com">privacy@mindstarklibrary.com</a>.</li>
+</ul>
+      </div>
+
+      <div class="terms-section" id="s2">
+        <div class="section-header">
+          <div class="section-num">2</div>
+          <span class="section-icon">🏛️</span>
+          <h2>Who we are</h2>
+        </div>
+        <p>MindStark Library ("we", "us") runs this website from Nigeria. For anything about your personal data, write to <a href="mailto:privacy@mindstarklibrary.com">privacy@mindstarklibrary.com</a>. This page sits alongside our <a href="terms_conditions.html">Terms &amp; Conditions</a> and, for creators, the <a href="inkwell-agreement.html">Creator Agreement</a>.</p>
+      </div>
+
+      <div class="terms-section" id="s3">
+        <div class="section-header">
+          <div class="section-num">3</div>
+          <span class="section-icon">📂</span>
+          <h2>What we collect</h2>
+        </div>
+        <h3>When you have an account</h3>
+<ul>
+<li><strong>Account details:</strong> your name, email address and sign-in information.</li>
+<li><strong>Library activity:</strong> books you open, reading progress, bookmarks, highlights and notes, so they are saved across devices.</li>
+<li><strong>Membership and payments:</strong> your plan, billing cycle, renewal dates and the payment reference from Paystack. Your card details are entered on Paystack and never reach us.</li>
+<li><strong>Notifications and requests:</strong> messages we send you in the site and book requests you make.</li>
+</ul>
+<h3>If you apply or write as a creator</h3>
+<ul>
+<li>Your application, including the identity documents you upload. These go to a private store that only the admin team can open.</li>
+<li>Your books, blog posts, covers and profile, and the editor notes on them.</li>
+<li>Records of your acceptance of the Creator Agreement (which version and when) and, if you leave, your resignation record.</li>
+<li>If a reader joins MindStark after following a link from one of your books, we record which book led to that first membership so it can be credited to you.</li>
+</ul>
+<h3>Comments and messages</h3>
+<p>Anything you post publicly, and anything you send us through a contact form or by email.</p>
+<h3>Automatically</h3>
+<p>Our hosting provider and our database provider keep ordinary server logs (such as IP address, browser type and the pages requested) for security and to keep the service running. We do not add analytics or advertising trackers of our own.</p>
+      </div>
+
+      <div class="terms-section" id="s4">
+        <div class="section-header">
+          <div class="section-num">4</div>
+          <span class="section-icon">🍪</span>
+          <h2>Cookies and browser storage</h2>
+        </div>
+        <p>We do not set advertising or tracking cookies. To work, the site keeps some information in your browser's own storage (this is like a cookie in effect, so we list it here). Clearing your browser data removes it; you may then need to sign in again and set your preferences again.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead>
+<tbody>
+<tr><td>Sign-in and account state (<code>ms_current_user</code>, the sign-in session)</td><td>Keeps you signed in and shows your name and membership</td><td>Until you sign out or clear browser data</td></tr>
+<tr><td>Membership state (<code>ms_membership</code>)</td><td>Unlocks member features without asking every page</td><td>Until it changes or you sign out</td></tr>
+<tr><td>Display and reader settings (dark mode, reader theme and size, list or grid view, autoplay on or off)</td><td>Remembers how you like the site</td><td>Until you change them</td></tr>
+<tr><td>Library data (books read, last read, bookmarks, highlights, notes)</td><td>Fast loading, and offline use of what you saved; synced to your account when signed in</td><td>Until you remove it or clear browser data</td></tr>
+<tr><td>Link source (<code>ms_src_book</code>)</td><td>Remembers which book's link brought you to the membership page so the creator can be credited if you join</td><td>7 days</td></tr>
+<tr><td>Notices (<code>ms_terms_agreed</code>, "later" on the Creator Agreement prompt, last visit)</td><td>Stops us showing the same notice again</td><td>This visit, or until you clear browser data</td></tr>
+</tbody></table></div>
+<p>All of the above are needed for the features you asked for, so we do not show a cookie consent banner for them. If we ever add analytics or advertising, we will update this page and ask first.</p>
+      </div>
+
+      <div class="terms-section" id="s5">
+        <div class="section-header">
+          <div class="section-num">5</div>
+          <span class="section-icon">🌐</span>
+          <h2>Other companies involved</h2>
+        </div>
+        <p>The services below receive some information when you use the parts of the site that depend on them (at least your IP address and browser details, as with any website). They handle it under their own privacy policies.</p>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Who</th><th>What for</th><th>What they can see</th></tr></thead>
+<tbody>
+<tr><td><strong>Supabase</strong></td><td>Our database, sign-in and file storage</td><td>Your account data, library data and uploaded files, because we store them there</td></tr>
+<tr><td><strong>Vercel</strong></td><td>Hosting the website</td><td>Ordinary visit logs</td></tr>
+<tr><td><strong>Paystack</strong></td><td>Membership payments</td><td>Your card or bank details, email and payment amount</td></tr>
+<tr><td><strong>Google Fonts</strong></td><td>The fonts used on our pages</td><td>Your IP address and browser details when the fonts load</td></tr>
+<tr><td><strong>Project Gutenberg, Internet Archive, Gutendex</strong></td><td>Free books and the catalogue</td><td>Which books you request, along with your IP address</td></tr>
+<tr><td><strong>Jamendo</strong></td><td>Background music</td><td>Your IP address and the tracks you play</td></tr>
+<tr><td><strong>Relay services</strong> (such as codetabs, corsproxy and allorigins)</td><td>Sometimes used to fetch a book file when the source does not allow a direct request</td><td>The address of the book file being fetched and your IP address</td></tr>
+<tr><td><strong>YouTube, Facebook, Instagram, TikTok</strong></td><td>Videos and posts shown on the News page</td><td>See below</td></tr>
+</tbody></table></div>
+<h3>Embedded videos and posts (YouTube, Facebook, Instagram, TikTok)</h3>
+<p>Posts on the News page can include content that is loaded directly from YouTube, Facebook, Instagram or TikTok. When one of these loads, that company's servers receive your request. They can see your IP address and device details, may recognise you if you are signed in to them, and may set their own cookies or similar identifiers. We do not control this and cannot see it. Each company explains its practices in its own privacy and cookie policy.</p>
+<ul>
+<li>With <strong>autoplay on</strong> (the default), an embed loads when it scrolls into view.</li>
+<li>With <strong>autoplay off</strong>, nothing is loaded from these companies until you press play on that item.</li>
+<li>YouTube videos use YouTube's privacy-enhanced domain.</li>
+<li>Clicking an embed does not take you anywhere. The link at the bottom of each one opens the original post on the other company's site, where their policies apply.</li>
+</ul>
+<div class="highlight-box info">You can turn autoplay off with the switch on any embedded item. That stops these companies being contacted until you choose to play something.</div>
+      </div>
+
+      <div class="terms-section" id="s6">
+        <div class="section-header">
+          <div class="section-num">6</div>
+          <span class="section-icon">⚙️</span>
+          <h2>How we use your data</h2>
+        </div>
+        <ul>
+<li>To run your account, library and membership, and to take and confirm payments.</li>
+<li>To send account messages such as receipts, renewal and security notices.</li>
+<li>To review creator applications, publish and manage creator work, and credit and pay creators correctly.</li>
+<li>To keep the site safe: preventing fraud, fake activity and abuse, and enforcing our terms.</li>
+<li>To fix problems and improve the site.</li>
+</ul>
+<p><strong>We do not sell your personal data.</strong> We share it only with the services above as needed to run the site, with authorities where the law requires it, or with your consent.</p>
+      </div>
+
+      <div class="terms-section" id="s7">
+        <div class="section-header">
+          <div class="section-num">7</div>
+          <span class="section-icon">⏳</span>
+          <h2>How long we keep it</h2>
+        </div>
+        <ul>
+<li>Account and library data: while your account exists. If you ask us to delete your account, we delete it, apart from what we must keep by law.</li>
+<li>Payment and tax records: for as long as the law requires.</li>
+<li>Creator work after a creator resigns: kept privately for 30 days, then removed, as set out in the Creator Agreement.</li>
+<li>Creator application documents: kept while the application is being assessed and while you remain a creator, then deleted when no longer needed.</li>
+<li>Server logs: for a short period set by our hosting and database providers.</li>
+</ul>
+      </div>
+
+      <div class="terms-section" id="s8">
+        <div class="section-header">
+          <div class="section-num">8</div>
+          <span class="section-icon">✋</span>
+          <h2>Your rights</h2>
+        </div>
+        <p>Under Nigerian data protection law you can ask to see the personal data we hold about you, have it corrected, have it deleted, object to or limit how we use it, and receive a copy of it. Email <a href="mailto:privacy@mindstarklibrary.com">privacy@mindstarklibrary.com</a> from the address on your account and we will reply. We may need to confirm it is really you first. If you are not satisfied with our answer, you can complain to the Nigeria Data Protection Commission.</p>
+<p>You can also clear the data stored in your browser at any time in your browser's settings.</p>
+      </div>
+
+      <div class="terms-section" id="s9">
+        <div class="section-header">
+          <div class="section-num">9</div>
+          <span class="section-icon">🧒</span>
+          <h2>Children</h2>
+        </div>
+        <p>You must be at least 13 to create an account, and people under 18 should have a parent's or guardian's consent before registering or paying (see our Terms &amp; Conditions). Creator accounts are for adults. If you believe a child has given us personal data without permission, tell us and we will remove it.</p>
+      </div>
+
+      <div class="terms-section" id="s10">
+        <div class="section-header">
+          <div class="section-num">10</div>
+          <span class="section-icon">🔐</span>
+          <h2>Security</h2>
+        </div>
+        <p>Access to your data is controlled by account rules in our database, uploaded identity documents are kept in a private store, and payments are handled by Paystack. No online service can promise perfect security, so please use a strong, unique password and keep it private.</p>
+      </div>
+
+      <div class="terms-section" id="s11">
+        <div class="section-header">
+          <div class="section-num">11</div>
+          <span class="section-icon">📝</span>
+          <h2>Changes to this page</h2>
+        </div>
+        <p>If we change how we handle data, we will update this page and the date at the top. For significant changes we will also tell signed-in users.</p>
+      </div>
+
+      <div class="contact-card">
+        <h3>Questions about your data?</h3>
+        <p>We reply to privacy requests as quickly as we can.</p>
+        <div class="contact-links"><a class="contact-link" href="mailto:privacy@mindstarklibrary.com">✉️ privacy@mindstarklibrary.com</a></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 <a href="index.html">MindStark Library</a> · Nigeria ·
+    <a href="terms_conditions.html">Terms &amp; Conditions</a> ·
+    <a href="privacy.html">Privacy &amp; Cookies</a>
+  </footer>
+
+  <script>
+    /* Reading progress bar */
+    window.addEventListener('scroll', () => {
+      const doc    = document.documentElement;
+      const scrolled = doc.scrollTop;
+      const total    = doc.scrollHeight - doc.clientHeight;
+      const pct      = total > 0 ? (scrolled / total) * 100 : 0;
+      document.getElementById('readingProgress').style.width = pct + '%';
+
+      /* Highlight active TOC item */
+      const sections = document.querySelectorAll('.terms-section');
+      const links    = document.querySelectorAll('.toc-list a');
+      let current = '';
+      sections.forEach(s => {
+        if (s.getBoundingClientRect().top <= 120) current = s.id;
+      });
+      links.forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+      });
+    });
+
+    /* Mobile menu */
+    const hamburger  = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+    function closeMobile() {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+  <script src="nav.js"></script>
+</body>
+</html>

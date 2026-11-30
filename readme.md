@@ -156,8 +156,11 @@ Writers use the **Blogs** tab in `inkwell-write.html` (list of posts, rich-text 
 - **Enforcement:** database trigger `aa_inkwell_agreement_required` refuses to send a book for review or publish a blog post until the current version is accepted (admins are exempt). Turn it on or off with `alter table inkwell_books|inkwell_blogs enable|disable trigger aa_inkwell_agreement_required`.
 - Payments are described only as principles (wallet, holding period, no fake activity, tax) because earnings are not built; the page says plainly that nothing is promised until terms are published.
 
-### Community and legal pages still to write
-Comment/community guidelines under the comment box, a **Report** button on posts and comments feeding the admin page, and a **Privacy & Cookies** page with a cookie notice (it must mention third-party embeds from YouTube, Facebook, Instagram and TikTok, and that the site stores sign-in, dark-mode, autoplay and membership state in the browser). Creator applications collect ID documents, so privacy wording needs a lawyer. `terms_conditions.html` still refers to the NDPR 2019; the Nigeria Data Protection Act 2023 is the current law, so ask a lawyer to update it.
+### Privacy & Cookies (built)
+`privacy.html` (linked from the footers of the terms, home, about, membership and sign-in pages). It lists what is collected, the browser-storage keys the site sets (no advertising or analytics cookies), and the outside services involved, including the YouTube/Facebook/Instagram/TikTok embeds on the News page and how the autoplay switch controls when they load. **If you add analytics, ads, a new outside service or a new browser-storage key, update the tables on this page.** It has not been reviewed by a lawyer. `terms_conditions.html` and `terms.js` still cite the NDPR 2019 (the Nigeria Data Protection Act 2023 is the current law).
+
+### Still to write
+Comment/community guidelines under the comment box, and a **Report** button on posts and comments feeding the admin page.
 
 ---
 

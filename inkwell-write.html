@@ -1472,6 +1472,18 @@ html[data-theme="dark"] .spv[data-dev="phone"] .spv-frame{border-color:#3a2d1e!i
   .spv .spv-frame{max-width:none!important}
 }
 @media (prefers-reduced-motion:reduce){.spv .spv-frame{transition:none}}
+
+/* ══════════ NEW CHAPTERS FOR A PUBLISHED BOOK ══════════ */
+.chapter-chip{flex-shrink:0;font:700 .56rem 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:.16rem .45rem;border-radius:50px;border:1px solid var(--border-bright);color:var(--muted);white-space:nowrap}
+.chapter-chip.live{color:#2f7a4a;border-color:color-mix(in srgb,#2f7a4a 40%,transparent);background:color-mix(in srgb,#2f7a4a 10%,transparent)}
+.chapter-chip.new{color:var(--gold-deep);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.chapter-chip.rev{color:#7c5cbf;border-color:color-mix(in srgb,#7c5cbf 40%,transparent);background:color-mix(in srgb,#7c5cbf 10%,transparent)}
+.chapter-chip.bad{color:#b42323;border-color:color-mix(in srgb,#b42323 40%,transparent);background:color-mix(in srgb,#b42323 9%,transparent)}
+body.pub-book #book-title,body.pub-book #book-synopsis,body.pub-book #book-genre{opacity:.7;cursor:not-allowed}
+body.pub-book .cover-upload,body.pub-book #cover-zone,body.pub-book label[for="cover-input"]{pointer-events:none;opacity:.7}
+body.ro-chapter #editor{cursor:default;background:color-mix(in srgb,var(--brown) 3%,transparent)}
+body.ro-chapter #chapter-title{cursor:default}
+body.ro-chapter .toolbar[aria-label="Formatting"]{opacity:.45;pointer-events:none}
 </style>
 </head>
 <body>
@@ -2202,7 +2214,11 @@ let isDirty = false;
 
 // ── SHARED HELPERS ─────────────────────────────────────────────
 let books = [], chaptersLoadFailed = false, saving = null, rev = 0;
-const STATUS_LABEL = { draft: 'Draft', submitted: 'Submitted', under_review: 'In review', rejected: 'Needs changes' };
+const STATUS_LABEL = { draft: 'Draft', submitted: 'Submitted', under_review: 'In review', rejected: 'Needs changes', published: 'Live' };
+// A published book is locked by the database. New chapters for it are written here as submissions that the editorial team reviews.
+const isPub = () => !!(currentBook && currentBook.status === 'published');
+const chReadOnly = c => !!(c && (c.locked || c.status === 'submitted'));
+const SUB_CHIP = { draft: ['New', 'new'], submitted: ['In review', 'rev'], rejected: ['Needs changes', 'bad'] };
 // The database raises plain-English messages (errcode 42501) for rules such as "published books are locked"
 function dbMsg(e) { return e && e.code === '42501' && e.message ? e.message : null; }
 function htmlText(html) {
@@ -2269,7 +2285,7 @@ async function loadUserBooks() {
       .from('inkwell_books')
       .select('*')
       .eq('creator_id', currentCreator.id)
-      .in('status', ['draft', 'submitted', 'under_review', 'rejected'])   // published books are locked by the database
+      .in('status', ['draft', 'submitted', 'under_review', 'rejected', 'published'])   // published books are read-only here; new chapters go to review
       .order('created_at', { ascending: false });
     if (error) throw error;
     books = data || [];
@@ -2315,6 +2331,9 @@ function renderBookSwitcher() {
 // Banner + submit buttons follow the book's status
 function refreshBookState() {
   const st = currentBook && currentBook.status;
+  if (st === 'published') return pubBookState();
+  document.body.classList.remove('pub-book', 'ro-chapter');
+  ['book-title', 'book-synopsis', 'book-genre'].forEach(id => { const e = document.getElementById(id); if (e) e.disabled = false; });
   const locked = st === 'submitted' || st === 'under_review';
   ['nav-submit-btn', 'panel-submit-btn', 'mob-submit-btn'].forEach(id => {
     const b = document.getElementById(id); if (!b) return;
@@ -2329,6 +2348,35 @@ function refreshBookState() {
     const note = currentBook.rejection_note ? esc(currentBook.rejection_note) : 'The editorial team asked for changes.';
     bn.innerHTML = '<b>Needs changes</b>' + note + '<br>Edit the book, then submit it again.';
   } else { bn.hidden = true; bn.innerHTML = ''; }
+}
+
+// Published book: details are locked, live chapters are read-only, new chapters are written here and reviewed by the editorial team
+function pendingSubs() { return chapters.filter(c => c.sub && (c.status === 'draft' || c.status === 'rejected')); }
+function pubBookState() {
+  document.body.classList.add('pub-book');
+  ['book-title', 'book-synopsis', 'book-genre'].forEach(id => { const e = document.getElementById(id); if (e) e.disabled = true; });
+  const ready = pendingSubs().length;
+  ['nav-submit-btn', 'panel-submit-btn', 'mob-submit-btn'].forEach(id => {
+    const b = document.getElementById(id); if (!b) return;
+    b.disabled = !ready; b.title = ready ? 'Send your new chapters to the editorial team' : 'Add a new chapter first';
+  });
+  const bn = document.getElementById('book-banner'); if (!bn) return;
+  const ch = chapters[activeChapterIdx] || {};
+  const inRev = chapters.filter(c => c.sub && c.status === 'submitted').length;
+  bn.hidden = false;
+  if (ch.sub && ch.status === 'rejected') {
+    bn.className = 'book-banner warn';
+    bn.innerHTML = '<b>This chapter needs changes</b>' + (ch.review_note ? esc(ch.review_note) : 'The editorial team asked for changes.') + '<br>Edit it, then submit it again.';
+  } else if (ch.sub && ch.status === 'submitted') {
+    bn.className = 'book-banner';
+    bn.innerHTML = '<b>In review</b>The editorial team is reading this chapter. Withdraw it from the submit button if you want to change it.';
+  } else if (ch.locked) {
+    bn.className = 'book-banner';
+    bn.innerHTML = '<b>Live chapter</b>This book is published, so its live chapters cannot be changed here. Use "Add chapter" to write a new one. The editorial team reviews it before readers see it.' + (inRev ? '<br>' + inRev + ' chapter' + (inRev > 1 ? 's' : '') + ' waiting for review.' : '');
+  } else {
+    bn.className = 'book-banner';
+    bn.innerHTML = '<b>New chapter</b>Write it, save it, then submit it. Readers see it only after the editorial team approves it.' + (inRev ? '<br>' + inRev + ' other chapter' + (inRev > 1 ? 's' : '') + ' waiting for review.' : '');
+  }
 }
 
 function initFreshBook() {
@@ -2353,6 +2401,21 @@ async function loadChapters() {
       .order('chapter_number', { ascending: true });
     if (error) throw error;
 
+    if (isPub()) {
+      const live = (data || []).map(c => ({ id: c.id, locked: true, chapter_number: c.chapter_number, title: c.title || `Chapter ${c.chapter_number}`, content: c.content || '', words: countWords(htmlText(c.content || '')) }));
+      const { data: subs, error: sErr } = await window._sb.from('inkwell_chapter_submissions')
+        .select('*').eq('book_id', currentBook.id).in('status', ['draft', 'submitted', 'rejected']).order('created_at', { ascending: true });
+      if (sErr) throw sErr;
+      chapters = live.concat((subs || []).map(x => ({ id: x.id, sub: true, status: x.status, review_note: x.review_note, chapter_number: 0, title: x.title || 'New chapter', content: x.content || '', words: countWords(htmlText(x.content || '')) })));
+      renumberChapters();
+      const first = chapters.findIndex(c => c.sub && c.status === 'rejected');
+      activeChapterIdx = first >= 0 ? first : Math.max(0, chapters.findIndex(c => c.sub));
+      renderChapterList();
+      loadChapter(activeChapterIdx);
+      refreshBookState();
+      if (window.msGoalReset) window.msGoalReset();
+      return;
+    }
     if (data && data.length > 0) {
       chapters = data.map(c => ({
         id: c.id,
@@ -2376,6 +2439,11 @@ async function loadChapters() {
 }
 
 function renumberChapters() {
+  if (isPub()) {                                   // live chapters keep their numbers; new ones are numbered after them (the editors confirm the final number)
+    let n = chapters.filter(c => c.locked).length;
+    chapters.forEach(c => { if (!c.locked) { n++; if (/^Chapter \d+$/.test(c.title)) c.title = 'Chapter ' + n; c.chapter_number = n; } });
+    return;
+  }
   chapters.forEach((c, i) => {
     const n = i + 1;
     if (/^Chapter \d+$/.test(c.title)) c.title = 'Chapter ' + n;
@@ -2414,8 +2482,9 @@ function renderChapterList() {
       <div class="chapter-name">${esc(ch.title)}</div>
       <div class="chapter-wc" title="${(ch.words || 0).toLocaleString()} words">${wcShort(ch.words)}</div>
       <div class="chapter-status ${ch.id ? 'saved' : ''}"></div>
-      ${chapters.length > 1 ? `<div class="chapter-move"><button type="button" data-mv="${i}" data-dir="-1" title="Move up" aria-label="Move chapter up"${i === 0 ? ' disabled' : ''}>▲</button><button type="button" data-mv="${i}" data-dir="1" title="Move down" aria-label="Move chapter down"${i === chapters.length - 1 ? ' disabled' : ''}>▼</button></div>` : ''}
-      ${chapters.length > 1 ? `<button class="chapter-delete" data-del="${i}" title="Remove chapter">✕</button>` : ''}
+      ${ch.locked ? '<span class="chapter-chip live" title="Live. Readers can see this chapter.">Live</span>' : ch.sub ? `<span class="chapter-chip ${SUB_CHIP[ch.status][1]}">${SUB_CHIP[ch.status][0]}</span>` : ''}
+      ${chapters.length > 1 && !isPub() ? `<div class="chapter-move"><button type="button" data-mv="${i}" data-dir="-1" title="Move up" aria-label="Move chapter up"${i === 0 ? ' disabled' : ''}>▲</button><button type="button" data-mv="${i}" data-dir="1" title="Move down" aria-label="Move chapter down"${i === chapters.length - 1 ? ' disabled' : ''}>▼</button></div>` : ''}
+      ${(isPub() ? (ch.sub && ch.status !== 'submitted') : chapters.length > 1) ? `<button class="chapter-delete" data-del="${i}" title="Remove chapter">✕</button>` : ''}
     </div>
   `).join('');
 
@@ -2444,11 +2513,11 @@ function renderChapterList() {
       const idx = parseInt(btn.dataset.del);
       saveCurrentChapterLocally();                       // keep what you were typing in the open chapter
       const ch = chapters[idx];
-      if (!ch || chapters.length < 2) return;
+      if (!ch || (!isPub() && chapters.length < 2) || ch.locked) return;
       if (!confirm(`Remove "${ch.title}"? This cannot be undone.`)) return;
 
       if (ch.id && window._sb) {
-        const { error } = await window._sb.from('inkwell_chapters').delete().eq('id', ch.id);
+        const { error } = await window._sb.from(ch.sub ? 'inkwell_chapter_submissions' : 'inkwell_chapters').delete().eq('id', ch.id);
         if (error) { showToast(dbMsg(error) || 'Could not remove that chapter. Please try again.'); return; }
       }
 
@@ -2472,13 +2541,18 @@ function loadChapter(idx) {
   const editor = document.getElementById('editor');
   editor.innerHTML = cleanStoryHTML(ch.content || '');
   document.getElementById('chapter-title').value = ch.title || '';
+  const ro = chReadOnly(ch);
+  editor.contentEditable = ro ? 'false' : 'true';
+  document.getElementById('chapter-title').readOnly = ro;
+  document.body.classList.toggle('ro-chapter', ro);
   updateChapterWordCount();
+  if (isPub()) refreshBookState();
 }
 
 function saveCurrentChapterLocally() {
   const editor = document.getElementById('editor');
   const title = document.getElementById('chapter-title').value.trim();
-  if (chapters[activeChapterIdx]) {
+  if (chapters[activeChapterIdx] && !chReadOnly(chapters[activeChapterIdx])) {
     chapters[activeChapterIdx].content = cleanStoryHTML(editor.innerHTML);
     chapters[activeChapterIdx].title = title || `Chapter ${chapters[activeChapterIdx].chapter_number}`;
     chapters[activeChapterIdx].words = countWords(editor.innerText || editor.textContent || '');
@@ -2489,7 +2563,10 @@ function saveCurrentChapterLocally() {
 document.getElementById('add-chapter-btn').addEventListener('click', () => {
   saveCurrentChapterLocally();
   const num = chapters.length + 1;
-  chapters.push({ id: null, chapter_number: num, title: `Chapter ${num}`, content: '', words: 0 });
+  if (isPub()) {
+    if (chapters.filter(c => c.sub).length >= 10) { showToast('You already have 10 new chapters waiting. Submit or remove some first.', 4500); return; }
+    chapters.push({ id: null, sub: true, status: 'draft', chapter_number: num, title: `Chapter ${num}`, content: '', words: 0 });
+  } else chapters.push({ id: null, chapter_number: num, title: `Chapter ${num}`, content: '', words: 0 });
   activeChapterIdx = chapters.length - 1;
   renderChapterList();
   loadChapter(activeChapterIdx);
@@ -2663,14 +2740,15 @@ async function doSave(silent) {
     // Upload the cover once, then forget the file so later saves do not upload it again
     const coverInput = document.getElementById('cover-input');
     let coverUrl = currentBook?.cover_url || null;
-    if (coverInput?.files?.[0]) {
+    if (!isPub() && coverInput?.files?.[0]) {
       const uploaded = await uploadCover();
       if (uploaded) { coverUrl = uploaded; coverInput.value = ''; }
       else showToast('The cover picture could not be uploaded. The rest was saved.', 4500);
     }
 
     let bookId = currentBook?.id;
-    if (!bookId) {
+    if (isPub()) { /* published: title, synopsis, genre and cover are locked */ }
+    else if (!bookId) {
       const { data: newBook, error: bookErr } = await window._sb
         .from('inkwell_books')
         .insert({ creator_id: currentCreator.id, title, synopsis, genre, cover_url: coverUrl, status: 'draft' })
@@ -2690,7 +2768,24 @@ async function doSave(silent) {
     // Chapters: keep every field in step, including the number after a removal
     for (let i = 0; i < chapters.length; i++) {
       const ch = chapters[i];
+      if (ch.locked || ch.status === 'submitted') continue;          // live or in review: nothing to store
       const body = cleanStoryHTML(ch.content);
+      if (ch.sub) {                                                  // a new chapter for a published book goes to the review table
+        const edited = ch.status === 'rejected' ? { status: 'draft' } : {};
+        if (ch.id) {
+          const { data: rows, error } = await window._sb.from('inkwell_chapter_submissions')
+            .update({ title: ch.title, content: body, ...edited }).eq('id', ch.id).select('id');
+          if (error) throw error;
+          if (!rows || !rows.length) throw new Error('Chapter "' + ch.title + '" could not be updated');
+        } else {
+          const { data: ins, error } = await window._sb.from('inkwell_chapter_submissions')
+            .insert({ book_id: bookId, title: ch.title, content: body, status: 'draft' }).select().single();
+          if (error) throw error;
+          chapters[i].id = ins.id;
+        }
+        if (ch.status === 'rejected') chapters[i].status = 'draft';
+        continue;
+      }
       if (ch.id) {
         const { data: rows, error } = await window._sb.from('inkwell_chapters')
           .update({ chapter_number: ch.chapter_number, title: ch.title, content: body, updated_at: new Date().toISOString() })
@@ -2728,6 +2823,8 @@ document.getElementById('mob-save-btn').addEventListener('click', () => { saveAl
 // ── SUBMIT MODAL ───────────────────────────────────────────────
 function openSubmitModal() {
   const st = currentBook && currentBook.status;
+  setSubmitCopy(st === 'published');
+  if (st === 'published') return openChapterSubmit();
   if (st === 'submitted' || st === 'under_review') { showToast('This book is already with the editorial team.'); return; }
   saveCurrentChapterLocally();
   const title = document.getElementById('book-title').value.trim();
@@ -2782,6 +2879,48 @@ function openSubmitModal() {
   document.body.style.overflow = 'hidden';
 }
 
+function setSubmitCopy(chap) {
+  const q = (s) => document.querySelector('#submit-modal-overlay ' + s);
+  q('.submit-modal-label').textContent = chap ? 'New chapters' : 'Ready to publish?';
+  q('.submit-modal-title').textContent = chap ? 'Submit for Editorial Review' : 'Submit for Editorial Review';
+  q('.submit-note').textContent = chap
+    ? 'Each new chapter is read by the MindStark editorial team first. When one is approved it goes live in your book and your readers are told. If it needs changes you will see the note here.'
+    : 'Once submitted, your book goes to the MindStark editorial team for review. They may suggest edits before it goes live. You\'ll hear back soon — keep writing in the meantime.';
+  q('#submit-success h2').textContent = 'Submitted!';
+  q('#submit-success p').textContent = chap
+    ? 'Your new chapter is now with the editorial team. You will be notified when it is approved or if it needs changes.'
+    : 'Your book is now with the editorial team. They\'ll review it carefully and reach out. Not quite ready yet just means keep going — great writing takes time.';
+}
+function openChapterSubmit() {
+  saveCurrentChapterLocally();
+  const subs = pendingSubs();
+  if (!subs.length) { showToast('There are no new chapters to submit. Use "Add chapter" first.'); return; }
+  document.getElementById('submit-checklist').innerHTML = subs.map(c => {
+    const ok = (c.words || 0) > 0 && !!(c.title || '').trim();
+    return `<div class="check-item"><div class="check-icon ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '!'}</div><div><div class="check-text">${esc(c.title || 'Untitled chapter')}</div><div class="check-sub">${ok ? (c.words || 0).toLocaleString() + ' words' + (c.status === 'rejected' ? ' · sent back earlier' : '') : 'Write something before you submit'}</div></div></div>`;
+  }).join('');
+  document.getElementById('submit-modal-body').style.display = '';
+  document.getElementById('submit-modal-footer').style.display = '';
+  document.getElementById('submit-success').classList.remove('visible');
+  const confirmBtn = document.getElementById('submit-confirm-btn');
+  const ok = subs.every(c => (c.words || 0) > 0 && (c.title || '').trim());
+  confirmBtn.disabled = !ok; confirmBtn.textContent = subs.length > 1 ? 'Submit ' + subs.length + ' chapters →' : 'Submit chapter →';
+  confirmBtn.title = ok ? '' : 'Every chapter needs some text';
+  document.getElementById('submit-modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+async function submitChapters() {
+  const saved = await saveAll(true);
+  if (!saved) throw new Error('save');
+  const ids = pendingSubs().map(c => c.id).filter(Boolean);
+  if (!ids.length) throw new Error('nothing');
+  const { data, error } = await window._sb.from('inkwell_chapter_submissions').update({ status: 'submitted' }).in('id', ids).select('id');
+  if (error) throw error;
+  if (!data || data.length !== ids.length) throw new Error('Some chapters could not be submitted');
+  chapters.forEach(c => { if (ids.includes(c.id)) c.status = 'submitted'; });
+  renderChapterList(); loadChapter(activeChapterIdx); refreshBookState();
+}
+
 function closeSubmitModal() {
   document.getElementById('submit-modal-overlay').classList.remove('open');
   document.body.style.overflow = '';
@@ -2808,6 +2947,14 @@ document.getElementById('submit-confirm-btn').addEventListener('click', async ()
   btn.disabled = true; btn.textContent = 'Submitting…';
 
   try {
+    if (currentBook && currentBook.status === 'published') {
+      await submitChapters();
+      document.getElementById('submit-modal-body').style.display = 'none';
+      document.getElementById('submit-modal-footer').style.display = 'none';
+      document.getElementById('submit-success').classList.add('visible');
+      showToast('Sent to the editorial team!');
+      return;
+    }
     const saved = await saveAll(true);
     if (!saved) throw new Error('save');
     if (currentBook?.id && window._sb) {
@@ -2825,7 +2972,7 @@ document.getElementById('submit-confirm-btn').addEventListener('click', async ()
     showToast('Book submitted for review!');
   } catch(e) {
     showToast(dbMsg(e) || 'Something went wrong. Please try again.');
-    btn.disabled = false; btn.textContent = 'Submit book →';
+    btn.disabled = false; btn.textContent = (currentBook && currentBook.status === 'published') ? 'Submit chapter →' : 'Submit book →';
   }
 });
 
@@ -3124,7 +3271,7 @@ document.getElementById('book-select').addEventListener('change', async function
     return n;
   }
   function bookHits() {
-    const per = chapters.map((c, i) => i === activeChapterIdx ? ranges.length : otherHits(i));
+    const per = chapters.map((c, i) => i === activeChapterIdx ? ranges.length : chReadOnly(c) ? 0 : otherHits(i));
     return { total: per.reduce((a, b) => a + b, 0), chapters: per.filter(Boolean).length, per };
   }
   function clearHits() {
@@ -3181,6 +3328,7 @@ document.getElementById('book-select').addEventListener('change', async function
   }
   function replaceOne() {
     if (!q.value) return;
+    if (chReadOnly(chapters[activeChapterIdx])) { showToast('This chapter is read only.'); return; }
     if (cur < 0) { refreshFind(); if (cur < 0) return; }
     const r = ranges[cur]; if (!r) return;
     putText(r, repl());
@@ -3189,10 +3337,11 @@ document.getElementById('book-select').addEventListener('change', async function
   }
   function replaceAll() {
     const re = rx(); if (!re) return;
+    if (chReadOnly(chapters[activeChapterIdx])) { showToast('This chapter is read only. Open one of your new chapters to replace text.'); return; }
     scan();
     const here = ranges.length;
     let others = 0, otherChapters = [];
-    if (scope === 'book') chapters.forEach((c, i) => { if (i !== activeChapterIdx) { const n = otherHits(i); if (n) { others += n; otherChapters.push(i); } } });
+    if (scope === 'book') chapters.forEach((c, i) => { if (i !== activeChapterIdx && !chReadOnly(c)) { const n = otherHits(i); if (n) { others += n; otherChapters.push(i); } } });
     const total = here + others;
     if (!total) { showToast('Nothing to replace'); return; }
     const nCh = otherChapters.length + (here ? 1 : 0);
