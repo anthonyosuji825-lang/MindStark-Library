@@ -1040,9 +1040,33 @@
     } catch (e) { console.error('Failed to mark notifications read:', e); }
   }
 
+  /* Live notifications: new rows arrive over Supabase Realtime (row security still decides who sees what),
+     with a slow poll and a refresh on tab focus as a safety net, so nobody has to reload the page. */
+  let liveStarted = false;
+  function pushNotif(n) {
+    if (!n || loadedNotifs.some(x => x.id === n.id)) return;
+    if (n.user_id && n.user_id !== currentUser.id) return;
+    loadedNotifs.unshift(n);
+    loadedNotifs = loadedNotifs.slice(0, 20);
+    renderNotifDropdown(); updateNotifBadge();
+    try { window.dispatchEvent(new CustomEvent('ms:notification', { detail: n })); } catch (e) {}
+    if (typeof showNavToast === 'function') showNavToast('🔔 ' + (n.title || 'New notification'));
+  }
+  function startLiveNotifications() {
+    if (liveStarted || !window._sb || !currentUser) return;
+    liveStarted = true;
+    try {
+      window._sb.channel('ms-notifs-' + currentUser.id)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'inkwell_notifications' }, p => pushNotif(p.new))
+        .subscribe();
+    } catch (e) { console.error('Live notifications unavailable:', e); }
+    setInterval(() => { if (!document.hidden) loadNotifications(); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadNotifications(); });
+  }
+
   if (isSignedIn) {
-    document.addEventListener('supabase:ready', loadNotifications);
-    if (window._sb) loadNotifications();
+    document.addEventListener('supabase:ready', () => { loadNotifications(); startLiveNotifications(); });
+    if (window._sb) { loadNotifications(); startLiveNotifications(); }
   }
 
   /* ── ADMIN BADGE: show pending request count for Tony ─────── */

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<meta name="theme-color" content="#f5f0e8" id="tc"/>
+<script>try{var m=document.getElementById('tc'),f=function(){m.content=document.documentElement.getAttribute('data-theme')==='dark'?'#15100a':'#f5f0e8'};f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <link rel="icon" type="image/png" href="logo.png"/>
 <title>Write — MindStark Inkwell</title>
@@ -1484,6 +1486,11 @@ body.pub-book .cover-upload,body.pub-book #cover-zone,body.pub-book label[for="c
 body.ro-chapter #editor{cursor:default;background:color-mix(in srgb,var(--brown) 3%,transparent)}
 body.ro-chapter #chapter-title{cursor:default}
 body.ro-chapter .toolbar[aria-label="Formatting"]{opacity:.45;pointer-events:none}
+</style>
+<style id="dark-pass">
+/* readable secondary text, native controls dark */
+html[data-theme="dark"]{color-scheme:dark;--muted:rgba(245,240,232,.64)}
+body.dark-mode{--muted:rgba(245,240,232,.64)}
 </style>
 </head>
 <body>

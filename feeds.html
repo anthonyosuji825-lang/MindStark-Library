@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#f5f0e8" id="tc"/>
 <link rel="icon" type="image/png" href="logo.png"/>
@@ -2021,6 +2022,10 @@ html:not([data-theme="dark"]) #post .article span[data-c][data-l="lt"]{color:inh
 .article .ap-sw[aria-checked="true"] .ap-knob::after{transform:translateX(13px)}
 .article .ap-sw:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){.article .ap-knob,.article .ap-knob::after{transition:none}.article .em-stage.loading::after{animation:none}}
+</style>
+<style id="dark-pass">
+/* embeds: no white flash while a video or audio embed loads */
+html[data-theme="dark"] .article .em-stage iframe{background:var(--card-bg)}
 </style>
 </head>
 <body>

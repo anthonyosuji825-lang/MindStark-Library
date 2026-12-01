@@ -876,6 +876,11 @@ async function init() {
   if (!user) { showSignInPrompt(); return; }
   currentUser = user;
   await loadAll();
+  // new notifications pushed by nav.js appear without a refresh
+  window.addEventListener('ms:notification', e => {
+    const n = e.detail;
+    if (n && !allNotifs.some(x => x.id === n.id)) { allNotifs.unshift(n); render(); }
+  });
 }
 
 async function loadAll() {
