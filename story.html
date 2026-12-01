@@ -1103,9 +1103,11 @@ body .r-cd-body::-webkit-scrollbar{display:none;width:0;height:0}
       <div class="section reveal">
         <div class="section-label">Community</div>
         <div class="section-title">Comments</div>
+        <div style="margin:-.4rem 0 .8rem"><button type="button" class="rp-btn" id="btn-report-book" data-report-type="book" aria-label="Report this book" style="padding-left:0">Report this book</button></div>
         <div class="comment-form" id="comment-form" style="display:none">
           <textarea class="comment-input" id="comment-input" placeholder="Share your thoughts about this story…"></textarea>
           <button class="comment-submit" id="comment-submit">Post Comment</button>
+          <div style="font-size:.74rem;color:var(--muted);margin-top:.5rem">Be kind. See our <a href="inkwell-guidelines.html" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none">community guidelines</a>.</div>
         </div>
         <div id="sign-in-prompt" style="margin-bottom:1rem;font-size:.85rem;color:var(--muted);">
           <a href="signin.html" style="color:var(--gold);text-decoration:none;font-weight:600;">Sign in</a> to leave a comment.
@@ -1476,6 +1478,7 @@ async function loadBook() {
 
     currentBook = book;
     currentCreator = book.inkwell_creators;
+    { const rb = document.getElementById('btn-report-book'); if (rb) { rb.setAttribute('data-report-id', book.id); if (currentUser && currentCreator && currentCreator.user_id === currentUser.id) rb.hidden = true; } }
 
     // Load chapters
     // The list always shows every chapter. The text of a locked chapter never
@@ -1743,6 +1746,7 @@ async function loadComments() {
           <div class="comment-avatar">${esc((c.author_name||'U')[0].toUpperCase())}</div>
           <span class="comment-author">${esc(c.author_name || 'Reader')}</span>
           <span class="comment-time">${timeAgo(c.created_at)}</span>
+          ${(currentUser && c.user_id === currentUser.id) ? '' : `<button type="button" class="rp-btn" data-report-type="comment" data-report-id="${esc(c.id)}" aria-label="Report this comment">Report</button>`}
         </div>
         <div class="comment-text">${esc(c.comment_text)}</div>
       </div>
@@ -2448,6 +2452,7 @@ async function loadChapterComments(chapterId) {
           <div style="width:26px;height:26px;border-radius:50%;background:rgba(200,150,62,.15);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:var(--gold);">${esc((c.author_name||'U')[0].toUpperCase())}</div>
           <span style="font-size:.78rem;font-weight:600;color:inherit;">${esc(c.author_name||'Reader')}</span>
           <span style="font-size:.68rem;opacity:.45;margin-left:auto;">${timeAgo(c.created_at)}</span>
+          ${(currentUser && c.user_id === currentUser.id) ? '' : `<button type="button" class="rp-btn" data-report-type="comment" data-report-id="${esc(c.id)}" aria-label="Report this comment">Report</button>`}
         </div>
         <div style="font-size:.85rem;line-height:1.6;">${esc(c.comment_text)}</div>
       </div>`).join('') : '<p style="font-size:.82rem;opacity:.45;text-align:center;padding:1rem 0;">No comments yet for this chapter.</p>';
@@ -2699,6 +2704,7 @@ waitForSupabase();
   mq.addEventListener('change',check); check();
 })();
 </script>
+<script src="inkwell-report.js"></script>
 <script src="nav.js"></script>
 </body>
 </html>

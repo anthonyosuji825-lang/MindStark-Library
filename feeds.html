@@ -2149,6 +2149,7 @@ html[data-theme="dark"] .article .em-stage iframe{background:var(--card-bg)}
         <a class="btn" href="#comments" id="btn-jump">💬 <span id="stat-comments">0</span></a>
         <button class="btn" id="btn-save" type="button">Save</button>
         <div class="share" id="share-end"></div>
+        <button class="rp-btn" type="button" id="btn-report" data-report-type="blog" aria-label="Report this post">Report</button>
       </div>
 
       <div class="author-card">
@@ -2161,7 +2162,7 @@ html[data-theme="dark"] .article .em-stage iframe{background:var(--card-bg)}
         <h2 class="sec">Discussion <span class="sec-n" id="sec-n"></span></h2><p class="sec-sub">Join the conversation.</p>
         <div class="c-form">
           <textarea id="c-input" maxlength="2000" placeholder="Share your thoughts…" aria-label="Write a comment"></textarea>
-          <div class="row"><span class="c-count" id="c-count">0 / 2000</span><button class="btn primary" id="c-submit" type="button">Post comment</button></div>
+          <div class="row"><span class="c-count" id="c-count">0 / 2000</span><a href="inkwell-guidelines.html" target="_blank" rel="noopener" style="font-size:.74rem;color:var(--gold);text-decoration:none">Community guidelines</a><button class="btn primary" id="c-submit" type="button">Post comment</button></div>
         </div>
         <div id="c-list"></div>
       </section>
@@ -2334,6 +2335,7 @@ function render() {
   const prog = () => { const r = art.getBoundingClientRect(), h = r.height - innerHeight * .5; bar.style.width = Math.max(0, Math.min(100, (-r.top + innerHeight * .2) / Math.max(h, 1) * 100)) + '%'; };
   addEventListener('scroll', prog, { passive: true }); prog();
   setLikes(post.total_likes || 0); setComments(post.total_comments || 0);
+  $('btn-report').setAttribute('data-report-id', id); if (me && creator.user_id === me.id) $('btn-report').hidden = true;
   if (me && creator.user_id === me.id) { ['btn-follow', 'btn-follow2'].forEach(i => { $(i).disabled = true; $(i).title = 'This is your own post'; }); }
 }
 function setLikes(n) { $('stat-likes').textContent = fmt(n) + (n === 1 ? ' like' : ' likes'); $('dk-likes').textContent = fmt(n); $('ab-likes').textContent = fmt(n); $('btn-like').dataset.n = n ? fmt(n) : ''; }
@@ -2595,6 +2597,7 @@ async function loadComments() {
   box.innerHTML = data.map(c => '<div class="c-card"><div class="c-top"><span class="av">' + initial(c.author_name) + '</span><span class="c-name">' + esc(c.author_name) + '</span>' +
     (c.is_author ? '<span class="c-tag">Author</span>' : '') + '<span class="c-time">' + esc(timeAgo(c.created_at)) + '</span>' +
     (me && (c.user_id === me.id || isOwner) ? '<button class="c-del" data-id="' + esc(c.id) + '" type="button" aria-label="Delete comment">Delete</button>' : '') +
+    (me && c.user_id === me.id ? '' : '<button class="rp-btn" type="button" data-report-type="comment" data-report-id="' + esc(c.id) + '" aria-label="Report this comment">Report</button>') +
     '</div><div class="c-text">' + esc(c.comment_text) + '</div></div>').join('');
 }
 $('c-list').addEventListener('click', async e => {
@@ -2842,6 +2845,7 @@ let started = false; const go = () => { if (started) return; started = true; if 
 document.addEventListener('supabase:ready', go);
 if (window._sb) go();
 </script>
+<script src="inkwell-report.js"></script>
 <script src="nav.js"></script>
 </body>
 </html>

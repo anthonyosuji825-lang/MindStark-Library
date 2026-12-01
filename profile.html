@@ -655,6 +655,39 @@
   </div>
 </div>
 
+
+<!-- DELETE ACCOUNT -->
+<div class="section-card full" id="delSection">
+  <div class="card-head"><h3>🗑️ Delete My Account</h3></div>
+  <div class="card-body">
+    <p style="font-size:.88rem;line-height:1.7;margin-bottom:.75rem">Deleting your library account also deletes your <strong>whole MindStark account</strong>: your Connect account, your Wallet, your Arena entries and everything you saved. This cannot be undone.</p>
+    <button class="danger-btn" id="delOpen" type="button">Delete my account…</button>
+    <div id="delPanel" hidden style="margin-top:1rem">
+      <div id="delLoading" style="font-size:.85rem;color:var(--muted)">Checking your account…</div>
+      <div id="delBlocked" hidden>
+        <p style="font-size:.88rem;font-weight:600;margin-bottom:.5rem">You can't delete your account yet:</p>
+        <ul id="delList" style="padding-left:1.2rem;font-size:.86rem;line-height:1.7;display:grid;gap:.4rem"></ul>
+      </div>
+      <div id="delReady" hidden>
+        <ul style="padding-left:1.2rem;font-size:.84rem;line-height:1.7;margin-bottom:.9rem">
+          <li>Your profile, library, bookmarks, notes and notifications are deleted.</li>
+          <li>Your Connect account and Wallet are deleted. Your Connect messages stay in the rooms as "Deleted user".</li>
+          <li>Your Arena entries and any files you uploaded are deleted.</li>
+          <li>Payment records are kept as the law requires, without your name. See our <a href="privacy.html" style="color:var(--gold)">Privacy &amp; Cookies</a> page.</li>
+        </ul>
+        <label for="delEmail" style="font-size:.84rem;font-weight:600;display:block;margin-bottom:.35rem">Type your email address to confirm</label>
+        <input id="delEmail" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;max-width:380px;padding:.65rem .8rem;border:1.5px solid rgba(229,62,62,.3);border-radius:10px;font:inherit;font-size:.9rem;background:transparent;color:inherit">
+        <div style="margin-top:.8rem;display:flex;gap:.7rem;flex-wrap:wrap">
+          <button class="danger-btn" id="delGo" type="button" disabled style="opacity:.5">Permanently delete my account</button>
+          <button class="danger-btn" id="delCancel" type="button" style="border-color:var(--border);color:var(--muted)">Keep my account</button>
+        </div>
+      </div>
+      <div id="delMsg" role="alert" style="font-size:.85rem;color:#c53030;min-height:1.2em;margin-top:.6rem"></div>
+    </div>
+    <div id="delDone" hidden style="font-size:.95rem;line-height:1.7">Your account has been deleted. <a href="index.html" style="color:var(--gold)">Back to the home page</a>.</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1145,6 +1178,55 @@
     showToast('👋 Signed out!');
     setTimeout(() => window.location.href = 'signin.html', 1200);
   }
+
+
+  /* ── DELETE ACCOUNT ─────────────────────── */
+  (function () {
+    const $ = id => document.getElementById(id);
+    let email = '';
+    function reset() { $('delPanel').hidden = true; $('delOpen').hidden = false; $('delMsg').textContent = ''; $('delEmail').value = ''; }
+    $('delCancel').addEventListener('click', reset);
+    $('delOpen').addEventListener('click', async () => {
+      $('delOpen').hidden = true; $('delPanel').hidden = false;
+      $('delLoading').hidden = false; $('delBlocked').hidden = true; $('delReady').hidden = true; $('delMsg').textContent = '';
+      try {
+        const u = await window._sb.auth.getUser();
+        email = (u && u.data && u.data.user && u.data.user.email) || '';
+        const { data, error } = await window._sb.rpc('my_account_deletion_status');
+        if (error) throw error;
+        $('delLoading').hidden = true;
+        if (Array.isArray(data) && data.length) {
+          $('delList').replaceChildren(...data.map(b => { const li = document.createElement('li'); li.textContent = b.message; return li; }));
+          const back = document.createElement('button'); back.type = 'button'; back.className = 'danger-btn'; back.textContent = 'OK'; back.style.marginTop = '.8rem';
+          back.addEventListener('click', reset);
+          $('delBlocked').hidden = false;
+          if (!$('delBlocked').querySelector('button')) $('delBlocked').append(back);
+        } else { $('delReady').hidden = false; }
+      } catch (e) { $('delLoading').hidden = true; $('delMsg').textContent = 'Could not check your account. Please try again.'; }
+    });
+    $('delEmail').addEventListener('input', () => {
+      const ok = email && $('delEmail').value.trim().toLowerCase() === email.toLowerCase();
+      $('delGo').disabled = !ok; $('delGo').style.opacity = ok ? '1' : '.5';
+    });
+    $('delGo').addEventListener('click', async () => {
+      $('delGo').disabled = true; $('delMsg').textContent = '';
+      try {
+        const s = await window._sb.auth.getSession();
+        const token = s && s.data && s.data.session && s.data.session.access_token;
+        if (!token) throw new Error('Please sign in again.');
+        const r = await fetch('/api/delete-account', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ confirm_email: $('delEmail').value.trim() }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          $('delMsg').textContent = (j && j.blockers && j.blockers[0] && j.blockers[0].message) || (j && j.error) || 'Could not delete your account.';
+          $('delGo').disabled = false; return;
+        }
+        try { await window._sb.auth.signOut(); } catch (e) {}
+        try { Object.keys(localStorage).filter(k => /^(ms_|ink-)/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch (e) {}
+        document.querySelectorAll('#delSection .card-body > *').forEach(n => { n.hidden = true; });
+        $('delDone').hidden = false;
+      } catch (e) { $('delMsg').textContent = e.message || 'Could not delete your account. Please try again.'; $('delGo').disabled = false; }
+    });
+  })();
 
   /* ── MOBILE MENU ────────────────────────── */
   const hamburger  = document.getElementById('hamburger');

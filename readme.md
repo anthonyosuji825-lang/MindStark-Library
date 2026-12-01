@@ -120,8 +120,13 @@ Writers use the **Blogs** tab in `inkwell-write.html` (list of posts, rich-text 
 
 ## 5. Creator agreement, resignation and account deletion
 
-### Account deletion
-**Decided.** Creators cannot simply delete their MindStark account. They must **resign as a creator first**. There is no delete-account feature on the site yet; the database currently blocks deleting any account that still owns creator work.
+### Account deletion (built; database part waiting for your go)
+- **Where:** Profile page, "Delete My Account". It warns that deleting the library account deletes the whole MindStark account (Connect, Wallet, Arena, files). The person types their email to confirm.
+- **What blocks it** (the page lists these): Wallet balance above zero; an active paid membership (until it expires; the site has no cancel button, so Paystack would keep charging); Inkwell creators (must resign, then wait the 30-day retention); admins; owners of a Connect room.
+- **What happens:** `/api/delete-account` (service key, same Vercel variables as the Paystack functions) checks the blockers, removes the person's files from every storage bucket, then the database function `account_delete_data()` deletes the data and the account in one step. If the files can't be removed, nothing else is touched.
+- **Kept:** payment records, without the person, in `deleted_account_transactions`; Connect messages stay as "Deleted user" (images and voice notes become "[removed]").
+- `account_purge_user()` does the deleting with no checks; it is not callable by browsers or the server role directly, only through `account_delete_data()`. If you add a new table that points at a user, add it to `account_purge_user()` or deletion will fail for people with data in it.
+- Not built: a cancel-membership button (needed so paid members can delete without waiting for expiry).
 
 ### Resignation
 **Built.** Numbers chosen as a working default; change them in `inkwell_resign()` in the database.
@@ -159,8 +164,11 @@ Writers use the **Blogs** tab in `inkwell-write.html` (list of posts, rich-text 
 ### Privacy & Cookies (built)
 `privacy.html` (linked from the footers of the terms, home, about, membership and sign-in pages). It lists what is collected, the browser-storage keys the site sets (no advertising or analytics cookies), and the outside services involved, including the YouTube/Facebook/Instagram/TikTok embeds on the News page and how the autoplay switch controls when they load. **If you add analytics, ads, a new outside service or a new browser-storage key, update the tables on this page.** It has not been reviewed by a lawyer. `terms_conditions.html` and `terms.js` still cite the NDPR 2019 (the Nigeria Data Protection Act 2023 is the current law).
 
-### Still to write
-Comment/community guidelines under the comment box, and a **Report** button on posts and comments feeding the admin page.
+### Community guidelines and reports (built; database part waiting for your go)
+- `inkwell-guidelines.html`: the rules, how reporting works, what happens next, and how to appeal (`support@mindstarklibrary.com`; copyright to `legal@`).
+- `inkwell-report.js`: the Report pop-up. Any element with `data-report-type="comment|blog|book"` and `data-report-id` opens it. Loaded by `story.html` and `feeds.html`. Buttons: every comment (not your own), the blog post, and "Report this book".
+- Database (`inkwell_reports` table, `inkwell_report_content()`, `inkwell_admin_resolve_report()`): one report per person per item, 20 a day, you cannot report your own content, nobody can write to the table directly, and reporters only see their own reports. Admins review in the **Reports** tab of `inkwell-admin.html` (reports on one item are grouped). "Remove comment" deletes the comment; for posts and books use the usual takedown tools and then mark the report actioned.
+- Not built: telling the author when something is removed, and automatic action after many reports.
 
 ---
 

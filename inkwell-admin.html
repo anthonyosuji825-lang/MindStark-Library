@@ -501,6 +501,7 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
     <button class="tab-btn" data-tab="approved" role="tab">Approved</button>
     <button class="tab-btn" data-tab="rejected" role="tab">Rejected</button>
     <button class="tab-btn" data-tab="resignations" role="tab">Resignations <span class="tab-badge" id="resign-badge">0</span></button>
+    <button class="tab-btn" data-tab="reports" role="tab">Reports <span class="tab-badge" id="report-badge">0</span></button>
     <button class="tab-btn" data-tab="announcements" role="tab">Announcements</button>
   </div>
 
@@ -536,6 +537,13 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
   <div class="queue-section" id="tab-chapters">
     <div id="chapters-list">
       <div class="queue-empty"><span>📖</span>Loading new chapters…</div>
+    </div>
+  </div>
+
+  <!-- Reports -->
+  <div class="queue-section" id="tab-reports">
+    <div id="reports-list">
+      <div class="queue-empty"><span>🚩</span>Loading reports…</div>
     </div>
   </div>
 
@@ -766,6 +774,7 @@ async function loadAll() {
     loadAnnouncements(),
     loadResignations(),
     loadChapterSubs(),
+    loadReports(),
   ]);
 }
 
@@ -1357,6 +1366,71 @@ function renderChapterSub(r) {
   ok.addEventListener('click', () => act(true));
   no.addEventListener('click', () => act(false));
   card.append(rEl('div', { class: 'card-body' }, rEl('div', { class: 'card-actions' }, toggle), full, rEl('div', { class: 'card-section-label', text: 'Your note' }), note, rEl('div', { class: 'card-actions' }, ok, no)));
+  return card;
+}
+
+// ── REPORTS ────────────────────────────────────────────────────
+// Reader reports on comments, blog posts and books. All reports on one item are shown as one card.
+const REPORT_REASON = { harassment: 'Harassment or bullying', hate: 'Hate or discrimination', sexual: 'Sexual or explicit content', violence: 'Violence or threats', spam: 'Spam or scam', copyright: 'Copyright / not their work', personal_info: 'Private information', other: 'Something else' };
+const REPORT_TYPE = { comment: 'Comment', blog: 'Blog post', book: 'Book' };
+
+async function loadReports() {
+  const list = document.getElementById('reports-list');
+  if (!list || typeof window._sb === 'undefined') return;
+  try {
+    const { data, error } = await window._sb.from('inkwell_reports').select('*').eq('status', 'open').order('created_at', { ascending: true }).limit(500);
+    if (error) throw error;
+    const groups = new Map();
+    (data || []).forEach(r => { const k = r.target_type + ':' + r.target_id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+    const badge = document.getElementById('report-badge');
+    if (badge) badge.textContent = groups.size;
+    if (!groups.size) { list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '🚩' }), 'No open reports.')); return; }
+    list.replaceChildren(...[...groups.values()].sort((a, b) => b.length - a.length).map(renderReportGroup));
+  } catch (e) {
+    console.error('Failed to load reports:', e);
+    list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '⚠️' }), 'Could not load reports.'));
+  }
+}
+
+function renderReportGroup(rows) {
+  const first = rows[0];
+  const card = rEl('div', { class: 'queue-card st-pending' });
+  card.append(rEl('div', { class: 'card-top' },
+    rEl('div', { class: 'card-avatar', text: '🚩' }),
+    rEl('div', { class: 'card-info' },
+      rEl('div', { class: 'card-name', text: (REPORT_TYPE[first.target_type] || 'Item') + ' · ' + rows.length + (rows.length === 1 ? ' report' : ' reports') }),
+      rEl('div', { class: 'card-meta', text: 'First reported ' + rDate(first.created_at) })),
+    rEl('span', { class: 'card-status-pill pill-pending', text: 'Open' })));
+  const body = rEl('div', { class: 'card-body' },
+    rEl('div', { class: 'card-section-label', text: first.target_type === 'comment' ? 'Comment' : 'Title' }),
+    rEl('div', { class: 'card-text', style: 'white-space:pre-wrap', text: first.snapshot || '(deleted)' }));
+  const counts = {};
+  rows.forEach(r => { counts[r.reason] = (counts[r.reason] || 0) + 1; });
+  body.append(rEl('div', { class: 'card-section-label', text: 'Reasons' }),
+    rEl('div', { class: 'card-text', text: Object.entries(counts).map(([k, n]) => (REPORT_REASON[k] || k) + ' (' + n + ')').join(' · ') }));
+  const notes = rows.filter(r => r.details);
+  if (notes.length) body.append(rEl('div', { class: 'card-section-label', text: 'What reporters said' }),
+    ...notes.slice(0, 5).map(r => rEl('div', { class: 'card-text', style: 'white-space:pre-wrap', text: '“' + r.details + '”' })));
+  if (first.target_type !== 'comment') {
+    const a = rEl('a', { class: 'btn-review', href: (first.target_type === 'blog' ? 'feeds.html?id=' : 'story.html?id=') + encodeURIComponent(first.target_id), target: '_blank', rel: 'noopener', text: 'Open it' });
+    body.append(rEl('div', { class: 'card-actions' }, a),
+      rEl('div', { class: 'card-text', style: 'color:var(--muted);font-style:italic', text: 'To take a post or book down, use the usual tools. Then mark this report as actioned.' }));
+  }
+  const note = rEl('textarea', { class: 'field', rows: '2', maxlength: '500', placeholder: 'Note for the record (optional)' });
+  const act = rEl('button', { class: 'btn-reject', type: 'button', text: first.target_type === 'comment' ? 'Remove comment' : 'Mark as actioned' });
+  const dis = rEl('button', { class: 'btn-approve', type: 'button', text: 'Dismiss' });
+  const go = async (action, btn) => {
+    if (action === 'remove' && first.target_type === 'comment' && !confirm('Delete this comment for good?')) return;
+    act.disabled = dis.disabled = true;
+    const { error } = await window._sb.rpc('inkwell_admin_resolve_report', { p_id: first.id, p_action: action, p_note: note.value });
+    if (error) { act.disabled = dis.disabled = false; showToast('Could not save: ' + error.message); return; }
+    showToast(action === 'remove' ? 'Done' : 'Report dismissed');
+    loadReports();
+  };
+  act.addEventListener('click', () => go('remove', act));
+  dis.addEventListener('click', () => go('dismiss', dis));
+  body.append(note, rEl('div', { class: 'card-actions' }, act, dis));
+  card.append(body);
   return card;
 }
 
