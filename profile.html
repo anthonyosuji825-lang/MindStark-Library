@@ -341,6 +341,138 @@
   }
   .connect-upgrade-link:hover { text-decoration: underline; }
   </style>
+<style id="pf2">
+/* ═══ Profile page v2: tighter arrangement, one compact ID + CONNECT pass, real dark mode ═══ */
+:root{--pf-field:#fbf8f2;--pf-off:#d9d0c2;--pf-card-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 10px 26px -18px rgba(59,42,26,.4);--pf-hero:linear-gradient(135deg,#45311e,#2a1c10);--pf-ink-soft:rgba(245,240,232,.62)}
+html[data-theme="dark"]{--cream:#120c07;--warm:#2b1f15;--white:#1a120c;--brown:#efe5d3;--text:#e8dfd0;--muted:#a99880;--border:rgba(200,150,62,.17);--shadow:0 10px 30px rgba(0,0,0,.5);
+  --pf-field:#251a11;--pf-off:#41342a;--pf-card-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 30px -20px rgba(0,0,0,.9);--pf-hero:linear-gradient(135deg,#2f2113,#1a110a)}
+
+.profile-wrap{max-width:1040px;padding:1.75rem 1.5rem 4rem}
+
+/* hero */
+.profile-hero{flex-wrap:nowrap;gap:1.4rem;padding:1.6rem 1.8rem;border-radius:22px;margin-bottom:.8rem;background:var(--pf-hero);border:1px solid rgba(200,150,62,.16)}
+.profile-avatar{width:84px;height:84px;font-size:1.9rem;border:2px solid rgba(255,255,255,.14)}
+.avatar-upload-hint{border-color:#2f2013}
+.streak-pill{border-color:#2f2013}
+.profile-name{color:#f5f0e8;font-size:1.65rem;line-height:1.15;margin-bottom:.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-email{margin-bottom:.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--pf-ink-soft)}
+.profile-member-since{color:rgba(245,240,232,.45)}
+.profile-badges{margin-top:.6rem;gap:.4rem}
+
+/* stats strip */
+.stats-row{grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:.8rem}
+.stat-card{display:flex;flex-direction:column;align-items:center;padding:.8rem .4rem;border-radius:16px;box-shadow:var(--pf-card-shadow);transition:none}
+.stat-card:hover{transform:none;box-shadow:var(--pf-card-shadow)}
+.stat-icon{font-size:1rem;margin:0 0 .25rem;line-height:1}
+.stat-num{font-size:1.5rem}
+.stat-label{font-size:.68rem;letter-spacing:.02em;text-transform:none;margin-top:.3rem;line-height:1.2}
+
+/* MindStark ID + CONNECT: one compact pass */
+.id-pass{background:var(--pf-hero);border:1px solid rgba(200,150,62,.28);border-radius:18px;overflow:hidden;margin-bottom:1.1rem;box-shadow:0 14px 28px -20px rgba(30,18,8,.7)}
+.id-pass .msid-card-inner{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:0;padding:.85rem 1.1rem;border-radius:0;background:radial-gradient(circle at 85% 50%,rgba(200,150,62,.2),transparent 62%)}
+.id-pass .msid-card-inner::before{display:none}
+.idp-main{min-width:0;position:relative;z-index:1}
+.id-pass .msid-card-label{font-size:.66rem;letter-spacing:.06em;text-transform:none;color:rgba(232,196,128,.7);margin:0 0 .1rem}
+.id-pass .msid-card-number{font-size:1.3rem;letter-spacing:.14em;margin:0;white-space:nowrap;color:#e8b85c;line-height:1.2}
+.id-pass .msid-copy-pill{flex-shrink:0;position:relative;z-index:1;padding:.4rem .85rem;font-size:.74rem;white-space:nowrap}
+.id-pass .connect-btn,.id-pass .connect-locked{margin:0;width:100%;border:0;border-top:1px solid rgba(200,150,62,.2);border-radius:0;background:rgba(0,0,0,.2);padding:.65rem 1.1rem;gap:.7rem}
+.id-pass .connect-btn:hover{transform:none;box-shadow:none;background:rgba(200,150,62,.14)}
+.id-pass .connect-btn-icon{width:32px;height:32px;border-radius:9px;font-size:1rem}
+.id-pass .connect-btn-title{font-size:.88rem}
+.id-pass .connect-btn-sub{font-size:.72rem;color:rgba(245,240,232,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.id-pass .connect-btn-arrow{color:#e8b85c}
+.id-pass .connect-locked-icon{font-size:1.1rem}
+.id-pass .connect-locked-title{color:#f1e8d8;font-size:.86rem}
+.id-pass .connect-locked-sub{color:rgba(245,240,232,.55);font-size:.72rem}
+.id-pass .connect-upgrade-link{color:#0f0a05;background:#e8b85c;padding:.38rem .8rem;border-radius:50px;font-size:.74rem}
+.id-pass .connect-upgrade-link:hover{text-decoration:none;background:#f2c872}
+
+/* grid */
+.profile-grid{grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:1rem;align-items:start}
+.pf-group-title{grid-column:1/-1;display:flex;align-items:center;gap:.8rem;margin:.9rem 0 -.1rem;font:700 1.05rem 'Playfair Display',serif;color:var(--brown)}
+.pf-group-title::after{content:"";flex:1;height:1px;background:var(--border)}
+.section-card{border-radius:18px;box-shadow:var(--pf-card-shadow)}
+.card-head{padding:.85rem 1.2rem}
+.card-head h3{font-size:.98rem}
+.card-body{padding:1.15rem 1.2rem}
+.card-body.tight{padding:.35rem 1.2rem}
+.pf-edit{grid-column:1;grid-row:span 2}
+.pf-prefs,.pf-pic{grid-column:2}
+.pref-row{padding:.75rem 0;gap:1rem}
+.history-item{padding:.65rem 0}
+.upload-area{padding:1.1rem}
+.upload-icon{font-size:1.6rem;margin-bottom:.3rem}
+.upload-btn{margin-top:.8rem}
+
+/* form controls that follow the theme */
+.edit-field input{background:var(--pf-field);color:var(--text)}
+.edit-field input:disabled{opacity:.6}
+.upload-area{background:var(--pf-field)}
+.toggle-switch{background:var(--pf-off)}
+.toggle-switch.on{background:var(--gold)}
+.pf-journey #levelBar{box-shadow:0 0 12px rgba(200,150,62,.35)}
+.danger-btn{border-radius:12px;padding:.65rem 1.1rem}
+.pf-quiet{border-color:var(--border);color:var(--text)}
+.pf-quiet:hover{background:color-mix(in srgb,var(--gold) 12%,transparent);border-color:var(--gold)}
+.pf-account .card-body{gap:.7rem}
+.pf-danger{border-color:rgba(229,62,62,.28)}
+.pf-danger .card-head h3{color:#c53030}
+html[data-theme="dark"] .danger-btn,html[data-theme="dark"] .remove-avatar-btn{color:#f19a9a;border-color:rgba(241,154,154,.35)}
+html[data-theme="dark"] .danger-btn:hover{background:rgba(241,154,154,.1)}
+html[data-theme="dark"] .pf-danger{border-color:rgba(241,154,154,.28)}
+html[data-theme="dark"] .pf-danger .card-head h3{color:#f19a9a}
+html[data-theme="dark"] .pf-quiet{color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .section-card,html[data-theme="dark"] .stat-card{background:var(--white);border-color:var(--border)}
+html[data-theme="dark"] .card-head,html[data-theme="dark"] .pref-row,html[data-theme="dark"] .history-item{border-color:var(--border)}
+html[data-theme="dark"] .stat-num,html[data-theme="dark"] .card-head h3,html[data-theme="dark"] .pref-label,html[data-theme="dark"] .history-title{color:var(--brown)}
+html[data-theme="dark"] .edit-field input{background:var(--pf-field);color:var(--text);border-color:var(--border)}
+html[data-theme="dark"] .edit-field input:focus{border-color:var(--gold)}
+html[data-theme="dark"] .upload-area{background:var(--pf-field)}
+html[data-theme="dark"] .pf-danger .card-head h3{color:#f19a9a}
+html[data-theme="dark"] .upload-btn,html[data-theme="dark"] .save-btn{background:#e8b85c;color:#1a110a}
+html[data-theme="dark"] .upload-btn:hover,html[data-theme="dark"] .save-btn:hover{background:#f2c872}
+html[data-theme="dark"] .color-dot:hover,html[data-theme="dark"] .color-dot.active{border-color:#f5f0e8}
+html[data-theme="dark"] .toast{background:#2b1f15;color:#f5f0e8;border:1px solid var(--border)}
+html[data-theme="dark"] .nav-cta{background:#e8b85c;color:#1a110a!important}
+html[data-theme="dark"] a[style*="var(--gold)"]{color:#e8b85c!important}
+html[data-theme="dark"] #setPasswordErr{color:#f19a9a!important;background:rgba(241,154,154,.1)!important}
+html[data-theme="dark"] #setPasswordOk{color:#7bd49a!important}
+html[data-theme="dark"] #memMsg,html[data-theme="dark"] #delMsg{color:#f19a9a!important}
+
+@media(max-width:860px){
+  .profile-grid{grid-template-columns:1fr;gap:.85rem}
+  .profile-grid>*,.pf-edit,.pf-prefs,.pf-pic{grid-column:auto;grid-row:auto}
+  .pf-group-title{grid-column:auto;margin-top:.6rem}
+}
+@media(max-width:600px){
+  .profile-wrap{padding:1rem .85rem 3rem}
+  .profile-hero{flex-direction:row;text-align:left;align-items:center;gap:.95rem;padding:1.05rem;border-radius:20px;margin-bottom:.65rem}
+  .profile-avatar{width:68px;height:68px;font-size:1.5rem}
+  .avatar-upload-hint{width:22px;height:22px;font-size:.62rem}
+  .streak-pill{top:-8px;left:-6px;font-size:.58rem;padding:.1rem .4rem}
+  .profile-name{font-size:1.25rem}
+  .profile-email{font-size:.76rem}
+  .profile-member-since{font-size:.72rem}
+  .profile-badges{margin-top:.5rem}
+  .badge{font-size:.66rem;padding:.22rem .6rem}
+  .stats-row{gap:.4rem;margin-bottom:.65rem}
+  .stat-card{padding:.65rem .15rem;border-radius:14px}
+  .stat-icon{display:none}
+  .stat-num{font-size:1.3rem}
+  .stat-label{font-size:.6rem}
+  .id-pass{margin-bottom:.9rem;border-radius:16px}
+  .id-pass .msid-card-inner{padding:.75rem .9rem}
+  .id-pass .msid-card-number{font-size:1.12rem;letter-spacing:.1em}
+  .id-pass .connect-btn,.id-pass .connect-locked{padding:.6rem .9rem}
+  .card-head{padding:.8rem 1rem}
+  .card-body{padding:1rem}
+  .card-body.tight{padding:.2rem 1rem}
+  .edit-row{gap:.5rem}
+  .pf-account .card-body{flex-direction:column;align-items:stretch!important}
+  .pf-account .danger-btn{width:100%}
+}
+@media(max-width:360px){.id-pass .msid-card-number{font-size:1rem;letter-spacing:.06em}.profile-name{font-size:1.1rem}}
+</style>
 <style id="toast-fix">
 /* The empty pop-up message must not peek above the phone bottom bar */
 @media(max-width:900px){.toast:not(.show){opacity:0!important;visibility:hidden!important;pointer-events:none}}
@@ -351,19 +483,20 @@
 @media(max-width:860px){
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   body:has(.mobile-menu.open) .m-bottom-nav{display:none}
-  html body .m-bottom-nav{position:fixed;left:.7rem;right:.7rem;bottom:calc(.65rem + env(safe-area-inset-bottom));z-index:180;display:flex;gap:.15rem;margin:0;padding:.35rem;border-radius:24px;background:rgba(255,253,248,.86);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(59,42,26,.1);box-shadow:0 14px 34px -14px rgba(59,42,26,.45),0 2px 6px rgba(59,42,26,.08);pointer-events:auto;transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .25s}
+  html body .m-bottom-nav{position:fixed;left:.7rem;right:.7rem;bottom:calc(.65rem + env(safe-area-inset-bottom));z-index:180;display:flex;gap:.15rem;margin:0;padding:.35rem;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.64),rgba(255,250,240,.36));-webkit-backdrop-filter:blur(24px) saturate(1.9);backdrop-filter:blur(24px) saturate(1.9);border:1px solid rgba(255,255,255,.7);box-shadow:0 20px 40px -16px rgba(59,42,26,.5),0 2px 8px rgba(59,42,26,.1),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.2);pointer-events:auto;transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .25s}
   html body .m-bottom-nav.is-hidden{transform:translateY(calc(100% + 1.4rem));opacity:0;pointer-events:none}
-  html body .m-bottom-nav a{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22rem;min-height:54px;padding:.4rem 0 .35rem;border-radius:18px;background:transparent;color:#7d6a55;font:600 .64rem/1 'DM Sans',system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;transition:background .2s,color .2s}
+  html body .m-bottom-nav a{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22rem;min-height:54px;padding:.4rem 0 .35rem;border-radius:18px;background:transparent;color:#66523b;font:600 .64rem/1 'DM Sans',system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;-webkit-tap-highlight-color:transparent;pointer-events:auto;transition:background .2s,color .2s}
   html body .m-bottom-nav a svg{width:22px;height:22px;fill:none;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
   html body .m-bottom-nav a:active svg{transform:scale(.86)}
-  html body .m-bottom-nav a.active{background:rgba(185,133,47,.16);color:#8a5f16;font-weight:700}
+  html body .m-bottom-nav a.active{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(185,133,47,.2));color:#7a500e;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 10px -6px rgba(138,95,22,.55)}
   html body .m-bottom-nav a.active svg{fill:none;transform:translateY(-1px)}
   html body .m-bottom-nav .m-badge{position:absolute;top:.3rem;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:50px;background:#b9852f;color:#fff;font-size:.6rem;font-weight:700;line-height:16px;text-align:center}
   html body .m-bottom-nav .m-badge[hidden]{display:none}
-  html[data-theme="dark"] body .m-bottom-nav{background:rgba(22,16,11,.84);border-color:rgba(245,240,232,.1);box-shadow:0 14px 34px -14px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.25)}
-  html[data-theme="dark"] body .m-bottom-nav a{color:#a99b86}
-  html[data-theme="dark"] body .m-bottom-nav a.active{background:rgba(217,168,76,.16);color:#e8bb62}
+  html[data-theme="dark"] body .m-bottom-nav{background:linear-gradient(135deg,rgba(78,60,42,.5),rgba(20,14,9,.34));border-color:rgba(255,255,255,.15);box-shadow:0 22px 44px -16px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.04)}
+  html[data-theme="dark"] body .m-bottom-nav a{color:#bcae98}
+  html[data-theme="dark"] body .m-bottom-nav a.active{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(217,168,76,.24));color:#f2c872;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px -6px rgba(0,0,0,.7)}
   html[data-theme="dark"] body .m-bottom-nav .m-badge{background:#d9a84c;color:#1e1208}
+  @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){html body .m-bottom-nav{background:rgba(255,253,248,.96)}html[data-theme="dark"] body .m-bottom-nav{background:rgba(22,16,11,.96)}}
   html body .toast,html body #toast{bottom:calc(96px + env(safe-area-inset-bottom))!important}
   body.list-mode .mfab{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
@@ -475,44 +608,94 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
       </div>
     </div>
 
+    <!-- MINDSTARK ID + CONNECT -->
+    <section class="id-pass" id="msidSection" aria-label="MindStark ID and CONNECT">
+      <div class="msid-card-inner">
+        <div class="idp-main">
+          <span class="msid-card-label">MindStark ID</span>
+          <span class="msid-card-number" id="profileMsId">Loading…</span>
+        </div>
+        <button class="msid-copy-pill" type="button" onclick="copyProfileMsId()">📋 Copy ID</button>
+      </div>
+      <a href="https://mind-stark-connect.vercel.app" target="_blank" rel="noopener" class="connect-btn" id="connectOpenBtn" style="display:none">
+        <div class="connect-btn-icon">💬</div>
+        <div class="connect-btn-info">
+          <span class="connect-btn-title">Open MindStark CONNECT</span>
+          <span class="connect-btn-sub">Scholar access active. Use your ID to log in.</span>
+        </div>
+        <span class="connect-btn-arrow">→</span>
+      </a>
+      <div class="connect-locked" id="connectLockedMsg" style="display:none">
+        <span class="connect-locked-icon">🔒</span>
+        <div class="connect-locked-info">
+          <span class="connect-locked-title">MindStark CONNECT</span>
+          <span class="connect-locked-sub">Scholar members only</span>
+        </div>
+        <a href="membership.html" class="connect-upgrade-link">Upgrade →</a>
+      </div>
+    </section>
+
     <!-- GRID -->
     <div class="profile-grid">
-
-      <!-- PROFILE PICTURE UPLOAD -->
-      <div class="section-card">
-        <div class="card-head">
-          <h3>📷 Profile Picture</h3>
-          <span style="font-size:.72rem;color:var(--muted)">JPG, PNG, WEBP · Max 2MB</span>
-        </div>
-        <div class="card-body" style="text-align:center">
-          <div class="upload-area" id="uploadArea"
-            ondragover="event.preventDefault();this.classList.add('dragover')"
-            ondragleave="this.classList.remove('dragover')"
-            ondrop="event.preventDefault();this.classList.remove('dragover');handleAvatarFile(event.dataTransfer.files[0])"
-            onclick="document.getElementById('avatarFileInput').click()">
-            <div id="uploadAreaContent">
-              <div class="upload-icon">🖼️</div>
-              <div class="upload-text">Click to upload or drag & drop</div>
-              <div class="upload-hint">Your photo will appear on your profile and in the nav</div>
+      <!-- READING JOURNEY -->
+      <div class="section-card full pf-journey">
+        <div class="card-head"><h3>Your Reading Journey</h3></div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:.5rem">
+                <span style="font-size:.85rem;color:var(--brown);font-weight:500" id="levelLabel">Bookworm Level 1</span>
+                <span style="font-size:.78rem;color:var(--muted)" id="levelProgress">0 / 5 books</span>
+              </div>
+              <div style="height:8px;background:var(--warm);border-radius:50px;overflow:hidden">
+                <div id="levelBar" style="height:100%;background:linear-gradient(90deg,#c8963e,#a0522d);border-radius:50px;transition:width .5s;width:0%"></div>
+              </div>
+              <p style="font-size:.75rem;color:var(--muted);margin-top:.5rem" id="levelTip">Open 5 books to reach Level 2!</p>
             </div>
-            <div class="upload-progress" id="uploadProgress">
-              <div class="upload-progress-fill" id="uploadProgressFill"></div>
-            </div>
+            <div style="display:flex;gap:.75rem;flex-wrap:wrap" id="achievementBadges"></div>
           </div>
-          <button class="upload-btn" id="uploadBtn" onclick="document.getElementById('avatarFileInput').click()">
-            Choose Photo
-          </button>
-          <br/>
-          <button class="remove-avatar-btn" id="removeAvatarBtn" onclick="removeAvatar()">
-            ✕ Remove Photo
-          </button>
-          <p style="font-size:.72rem;color:var(--muted);margin-top:.75rem">Your photo is stored securely and only visible to you.</p>
         </div>
       </div>
 
-      <!-- EDIT PROFILE -->
+      <!-- RECENTLY OPENED -->
       <div class="section-card">
-        <div class="card-head"><h3>✏️ Edit Profile</h3></div>
+        <div class="card-head">
+          <h3>Recently Opened</h3>
+          <a href="book.html" style="font-size:.78rem;color:var(--gold);text-decoration:none">View all →</a>
+        </div>
+        <div class="card-body tight">
+          <div id="historyList"></div>
+        </div>
+      </div>
+
+<!-- MY MEMBERSHIP -->
+<div class="section-card" id="memSection">
+  <div class="card-head"><h3>My Membership</h3></div>
+  <div class="card-body">
+    <div id="memLoading" style="font-size:.88rem;color:var(--muted)">Loading your membership…</div>
+    <div id="memFree" hidden style="font-size:.9rem;line-height:1.7">You are on the free plan. <a href="membership.html" style="color:var(--gold)">See membership plans →</a></div>
+    <div id="memActive" hidden>
+      <p id="memPlan" style="font-size:1rem;font-weight:600;margin-bottom:.25rem"></p>
+      <p id="memEnds" style="font-size:.88rem;color:var(--muted);margin-bottom:.6rem"></p>
+      <p id="memRenew" style="font-size:.88rem;line-height:1.7;margin-bottom:.8rem">Checking auto-renewal…</p>
+      <button class="danger-btn" id="memCancel" type="button" hidden>Turn off auto-renewal</button>
+      <div id="memConfirm" hidden style="margin-top:.8rem">
+        <p style="font-size:.86rem;line-height:1.7;margin-bottom:.7rem">You will not be charged again. You keep your plan until the date above. We can't refund the period you've already paid for, and you can subscribe again at any time.</p>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+          <button class="danger-btn" id="memConfirmGo" type="button">Yes, turn it off</button>
+          <button class="danger-btn" id="memConfirmNo" type="button" style="border-color:var(--border);color:var(--muted)">Keep auto-renewal</button>
+        </div>
+      </div>
+    </div>
+    <div id="memMsg" role="alert" style="font-size:.85rem;color:#c53030;min-height:1.2em;margin-top:.5rem"></div>
+  </div>
+</div>
+
+
+      <div class="pf-group-title">Settings</div>
+      <!-- EDIT PROFILE -->
+      <div class="section-card pf-edit">
+        <div class="card-head"><h3>Edit Profile</h3></div>
         <div class="card-body">
           <div class="edit-row">
             <div class="edit-field">
@@ -569,9 +752,9 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
       </div>
 
       <!-- PREFERENCES -->
-      <div class="section-card">
-        <div class="card-head"><h3>⚙️ Preferences</h3></div>
-        <div class="card-body" style="padding:1rem 1.5rem">
+      <div class="section-card pf-prefs">
+        <div class="card-head"><h3>Preferences</h3></div>
+        <div class="card-body tight">
           <div class="pref-row">
             <div class="pref-info">
               <span class="pref-label">🌙 Dark Mode</span>
@@ -596,122 +779,54 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
         </div>
       </div>
 
-      <!-- RECENTLY OPENED -->
-      <div class="section-card">
+      <!-- PROFILE PICTURE UPLOAD -->
+      <div class="section-card pf-pic">
         <div class="card-head">
-          <h3>📚 Recently Opened</h3>
-          <a href="book.html" style="font-size:.78rem;color:var(--gold);text-decoration:none">View all →</a>
+          <h3>Profile Picture</h3>
+          <span style="font-size:.72rem;color:var(--muted)">JPG, PNG, WEBP · Max 2MB</span>
         </div>
-        <div class="card-body" style="padding:1rem 1.5rem">
-          <div id="historyList"></div>
-        </div>
-      </div>
-
-      <!-- READING JOURNEY -->
-      <div class="section-card full">
-        <div class="card-head"><h3>🏆 Your Reading Journey</h3></div>
-        <div class="card-body">
-          <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
-            <div style="flex:1;min-width:200px">
-              <div style="display:flex;justify-content:space-between;margin-bottom:.5rem">
-                <span style="font-size:.85rem;color:var(--brown);font-weight:500" id="levelLabel">Bookworm Level 1</span>
-                <span style="font-size:.78rem;color:var(--muted)" id="levelProgress">0 / 5 books</span>
-              </div>
-              <div style="height:8px;background:var(--warm);border-radius:50px;overflow:hidden">
-                <div id="levelBar" style="height:100%;background:linear-gradient(90deg,#c8963e,#a0522d);border-radius:50px;transition:width .5s;width:0%"></div>
-              </div>
-              <p style="font-size:.75rem;color:var(--muted);margin-top:.5rem" id="levelTip">Open 5 books to reach Level 2!</p>
+        <div class="card-body" style="text-align:center">
+          <div class="upload-area" id="uploadArea"
+            ondragover="event.preventDefault();this.classList.add('dragover')"
+            ondragleave="this.classList.remove('dragover')"
+            ondrop="event.preventDefault();this.classList.remove('dragover');handleAvatarFile(event.dataTransfer.files[0])"
+            onclick="document.getElementById('avatarFileInput').click()">
+            <div id="uploadAreaContent">
+              <div class="upload-icon">🖼️</div>
+              <div class="upload-text">Click to upload or drag & drop</div>
+              <div class="upload-hint">Your photo will appear on your profile and in the nav</div>
             </div>
-            <div style="display:flex;gap:.75rem;flex-wrap:wrap" id="achievementBadges"></div>
+            <div class="upload-progress" id="uploadProgress">
+              <div class="upload-progress-fill" id="uploadProgressFill"></div>
+            </div>
           </div>
+          <button class="upload-btn" id="uploadBtn" onclick="document.getElementById('avatarFileInput').click()">
+            Choose Photo
+          </button>
+          <br/>
+          <button class="remove-avatar-btn" id="removeAvatarBtn" onclick="removeAvatar()">
+            ✕ Remove Photo
+          </button>
+          <p style="font-size:.72rem;color:var(--muted);margin-top:.75rem">Your photo is stored securely and only visible to you.</p>
         </div>
       </div>
 
-    </div><!-- /.profile-grid -->
 
-    <!-- MINDSTARK ID + CONNECT -->
-    <div class="section-card full" id="msidSection">
-  <div class="card-head">
-    <h3>🎓 MindStark ID &amp; CONNECT</h3>
-  </div>
-  <div class="card-body">
-
-    <!-- ID card -->
-    <div class="msid-card-inner">
-      <span class="msid-card-label">Your MindStark ID</span>
-      <span class="msid-card-number" id="profileMsId">Loading…</span>
-      <div class="msid-card-actions">
-        <button class="msid-copy-pill" onclick="copyProfileMsId()">📋 Copy ID</button>
-        <span style="font-size:.72rem;color:rgba(200,150,62,.45);align-self:center">
-          Use this to log into CONNECT
-        </span>
-      </div>
-    </div>
-
-    <!-- CONNECT access — shown when Scholar -->
-    <a href="https://mind-stark-connect.vercel.app"
-       target="_blank"
-       class="connect-btn"
-       id="connectOpenBtn"
-       style="display:none">
-      <div class="connect-btn-icon">💬</div>
-      <div class="connect-btn-info">
-        <span class="connect-btn-title">Open MindStark CONNECT</span>
-        <span class="connect-btn-sub">Your Scholar access is active — join the community</span>
-      </div>
-      <span class="connect-btn-arrow">→</span>
-    </a>
-
-    <!-- CONNECT locked — shown when not Scholar -->
-    <div class="connect-locked" id="connectLockedMsg" style="display:none">
-      <span class="connect-locked-icon">🔒</span>
-      <div class="connect-locked-info">
-        <span class="connect-locked-title">MindStark CONNECT</span>
-        <span class="connect-locked-sub">Exclusive to Scholar members</span>
-      </div>
-      <a href="membership.html" class="connect-upgrade-link">Upgrade →</a>
-    </div>
-
-  </div>
-</div>
-
+      <div class="pf-group-title">Account</div>
 <!-- ACCOUNT -->
-<div class="section-card full">
-  <div class="card-head"><h3>⚠️ Account</h3></div>
+<div class="section-card pf-account">
+  <div class="card-head"><h3>Session &amp; bookmarks</h3></div>
   <div class="card-body" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
     <button class="danger-btn" onclick="clearBookmarks()">🗑️ Clear All Bookmarks</button>
-    <button class="danger-btn" onclick="signOutProfile()">🚪 Sign Out</button>
+    <button class="danger-btn pf-quiet" onclick="signOutProfile()">🚪 Sign Out</button>
     <span style="font-size:.78rem;color:var(--muted);flex:1">Signing out will clear your session. Your account stays safe.</span>
   </div>
 </div>
 
 
-<!-- MY MEMBERSHIP -->
-<div class="section-card full" id="memSection">
-  <div class="card-head"><h3>💳 My Membership</h3></div>
-  <div class="card-body">
-    <div id="memLoading" style="font-size:.88rem;color:var(--muted)">Loading your membership…</div>
-    <div id="memFree" hidden style="font-size:.9rem;line-height:1.7">You are on the free plan. <a href="membership.html" style="color:var(--gold)">See membership plans →</a></div>
-    <div id="memActive" hidden>
-      <p id="memPlan" style="font-size:1rem;font-weight:600;margin-bottom:.25rem"></p>
-      <p id="memEnds" style="font-size:.88rem;color:var(--muted);margin-bottom:.6rem"></p>
-      <p id="memRenew" style="font-size:.88rem;line-height:1.7;margin-bottom:.8rem">Checking auto-renewal…</p>
-      <button class="danger-btn" id="memCancel" type="button" hidden>Turn off auto-renewal</button>
-      <div id="memConfirm" hidden style="margin-top:.8rem">
-        <p style="font-size:.86rem;line-height:1.7;margin-bottom:.7rem">You will not be charged again. You keep your plan until the date above. We can't refund the period you've already paid for, and you can subscribe again at any time.</p>
-        <div style="display:flex;gap:.7rem;flex-wrap:wrap">
-          <button class="danger-btn" id="memConfirmGo" type="button">Yes, turn it off</button>
-          <button class="danger-btn" id="memConfirmNo" type="button" style="border-color:var(--border);color:var(--muted)">Keep auto-renewal</button>
-        </div>
-      </div>
-    </div>
-    <div id="memMsg" role="alert" style="font-size:.85rem;color:#c53030;min-height:1.2em;margin-top:.5rem"></div>
-  </div>
-</div>
-
 <!-- DELETE ACCOUNT -->
-<div class="section-card full" id="delSection">
-  <div class="card-head"><h3>🗑️ Delete My Account</h3></div>
+<div class="section-card pf-danger" id="delSection">
+  <div class="card-head"><h3>Delete account</h3></div>
   <div class="card-body">
     <p style="font-size:.88rem;line-height:1.7;margin-bottom:.75rem">Deleting your library account also deletes your <strong>whole MindStark account</strong>: your Connect account, your Wallet, your Arena entries and everything you saved. This cannot be undone.</p>
     <button class="danger-btn" id="delOpen" type="button">Delete my account…</button>
@@ -740,6 +855,10 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
     <div id="delDone" hidden style="font-size:.95rem;line-height:1.7">Your account has been deleted. <a href="index.html" style="color:var(--gold)">Back to the home page</a>.</div>
   </div>
 </div>
+
+    </div><!-- /.profile-grid -->
+  </div><!-- /#profileContent -->
+</div><!-- /#profileWrap -->
 
 <div class="toast" id="toast"></div>
 
