@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- Favicon & Meta -->
+<link rel="icon" type="image/png" href="logo.png"/>
+<link rel="apple-touch-icon" href="logo.png"/>
+<meta property="og:image" content="https://mind-stark-library.vercel.app/logo.png"/>
+<meta property="og:title" content="MindStark Library"/>
+<meta property="og:description" content="70,000+ free books. Read anywhere, anytime."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://mind-stark-library.vercel.app"/>
+  <title>Community Guidelines — MindStark Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --cream:#f5f0e8;--warm:#ede5d5;--brown:#3b2a1a;--gold:#c8963e;
+      --rust:#a0522d;--text:#2c1e0f;--muted:#7a6652;--white:#ffffff;
+      --border:rgba(200,150,62,.18);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);line-height:1.7}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:200;background:rgba(245,240,232,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 2rem;max-width:1280px;margin:0 auto}
+    .logo{display:flex;flex-direction:column;line-height:1;text-decoration:none}
+    .logo-main{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--brown)}
+    .logo-sub{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{text-decoration:none;color:var(--muted);font-size:.9rem;font-weight:500;transition:color .2s}
+    .nav-links a:hover{color:var(--gold)}
+    .nav-cta{background:var(--brown);color:var(--cream)!important;padding:.5rem 1.25rem;border-radius:50px;transition:background .2s!important}
+    .nav-cta:hover{background:var(--gold)!important}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:.4rem;background:none;border:none;z-index:300}
+    .hamburger span{display:block;width:24px;height:2px;background:var(--brown);border-radius:2px;transition:all .3s}
+    .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .hamburger.open span:nth-child(2){opacity:0}
+    .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    .mobile-menu{display:none;position:fixed;inset:0;background:var(--cream);z-index:150;flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+    .mobile-menu.open{display:flex}
+    .mobile-menu a{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--brown);text-decoration:none}
+    .mobile-menu a:hover{color:var(--gold)}
+    .mobile-menu .mob-cta{background:var(--brown);color:var(--cream)!important;padding:.75rem 2rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:1rem!important}
+
+    /* PAGE HEADER */
+    .page-header{background:var(--brown);padding:3.5rem 2rem;position:relative;overflow:hidden}
+    .page-header::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(200,150,62,.15),transparent 60%);pointer-events:none}
+    .page-header-inner{max-width:800px;margin:0 auto;position:relative;z-index:1}
+    .breadcrumb{font-size:.78rem;color:rgba(245,240,232,.5);margin-bottom:.75rem}
+    .breadcrumb a{color:var(--gold);text-decoration:none}
+    .breadcrumb a:hover{text-decoration:underline}
+    .page-header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;color:var(--cream);margin-bottom:.5rem}
+    .page-header p{color:rgba(245,240,232,.6);font-size:.92rem}
+    .last-updated{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;background:rgba(200,150,62,.12);border:1px solid rgba(200,150,62,.2);border-radius:50px;padding:.35rem 1rem;font-size:.75rem;color:var(--gold)}
+
+    /* LAYOUT */
+    .terms-layout{display:grid;grid-template-columns:240px 1fr;max-width:1060px;margin:0 auto;padding:2.5rem 2rem 5rem;gap:2.5rem;align-items:start}
+
+    /* TABLE OF CONTENTS */
+    .toc{position:sticky;top:88px;background:var(--white);border:1px solid var(--border);border-radius:16px;padding:1.5rem;overflow:hidden}
+    .toc-title{font-size:.72rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+    .toc-list{list-style:none;display:flex;flex-direction:column;gap:.1rem}
+    .toc-list a{display:block;font-size:.83rem;color:var(--muted);text-decoration:none;padding:.4rem .6rem;border-radius:8px;transition:all .2s;line-height:1.4}
+    .toc-list a:hover{color:var(--gold);background:var(--warm)}
+    .toc-list a.active{color:var(--gold);background:rgba(200,150,62,.08);font-weight:500}
+    .toc-num{font-size:.7rem;color:var(--gold);margin-right:.35rem;font-weight:600}
+
+    /* CONTENT */
+    .terms-content{min-width:0}
+
+    /* INTRO BANNER */
+    .intro-banner{background:rgba(200,150,62,.08);border:1px solid rgba(200,150,62,.2);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:2rem;display:flex;gap:1rem;align-items:flex-start}
+    .intro-banner-icon{font-size:1.5rem;flex-shrink:0;margin-top:.1rem}
+    .intro-banner p{font-size:.88rem;color:var(--rust);line-height:1.7}
+    .intro-banner strong{color:var(--brown)}
+
+    /* SECTIONS */
+    .terms-section{margin-bottom:2.5rem;scroll-margin-top:100px}
+    .section-header{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:2px solid var(--border)}
+    .section-num{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--white);font-size:.82rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .section-header h2{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--brown)}
+    .section-icon{font-size:1.2rem}
+
+    /* Text styles */
+    .terms-content p{font-size:.92rem;color:var(--text);margin-bottom:1rem;line-height:1.8}
+    .terms-content h3{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--brown);margin:1.5rem 0 .6rem}
+    .terms-content ul,.terms-content ol{padding-left:1.5rem;margin-bottom:1rem}
+    .terms-content li{font-size:.92rem;color:var(--text);margin-bottom:.5rem;line-height:1.7}
+    .terms-content strong{color:var(--brown);font-weight:600}
+    .terms-content a{color:var(--gold);text-decoration:none}
+    .terms-content a:hover{text-decoration:underline}
+
+    /* Highlight boxes */
+    .highlight-box{border-radius:12px;padding:1rem 1.25rem;margin:1rem 0;font-size:.88rem;line-height:1.7}
+    .highlight-box.warning{background:rgba(229,62,62,.06);border-left:3px solid #e53e3e;color:#742a2a}
+    .highlight-box.info{background:rgba(200,150,62,.07);border-left:3px solid var(--gold);color:var(--rust)}
+    .highlight-box.success{background:rgba(74,103,65,.07);border-left:3px solid #6db86d;color:#276128}
+
+    /* Contact card */
+    .contact-card{background:var(--brown);border-radius:16px;padding:2rem;text-align:center;margin-top:2rem}
+    .contact-card h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--cream);margin-bottom:.5rem}
+    .contact-card p{color:rgba(245,240,232,.6);font-size:.88rem;margin-bottom:1.25rem}
+    .contact-links{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+    .contact-link{display:inline-flex;align-items:center;gap:.4rem;background:rgba(200,150,62,.15);border:1px solid rgba(200,150,62,.3);color:var(--gold);padding:.5rem 1.1rem;border-radius:50px;font-size:.85rem;font-weight:500;text-decoration:none;transition:all .2s}
+    .contact-link:hover{background:var(--gold);color:var(--brown)}
+
+    /* Progress indicator */
+    .reading-progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:9999;transition:width .1s;width:0%}
+
+    /* FOOTER */
+    footer{background:#1e1208;color:rgba(245,240,232,.4);text-align:center;padding:2rem;font-size:.82rem}
+    footer a{color:var(--gold);text-decoration:none}
+
+    /* RESPONSIVE */
+    @media(max-width:860px){
+      .nav-links{display:none}.hamburger{display:flex}
+      .terms-layout{grid-template-columns:1fr;padding:1.5rem 1.25rem 4rem}
+      .toc{position:static;margin-bottom:1.5rem}
+    }
+    @media(max-width:560px){
+      .section-header h2{font-size:1.1rem}
+      .contact-links{flex-direction:column;align-items:center}
+    }
+    .terms-content table{width:100%;border-collapse:collapse;margin:0 0 1.25rem;font-size:.86rem;background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .terms-content th,.terms-content td{text-align:left;vertical-align:top;padding:.65rem .85rem;border-bottom:1px solid var(--border);line-height:1.55}
+    .terms-content th{background:var(--warm);color:var(--brown);font-weight:600;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+    .terms-content tr:last-child td{border-bottom:0}
+    .terms-content code{font-size:.8rem;background:var(--warm);padding:.1rem .35rem;border-radius:5px}
+    .tbl-wrap{overflow-x:auto;margin-bottom:1rem}
+    .tbl-wrap table{min-width:520px;margin-bottom:0}
+  </style>
+</head>
+<body>
+
+  <div class="reading-progress" id="readingProgress"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-main">MindStark</span>
+        <span class="logo-sub">Library</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="browse.html">Browse</a></li>
+        <li><a href="book.html">My Books</a></li>
+        <li><a href="feeds.html">News</a></li>
+        <li><a href="membership.html">Membership</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="signin.html" class="nav-cta">Sign In</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="browse.html" onclick="closeMobile()">Browse</a>
+    <a href="book.html" onclick="closeMobile()">My Books</a>
+    <a href="feeds.html" onclick="closeMobile()">News</a>
+    <a href="membership.html" onclick="closeMobile()">Membership</a>
+    <a href="about.html" onclick="closeMobile()">About</a>
+    <a href="signin.html" class="mob-cta" onclick="closeMobile()">Sign In</a>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="breadcrumb"><a href="index.html">Home</a> › Community Guidelines</div>
+      <h1>Community Guidelines</h1>
+      <p>How we keep Inkwell welcoming for readers and writers.</p>
+      <div class="last-updated">📅 Last updated: 1 December 2026</div>
+    </div>
+  </div>
+
+  <div class="terms-layout">
+    <aside class="toc">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#s1"><span class="toc-num">01</span> The short version</a></li>
+        <li><a href="#s2"><span class="toc-num">02</span> Where these apply</a></li>
+        <li><a href="#s3"><span class="toc-num">03</span> Be respectful</a></li>
+        <li><a href="#s4"><span class="toc-num">04</span> Keep people safe</a></li>
+        <li><a href="#s5"><span class="toc-num">05</span> Be genuine</a></li>
+        <li><a href="#s6"><span class="toc-num">06</span> Respect creators and their work</a></li>
+        <li><a href="#s7"><span class="toc-num">07</span> Reporting something</a></li>
+        <li><a href="#s8"><span class="toc-num">08</span> What happens next</a></li>
+        <li><a href="#s9"><span class="toc-num">09</span> If you think we got it wrong</a></li>
+        <li><a href="#s10"><span class="toc-num">10</span> Changes</a></li>
+      </ul>
+    </aside>
+
+    <div class="terms-content">
+      <div class="terms-section" id="s1">
+        <div class="section-header">
+          <div class="section-num">1</div>
+          <span class="section-icon">👀</span>
+          <h2>The short version</h2>
+        </div>
+        <div class="highlight-box success"><strong>Be kind. Be honest. Be original. Keep people safe.</strong> Inkwell is a place where people share stories and ideas. These guidelines are how we keep it welcoming for readers and writers.</div>
+<ul>
+<li>Disagree with ideas, never attack people.</li>
+<li>No harassment, hate, threats or sexual content in comments.</li>
+<li>No spam, scams or fake accounts.</li>
+<li>Don't post other people's work or private information.</li>
+<li>See something wrong? Use the <strong>Report</strong> button.</li>
+</ul>
+      </div>
+
+      <div class="terms-section" id="s2">
+        <div class="section-header">
+          <div class="section-num">2</div>
+          <span class="section-icon">🌍</span>
+          <h2>Where these apply</h2>
+        </div>
+        <p>They apply to everything people post on Inkwell: comments on books, chapters and blog posts, blog posts and books themselves, and creator profiles. Creators also agree to the content rules in the <a href="inkwell-agreement.html">Creator Agreement</a>, and everyone is bound by our <a href="terms_conditions.html">Terms &amp; Conditions</a>.</p>
+      </div>
+
+      <div class="terms-section" id="s3">
+        <div class="section-header">
+          <div class="section-num">3</div>
+          <span class="section-icon">🤝</span>
+          <h2>Be respectful</h2>
+        </div>
+        <ul>
+<li><strong>Critique the work, not the person.</strong> Honest, even harsh, feedback on a story is welcome. Insults aimed at the writer or other readers are not.</li>
+<li><strong>No harassment or bullying.</strong> That includes following someone around the site to pick fights, piling on, or repeated unwanted contact.</li>
+<li><strong>No hate.</strong> Do not attack or demean people because of their race, ethnicity, nationality, religion, gender, sexual orientation, disability, age or similar.</li>
+<li><strong>No threats</strong> of harm to anyone, and no praising or encouraging violence.</li>
+</ul>
+      </div>
+
+      <div class="terms-section" id="s4">
+        <div class="section-header">
+          <div class="section-num">4</div>
+          <span class="section-icon">🛟</span>
+          <h2>Keep people safe</h2>
+        </div>
+        <ul>
+<li><strong>Nothing sexual involving children, ever.</strong> We remove it at once, close the account, and report it to the authorities where the law requires.</li>
+<li><strong>No sexually explicit material in comments or profiles.</strong> Mature themes in a book must follow the Creator Agreement and be clearly marked.</li>
+<li><strong>Don't encourage self-harm.</strong> If you or someone you know is in danger, please contact your local emergency services or someone you trust.</li>
+<li><strong>Protect privacy.</strong> Don't share anyone's address, phone number, ID, private messages or photos without their permission.</li>
+</ul>
+      </div>
+
+      <div class="terms-section" id="s5">
+        <div class="section-header">
+          <div class="section-num">5</div>
+          <span class="section-icon">🧭</span>
+          <h2>Be genuine</h2>
+        </div>
+        <ul>
+<li>No spam, repeated promotion, scams, or links meant to trick people.</li>
+<li>No pretending to be someone else, including another creator, a MindStark team member or a public figure.</li>
+<li>No fake likes, fake comments or fake accounts to push your own work or put down someone else's.</li>
+</ul>
+      </div>
+
+      <div class="terms-section" id="s6">
+        <div class="section-header">
+          <div class="section-num">6</div>
+          <span class="section-icon">✍️</span>
+          <h2>Respect creators and their work</h2>
+        </div>
+        <ul>
+<li>Don't copy and repost someone else's writing, covers or images as your own.</li>
+<li>Short quotes with credit are fine when you are discussing a work.</li>
+<li>Be kind with spoilers. If you must discuss the ending, say so first.</li>
+<li>If you believe your own work has been copied, report it and tell us at <a href="mailto:legal@mindstarklibrary.com">legal@mindstarklibrary.com</a> with a link to the original and to the copy.</li>
+</ul>
+      </div>
+
+      <div class="terms-section" id="s7">
+        <div class="section-header">
+          <div class="section-num">7</div>
+          <span class="section-icon">🚩</span>
+          <h2>Reporting something</h2>
+        </div>
+        <p>Use the <strong>Report</strong> button next to a comment, or on a blog post or book. You must be signed in. Choose a reason and, if you like, add a few details to help us. You can report each item once, and the person you report is not told who you are.</p>
+<p>Please report in good faith. Using the button to harass someone or to try to silence honest disagreement is itself a breach of these guidelines, and can cost you the ability to report.</p>
+      </div>
+
+      <div class="terms-section" id="s8">
+        <div class="section-header">
+          <div class="section-num">8</div>
+          <span class="section-icon">⚖️</span>
+          <h2>What happens next</h2>
+        </div>
+        <p>Our team looks at reports and decides what to do. Depending on how serious it is, we may take no action, remove the comment, post or book, warn the person, limit what they can do, or close their account. For serious cases we act straight away. We may also have to share information with the authorities where the law requires it. We don't always reply to each report individually.</p>
+<p>Creators who are removed or leave are covered by the Creator Agreement.</p>
+      </div>
+
+      <div class="terms-section" id="s9">
+        <div class="section-header">
+          <div class="section-num">9</div>
+          <span class="section-icon">💬</span>
+          <h2>If you think we got it wrong</h2>
+        </div>
+        <p>If your content was removed or your account limited and you think that was a mistake, write to <a href="mailto:support@mindstarklibrary.com">support@mindstarklibrary.com</a>. Tell us what was affected and why you think it should be reviewed. A different person from the original decision will look at it where we can.</p>
+      </div>
+
+      <div class="terms-section" id="s10">
+        <div class="section-header">
+          <div class="section-num">10</div>
+          <span class="section-icon">📝</span>
+          <h2>Changes</h2>
+        </div>
+        <p>We may update these guidelines as the community grows. The date at the top shows when they last changed.</p>
+      </div>
+
+      <div class="contact-card">
+        <h3>Questions about these guidelines?</h3>
+        <p>We're happy to explain.</p>
+        <div class="contact-links"><a class="contact-link" href="mailto:support@mindstarklibrary.com">✉️ support@mindstarklibrary.com</a></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 <a href="index.html">MindStark Library</a> · Nigeria ·
+    <a href="terms_conditions.html">Terms &amp; Conditions</a> ·
+    <a href="privacy.html">Privacy &amp; Cookies</a> ·
+    <a href="inkwell-guidelines.html">Community Guidelines</a>
+  </footer>
+
+  <script>
+    /* Reading progress bar */
+    window.addEventListener('scroll', () => {
+      const doc    = document.documentElement;
+      const scrolled = doc.scrollTop;
+      const total    = doc.scrollHeight - doc.clientHeight;
+      const pct      = total > 0 ? (scrolled / total) * 100 : 0;
+      document.getElementById('readingProgress').style.width = pct + '%';
+
+      /* Highlight active TOC item */
+      const sections = document.querySelectorAll('.terms-section');
+      const links    = document.querySelectorAll('.toc-list a');
+      let current = '';
+      sections.forEach(s => {
+        if (s.getBoundingClientRect().top <= 120) current = s.id;
+      });
+      links.forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+      });
+    });
+
+    /* Mobile menu */
+    const hamburger  = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+    function closeMobile() {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+  <script src="nav.js"></script>
+</body>
+</html>
