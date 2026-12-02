@@ -109,3 +109,21 @@ async function msSyncSession(user, profile) {
   sessionStorage.setItem('ms_current_user', JSON.stringify(sessionUser));
   return sessionUser;
 }
+
+/* ── Browse page: the Coming Soon row comes from the database ──
+   The editorial team manages it on inkwell-coming-soon.html. Until
+   coming-soon.js has real data the old hardcoded row stays hidden. */
+(function () {
+  if (!/(^|\/)browse(\.html)?$/i.test(window.location.pathname)) return;
+  const hide = document.createElement('style');
+  hide.id = 'cs-prehide';
+  hide.textContent = '.coming-soon-section{display:none!important}';
+  document.head.appendChild(hide);
+  function loadComingSoon() {
+    const s = document.createElement('script');
+    s.src = 'coming-soon.js';
+    document.body.appendChild(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadComingSoon);
+  else loadComingSoon();
+})();

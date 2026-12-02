@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="robots" content="noindex"/>
+<link rel="icon" type="image/png" href="logo.png"/>
+<title>Coming Soon · Editorial · MindStark Inkwell</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--cream:#f5f0e8;--warm:#ede5d5;--brown:#3b2a1a;--gold:#c8963e;--gold-deep:#8a5f16;--rust:#a0522d;--text:#2c1e0f;--muted:#6f5b47;--card:#fff;--surface:#faf6ef;--border:rgba(200,150,62,.28);--border-bright:rgba(200,150,62,.5);--green:#2f6b3a;--red:#a03030}
+body.dark-mode,html[data-theme="dark"] body{--cream:#0d0905;--warm:#17100a;--brown:#f5f0e8;--text:rgba(245,240,232,.92);--muted:rgba(245,240,232,.55);--card:#1e1510;--surface:#17100a;--border:rgba(200,150,62,.2);--gold-deep:#e0b058;--green:#6fcf85;--red:#ff8a8a}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden}
+nav{position:sticky;top:0;z-index:200;background:color-mix(in srgb,var(--cream) 90%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;max-width:1100px;margin:0 auto;gap:.75rem}
+.logo{display:flex;flex-direction:column;line-height:1;text-decoration:none}
+.logo-main{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--brown)}
+.logo-sub{font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-deep)}
+.nav-links{display:flex;gap:.25rem;list-style:none;align-items:center}
+.nav-links a{text-decoration:none;color:var(--muted);font-size:.9rem;font-weight:500;padding:.45rem .95rem;border-radius:50px}
+.nav-links a:hover{color:var(--gold-deep);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.hamburger{display:none;flex-direction:column;gap:5px;padding:.4rem;background:none;border:none;cursor:pointer}
+.hamburger span{display:block;width:24px;height:2px;background:var(--brown);border-radius:2px}
+@media(max-width:768px){.nav-links{display:none}.hamburger{display:flex}.nav-inner{padding:.9rem 1rem}}
+
+.wrap{max-width:1100px;margin:0 auto;padding:2.5rem 2rem 5rem}
+@media(max-width:600px){.wrap{padding:1.5rem 1rem 4rem}}
+.eyebrow{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep);font-weight:600}
+h1{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,4vw,2.4rem);font-weight:900;color:var(--brown);line-height:1.15;margin:.2rem 0 .5rem}
+.lead{color:var(--muted);max-width:42rem}
+.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.75rem}
+.btn{font:600 .9rem 'DM Sans',sans-serif;border-radius:50px;padding:.7rem 1.5rem;border:1.5px solid var(--brown);background:transparent;color:var(--brown);cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--brown);color:var(--cream)}
+.btn.primary{background:var(--brown);color:var(--cream)}
+.btn.primary:hover{background:var(--gold);border-color:var(--gold);color:#2b1c0e}
+.btn.small{padding:.4rem .95rem;font-size:.78rem}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.notice{padding:2.5rem 1.5rem;text-align:center;color:var(--muted);border:1.5px dashed var(--border-bright);border-radius:18px}
+.list{display:flex;flex-direction:column;gap:.85rem}
+.item{display:flex;gap:1.1rem;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:.9rem 1.1rem .9rem .9rem}
+.thumb{width:62px;height:84px;border-radius:5px 10px 10px 5px;flex-shrink:0;background:linear-gradient(145deg,#5c3a2a,#2b1d10);overflow:hidden;box-shadow:0 8px 16px -10px rgba(59,42,26,.6)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.info{flex:1;min-width:0}
+.t{font-family:'Playfair Display',serif;font-weight:700;font-size:1.05rem;color:var(--brown);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.45rem}
+.chip{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.18rem .65rem;border-radius:50px;border:1px solid var(--border-bright);color:var(--gold-deep)}
+.chip.live{border-color:var(--green);color:var(--green)}
+.chip.passed{border-color:var(--red);color:var(--red)}
+.when{font-size:.8rem;color:var(--muted)}
+.actions{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:720px){.item{flex-wrap:wrap}.actions{width:100%;justify-content:flex-start}}
+
+.overlay{position:fixed;inset:0;z-index:500;background:rgba(20,12,5,.58);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:1.25rem}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border-bright);border-radius:24px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto}
+.mh{padding:1.4rem 1.6rem 1rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:1}
+.mh h2{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--brown)}
+.mb{padding:1.4rem 1.6rem}
+.mf{padding:1rem 1.6rem 1.4rem;border-top:1px solid var(--border);display:flex;gap:.75rem;justify-content:flex-end;position:sticky;bottom:0;background:var(--card)}
+.fg{margin-bottom:1.15rem}
+label.l{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-bottom:.4rem}
+input[type=text],input[type=date],textarea{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border-bright);border-radius:12px;padding:.8rem 1rem;font:400 .92rem 'DM Sans',sans-serif;outline:none}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent)}
+textarea{min-height:110px;resize:vertical;line-height:1.6}
+.hint{font-size:.74rem;color:var(--muted);margin-top:.35rem}
+.hint.count{text-align:right;font-family:ui-monospace,monospace}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.check{display:flex;gap:.6rem;align-items:flex-start;font-size:.88rem;cursor:pointer}
+.check input{margin-top:.25rem;accent-color:var(--gold)}
+.cover-box{display:flex;gap:1rem;align-items:center}
+.cover-prev{width:84px;height:112px;border-radius:6px 12px 12px 6px;background:linear-gradient(145deg,#5c3a2a,#2b1d10);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font-size:.7rem;text-align:center;padding:.4rem}
+.cover-prev img{width:100%;height:100%;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:calc(1.75rem + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:var(--brown);color:var(--cream);padding:.75rem 1.5rem;border-radius:50px;font-size:.88rem;font-weight:500;transition:transform .35s;z-index:999;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="index.html"><span class="logo-main">MindStark</span><span class="logo-sub">Inkwell</span></a>
+    <ul class="nav-links">
+      <li><a href="browse.html">Browse</a></li>
+      <li><a href="inkwell.html">Inkwell</a></li>
+      <li><a href="inkwell-admin.html">Editorial desk</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="bar">
+    <div>
+      <div class="eyebrow">Editorial desk</div>
+      <h1>Coming Soon</h1>
+      <p class="lead">Books you add here appear in the “Coming Soon” row on the Browse page once you publish them, and drop off by themselves after their release date.</p>
+    </div>
+    <button class="btn primary" id="add-btn" style="display:none">+ Add a book</button>
+  </div>
+
+  <div id="state" class="notice">Checking your access…</div>
+  <div id="list" class="list"></div>
+</main>
+
+<!-- Add / edit form -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="mh"><h2 id="m-title">Add a book</h2></div>
+    <div class="mb">
+      <div class="fg">
+        <label class="l" for="f-title">Title</label>
+        <input type="text" id="f-title" maxlength="120" placeholder="e.g. Riverdale FC"/>
+      </div>
+      <div class="fg">
+        <label class="l" for="f-author">Author</label>
+        <input type="text" id="f-author" maxlength="160" placeholder="e.g. Jane Doe"/>
+      </div>
+      <div class="fg">
+        <label class="l" for="f-genres">Genre</label>
+        <input type="text" id="f-genres" maxlength="160" placeholder="Drama, Sports, Fiction"/>
+        <div class="hint">Separate with commas. Shown as “Drama · Sports · Fiction”.</div>
+      </div>
+      <div class="fg">
+        <label class="l" for="f-desc">Description</label>
+        <textarea id="f-desc" maxlength="600" placeholder="A short teaser readers will see on the card."></textarea>
+        <div class="hint count" id="desc-count">0 / 600</div>
+      </div>
+      <div class="fg">
+        <div class="row2">
+          <div>
+            <label class="l" for="f-date">Release date</label>
+            <input type="date" id="f-date"/>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <label class="check"><input type="checkbox" id="f-month"/> <span>Show the month only<br/><span class="hint">e.g. “December 2026”</span></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="l" for="f-cover">Book cover</label>
+        <div class="cover-box">
+          <div class="cover-prev" id="cover-prev">No cover</div>
+          <div>
+            <input type="file" id="f-cover" accept="image/jpeg,image/png,image/webp"/>
+            <div class="hint">JPG, PNG or WebP, up to 2 MB. Portrait (3:4 or 2:3) looks best.</div>
+          </div>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:0">
+        <label class="check"><input type="checkbox" id="f-live"/> <span>Show on the Browse page now<br/><span class="hint">Leave unticked to keep it as a draft.</span></span></label>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn" id="cancel-btn" type="button">Cancel</button>
+      <button class="btn primary" id="save-btn" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="supabase.js"></script>
+<script src="nav.js"></script>
+<script>
+(function () {
+  'use strict';
+  var MAX_COVER = 2 * 1024 * 1024;
+  var TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var COVER_OK = [
+    /^https:\/\/wgcpuohwyarhjlndmnlj\.supabase\.co\/storage\/v1\/object\/public\/inkwell-files\/coming-soon\/[\w.\-]+$/,
+    /^[\w\-]+\.(png|jpe?g|webp|gif)$/i
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var rows = [], editing = null, newCover = null, saving = false;
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function lastVisible(r) {           /* last day the card still shows on Browse */
+    if (!r.month_only) return r.release_date;
+    var p = r.release_date.split('-'), y = +p[0], m = +p[1];
+    var end = new Date(y, m, 0).getDate();   /* day 0 of next month = last day of this one */
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(end).padStart(2, '0');
+  }
+  function dateLabel(r) {
+    var p = r.release_date.split('-');
+    return r.month_only ? MONTHS[+p[1] - 1] + ' ' + p[0] : (+p[2]) + ' ' + MONTHS[+p[1] - 1].slice(0, 3) + ' ' + p[0];
+  }
+  function coverOk(u) { return !!u && COVER_OK.some(function (re) { return re.test(u); }); }
+  function normGenres(s) {
+    return s.split(/[,·•|]/).map(function (x) { return x.trim(); }).filter(Boolean).join(' · ');
+  }
+
+  /* ── Render list ── */
+  function render() {
+    var list = $('list');
+    list.innerHTML = '';
+    if (!rows.length) {
+      $('state').style.display = ''; $('state').textContent = 'No books yet. Use “Add a book” to create the first one.';
+      return;
+    }
+    $('state').style.display = 'none';
+    var today = todayISO();
+    rows.forEach(function (r) {
+      var passed = r.is_published && lastVisible(r) < today;
+      var item = el('div', 'item');
+      var thumb = el('div', 'thumb');
+      if (coverOk(r.cover_url)) { var im = document.createElement('img'); im.src = r.cover_url; im.alt = ''; im.onerror = function () { im.remove(); }; thumb.appendChild(im); }
+      var info = el('div', 'info');
+      info.appendChild(el('div', 't', r.title));
+      info.appendChild(el('div', 'sub', [r.author, r.genres].filter(Boolean).join(' · ')));
+      var meta = el('div', 'meta');
+      meta.appendChild(el('span', 'chip ' + (passed ? 'passed' : r.is_published ? 'live' : ''), passed ? 'Released · hidden' : r.is_published ? 'Live on Browse' : 'Draft'));
+      meta.appendChild(el('span', 'when', dateLabel(r)));
+      info.appendChild(meta);
+
+      var act = el('div', 'actions');
+      var edit = el('button', 'btn small', 'Edit'); edit.onclick = function () { openForm(r); };
+      var pub = el('button', 'btn small', r.is_published ? 'Unpublish' : 'Publish'); pub.onclick = function () { togglePublish(r, pub); };
+      var del = el('button', 'btn small danger', 'Delete'); del.onclick = function () { remove(r, del); };
+      act.appendChild(edit); act.appendChild(pub); act.appendChild(del);
+
+      item.appendChild(thumb); item.appendChild(info); item.appendChild(act);
+      list.appendChild(item);
+    });
+  }
+
+  async function load() {
+    var res = await window._sb.from('inkwell_coming_soon').select('*').order('release_date', { ascending: true });
+    if (res.error) { $('state').style.display = ''; $('state').textContent = 'Could not load the list. Please refresh.'; return; }
+    rows = res.data || [];
+    render();
+  }
+
+  /* ── Publish / delete ── */
+  async function togglePublish(r, btn) {
+    var going = !r.is_published;
+    if (going && lastVisible(r) < todayISO()) { toast('This release date has passed. Edit the book and set a new date first.'); return; }
+    btn.disabled = true;
+    var res = await window._sb.from('inkwell_coming_soon').update({ is_published: going }).eq('id', r.id);
+    btn.disabled = false;
+    if (res.error) { toast('Could not update. Please try again.'); return; }
+    toast(going ? 'Now showing on Browse.' : 'Removed from Browse (kept as a draft).');
+    load();
+  }
+  async function remove(r, btn) {
+    if (!window.confirm('Delete “' + r.title + '”? This cannot be undone.')) return;
+    btn.disabled = true;
+    var res = await window._sb.from('inkwell_coming_soon').delete().eq('id', r.id);
+    btn.disabled = false;
+    if (res.error) { toast('Could not delete. Please try again.'); return; }
+    toast('Deleted.');
+    load();
+  }
+
+  /* ── Form ── */
+  function setPreview(url) {
+    var box = $('cover-prev'); box.innerHTML = '';
+    if (url) { var im = document.createElement('img'); im.src = url; im.alt = 'Cover preview'; box.appendChild(im); }
+    else box.textContent = 'No cover';
+  }
+  function openForm(r) {
+    editing = r || null; newCover = null;
+    $('m-title').textContent = r ? 'Edit book' : 'Add a book';
+    $('f-title').value = r ? r.title : '';
+    $('f-author').value = r ? r.author : '';
+    $('f-genres').value = r ? r.genres.split(' · ').join(', ') : '';
+    $('f-desc').value = r ? r.description : '';
+    $('f-date').value = r ? r.release_date : '';
+    $('f-month').checked = r ? r.month_only : false;
+    $('f-live').checked = r ? r.is_published : false;
+    $('f-cover').value = '';
+    setPreview(r && coverOk(r.cover_url) ? r.cover_url : null);
+    $('desc-count').textContent = $('f-desc').value.length + ' / 600';
+    $('overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    $('f-title').focus();
+  }
+  function closeForm() {
+    $('overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  $('f-desc').addEventListener('input', function () { $('desc-count').textContent = this.value.length + ' / 600'; });
+  $('f-cover').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) { newCover = null; setPreview(editing && coverOk(editing.cover_url) ? editing.cover_url : null); return; }
+    if (!TYPES[f.type]) { toast('Cover must be a JPG, PNG or WebP image.'); this.value = ''; newCover = null; return; }
+    if (f.size > MAX_COVER) { toast('Cover is too large. Maximum 2 MB.'); this.value = ''; newCover = null; return; }
+    newCover = f;
+    setPreview(URL.createObjectURL(f));
+  });
+
+  async function save() {
+    if (saving) return;
+    var title = $('f-title').value.trim();
+    var desc = $('f-desc').value.trim();
+    var date = $('f-date').value;
+    var genres = normGenres($('f-genres').value);
+    var live = $('f-live').checked, monthOnly = $('f-month').checked;
+    if (!title) { toast('Please add a title.'); return; }
+    if (!desc) { toast('Please write a short description.'); return; }
+    if (!date) { toast('Please choose a release date.'); return; }
+    if (genres.length > 160) { toast('Genre list is too long.'); return; }
+    var probe = { release_date: date, month_only: monthOnly };
+    if (live && lastVisible(probe) < todayISO()) { toast('A live book needs a release date that has not passed yet.'); return; }
+
+    saving = true; var btn = $('save-btn'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      var coverUrl = editing ? editing.cover_url : null;
+      if (newCover) {
+        var ext = TYPES[newCover.type];
+        var name = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) + '.' + ext;
+        var path = 'coming-soon/' + name;
+        var up = await window._sb.storage.from('inkwell-files').upload(path, newCover, { contentType: newCover.type, upsert: false });
+        if (up.error) { toast('Cover upload failed: ' + (up.error.message || 'unknown error')); return; }
+        coverUrl = window._sb.storage.from('inkwell-files').getPublicUrl(path).data.publicUrl;
+      }
+      var payload = {
+        title: title, author: $('f-author').value.trim(), genres: genres, description: desc,
+        cover_url: coverUrl, release_date: date, month_only: monthOnly, is_published: live
+      };
+      var res = editing
+        ? await window._sb.from('inkwell_coming_soon').update(payload).eq('id', editing.id)
+        : await window._sb.from('inkwell_coming_soon').insert(payload);
+      if (res.error) { toast('Could not save: ' + (res.error.message || 'unknown error')); return; }
+      closeForm();
+      toast(live ? 'Saved. It is now on the Browse page.' : 'Saved as a draft.');
+      load();
+    } catch (e) {
+      toast('Something went wrong. Please try again.');
+    } finally {
+      saving = false; btn.disabled = false; btn.textContent = 'Save';
+    }
+  }
+
+  $('add-btn').addEventListener('click', function () { openForm(null); });
+  $('cancel-btn').addEventListener('click', closeForm);
+  $('save-btn').addEventListener('click', save);
+  $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeForm(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('overlay').classList.contains('open')) closeForm(); });
+
+  /* ── Access: editorial team (Inkwell admins) only. The database enforces this too. ── */
+  async function init() {
+    try {
+      var u = await window._sb.auth.getUser();
+      var user = u && u.data && u.data.user;
+      if (!user) { window.location.href = 'signin.html'; return; }
+      var a = await window._sb.rpc('inkwell_is_admin');
+      if (a.error || a.data !== true) { $('state').textContent = 'This page is for the Inkwell editorial team only.'; return; }
+      $('add-btn').style.display = '';
+      $('state').textContent = 'Loading…';
+      load();
+    } catch (e) {
+      $('state').textContent = 'Could not check your access. Please refresh.';
+    }
+  }
+  function boot(tries) {
+    if (window._sb) return init();
+    if (tries > 40) { $('state').textContent = 'Could not connect. Please refresh.'; return; }
+    setTimeout(function () { boot(tries + 1); }, 500);
+  }
+  boot(0);
+})();
+</script>
+</body>
+</html>
