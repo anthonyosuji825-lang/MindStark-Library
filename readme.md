@@ -120,6 +120,12 @@ Writers use the **Blogs** tab in `inkwell-write.html` (list of posts, rich-text 
 
 ## 5. Creator agreement, resignation and account deletion
 
+### Cancel membership / turn off auto-renewal (built, part of the Membership feature)
+- **Where:** Profile > "My Membership" card. Shows the plan, the date access ends and whether it renews. "Turn off auto-renewal" asks for confirmation first.
+- **How:** `/api/cancel-membership` (same Vercel variables as the Paystack functions). It only touches subscriptions on MindStark's two monthly plan codes and only for the signed-in person's own email (the Paystack account is shared with MegaDen). Annual plans are one payment, so they never renew.
+- **Effect:** the member keeps access until `membership_expiry`; they are just not charged again. If Paystack can't be reached the page says so and never shows a wrong state.
+- **Still to test live:** a real Paystack test subscription (can't be done from the build environment).
+
 ### Account deletion (built; database part waiting for your go)
 - **Where:** Profile page, "Delete My Account". It warns that deleting the library account deletes the whole MindStark account (Connect, Wallet, Arena, files). The person types their email to confirm.
 - **What blocks it** (the page lists these): Wallet balance above zero; an active paid membership (until it expires; the site has no cancel button, so Paystack would keep charging); Inkwell creators (must resign, then wait the 30-day retention); admins; owners of a Connect room.

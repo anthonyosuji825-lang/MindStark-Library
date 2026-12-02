@@ -516,6 +516,10 @@ body.focus-mode .focus-exit { display: inline-flex; align-items: center; gap: .4
 .actions-btn{display:none}
 .hamburger.ms-avatar-btn{border:0;background:none}
 
+/* Save draft + Submit live at the right of the ribbon (story workspace, desktop) */
+.ws-story-actions{display:none}
+@media (min-width:768px){.ws-story-actions{display:flex;align-items:center;gap:.55rem;margin-left:auto;flex-shrink:0}.ws-tabs .ca-link.ca-ribbon{margin-left:.35rem}}
+
 /* ── DESIGN POLISH ───────────────────────────────────────── */
 .toolbar-group{background:color-mix(in srgb,var(--brown) 5%,transparent);padding:.15rem .2rem}
 .tool-btn.active{box-shadow:inset 0 0 0 1px var(--border-bright)}
@@ -584,7 +588,7 @@ body.blogs-mode .ws-tabset[hidden]+.ws-style-btn+.ws-tools{margin-left:0;padding
 .ws-ins button{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border-bright);background:var(--card-bg);color:var(--text);font:600 .78rem 'DM Sans',sans-serif;padding:.4rem .85rem;border-radius:50px;cursor:pointer;white-space:nowrap}
 .ws-ins button:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card-bg))}
 .ws-ins button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-body.blogs-mode .write-layout,body.blogs-mode .nav-center,body.blogs-mode #nav-save-btn,body.blogs-mode #nav-submit-btn,body.blogs-mode #actions-btn{display:none!important}
+body.blogs-mode .ws-story-actions,body.blogs-mode .write-layout,body.blogs-mode .nav-center,body.blogs-mode #nav-save-btn,body.blogs-mode #nav-submit-btn,body.blogs-mode #actions-btn{display:none!important}
 #blog-ws{display:none;flex:1;min-height:0;position:relative;z-index:1;overflow:hidden}
 body.blogs-mode #blog-ws{display:flex}
 
@@ -1508,10 +1512,6 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
     </div>
     <div class="nav-right">
       <ul class="nav-links"><li><a href="signin.html" class="nav-cta">Sign In</a></li></ul>
-      <button class="btn-sm btn-outline-sm mob-only" id="nav-save-btn">Save draft</button>
-      <button class="btn-sm btn-brown-sm mob-only" id="nav-submit-btn">Submit
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </button>
       <button class="icon-btn actions-btn" id="actions-btn" aria-label="Book actions"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
       <button class="hamburger" id="hamburger" aria-label="Open menu"></button>
     </div>
@@ -1556,6 +1556,12 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
     <span>Preview</span>
   </button>
+  <div class="ws-story-actions" id="ws-story-actions">
+    <button class="btn-sm btn-outline-sm mob-only" id="nav-save-btn">Save draft</button>
+    <button class="btn-sm btn-brown-sm mob-only" id="nav-submit-btn">Submit
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+  </div>
   <div class="sf-scrim" id="sf-scrim"></div>
   <div class="ws-scrim" id="ws-scrim" hidden></div>
   <div class="ws-style-wrap">

@@ -656,6 +656,29 @@
 </div>
 
 
+<!-- MY MEMBERSHIP -->
+<div class="section-card full" id="memSection">
+  <div class="card-head"><h3>💳 My Membership</h3></div>
+  <div class="card-body">
+    <div id="memLoading" style="font-size:.88rem;color:var(--muted)">Loading your membership…</div>
+    <div id="memFree" hidden style="font-size:.9rem;line-height:1.7">You are on the free plan. <a href="membership.html" style="color:var(--gold)">See membership plans →</a></div>
+    <div id="memActive" hidden>
+      <p id="memPlan" style="font-size:1rem;font-weight:600;margin-bottom:.25rem"></p>
+      <p id="memEnds" style="font-size:.88rem;color:var(--muted);margin-bottom:.6rem"></p>
+      <p id="memRenew" style="font-size:.88rem;line-height:1.7;margin-bottom:.8rem">Checking auto-renewal…</p>
+      <button class="danger-btn" id="memCancel" type="button" hidden>Turn off auto-renewal</button>
+      <div id="memConfirm" hidden style="margin-top:.8rem">
+        <p style="font-size:.86rem;line-height:1.7;margin-bottom:.7rem">You will not be charged again. You keep your plan until the date above. We can't refund the period you've already paid for, and you can subscribe again at any time.</p>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+          <button class="danger-btn" id="memConfirmGo" type="button">Yes, turn it off</button>
+          <button class="danger-btn" id="memConfirmNo" type="button" style="border-color:var(--border);color:var(--muted)">Keep auto-renewal</button>
+        </div>
+      </div>
+    </div>
+    <div id="memMsg" role="alert" style="font-size:.85rem;color:#c53030;min-height:1.2em;margin-top:.5rem"></div>
+  </div>
+</div>
+
 <!-- DELETE ACCOUNT -->
 <div class="section-card full" id="delSection">
   <div class="card-head"><h3>🗑️ Delete My Account</h3></div>
@@ -1179,6 +1202,55 @@
     setTimeout(() => window.location.href = 'signin.html', 1200);
   }
 
+
+  /* ── MY MEMBERSHIP ──────────────────────── */
+  (function () {
+    const $ = id => document.getElementById(id);
+    const NAMES = { pro: 'Reader Pro', scholar: 'Scholar' };
+    let endsText = '';
+    const show = id => ['memLoading', 'memFree', 'memActive'].forEach(x => { $(x).hidden = x !== id; });
+    async function api(action) {
+      const s = await window._sb.auth.getSession();
+      const token = s && s.data && s.data.session && s.data.session.access_token;
+      if (!token) throw new Error('Please sign in again.');
+      const r = await fetch('/api/cancel-membership', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ action }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+      return j;
+    }
+    function renewing(on) {
+      $('memRenew').textContent = on ? 'Your plan renews automatically every month.' : 'Auto-renewal is off. Your plan will not be charged again and ends on the date above.';
+      $('memCancel').hidden = !on; $('memConfirm').hidden = true;
+    }
+    let started = false;
+    async function load() {
+      if (started) return; started = true;
+      try {
+        const u = await window._sb.auth.getUser();
+        const id = u && u.data && u.data.user && u.data.user.id;
+        if (!id) { show('memFree'); return; }
+        const { data } = await window._sb.from('profiles').select('membership_plan,membership_active,membership_expiry').eq('id', id).maybeSingle();
+        const exp = data && data.membership_expiry ? new Date(data.membership_expiry) : null;
+        if (!data || !data.membership_active || (exp && exp <= new Date())) { show('memFree'); return; }
+        endsText = exp ? exp.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        $('memPlan').textContent = (NAMES[data.membership_plan] || 'Paid plan') + ' · active';
+        $('memEnds').textContent = endsText ? 'Access until ' + endsText : '';
+        show('memActive');
+        try { renewing((await api('status')).auto_renew === true); }
+        catch (e) { $('memRenew').textContent = 'We could not check auto-renewal right now.'; }
+      } catch (e) { show('memFree'); }
+    }
+    $('memCancel').addEventListener('click', () => { $('memConfirm').hidden = false; $('memCancel').hidden = true; $('memMsg').textContent = ''; });
+    $('memConfirmNo').addEventListener('click', () => { $('memConfirm').hidden = true; $('memCancel').hidden = false; });
+    $('memConfirmGo').addEventListener('click', async () => {
+      $('memConfirmGo').disabled = true; $('memMsg').textContent = '';
+      try { await api('cancel'); renewing(false); if (typeof showToast === 'function') showToast('Auto-renewal turned off'); }
+      catch (e) { $('memMsg').textContent = e.message; }
+      $('memConfirmGo').disabled = false;
+    });
+    document.addEventListener('supabase:ready', load, { once: true });
+    if (window._sb) load();
+  })();
 
   /* ── DELETE ACCOUNT ─────────────────────── */
   (function () {
