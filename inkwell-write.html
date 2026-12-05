@@ -520,6 +520,19 @@ body.focus-mode .focus-exit { display: inline-flex; align-items: center; gap: .4
 .ws-story-actions{display:none}
 @media (min-width:768px){.ws-story-actions{display:flex;align-items:center;gap:.55rem;margin-left:auto;flex-shrink:0}.ws-tabs .ca-link.ca-ribbon{margin-left:.35rem}}
 
+/* Story workspace: quick formatting bubble above highlighted text */
+#st-sel-bar{position:fixed;z-index:400;display:flex;align-items:center;gap:1px;padding:4px;border-radius:12px;background:var(--brown);color:var(--cream);box-shadow:var(--pop);opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .12s,transform .12s}
+#st-sel-bar.show{opacity:1;transform:none;pointer-events:auto}
+#st-sel-bar[hidden]{display:none}
+#st-sel-bar button{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 .45rem;border:0;border-radius:8px;background:none;color:inherit;font:700 .78rem 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+#st-sel-bar button:hover{background:rgba(255,255,255,.14)}
+#st-sel-bar button.active{background:rgba(255,255,255,.26)}
+#st-sel-bar button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#st-sel-bar .sb-serif{font-family:'Lora',Georgia,serif;font-size:.98rem}
+#st-sel-bar .sb-sep{width:1px;height:18px;margin:0 3px;background:rgba(255,255,255,.22)}
+html[data-theme="dark"] #st-sel-bar{background:#2a2016;color:#f4ecde;border:1px solid var(--border-bright)}
+@media (max-width:767px){#st-sel-bar button{min-width:34px;height:36px}#st-sel-bar{max-width:calc(100vw - 16px);overflow-x:auto}}
+@media (prefers-reduced-motion:reduce){#st-sel-bar{transition:none}}
 /* ── DESIGN POLISH ───────────────────────────────────────── */
 .toolbar-group{background:color-mix(in srgb,var(--brown) 5%,transparent);padding:.15rem .2rem}
 .tool-btn.active{box-shadow:inset 0 0 0 1px var(--border-bright)}
@@ -5174,6 +5187,88 @@ document.getElementById('book-select').addEventListener('change', async function
   if (typeof ob === 'function') window.openBook = function () { const r = ob.apply(this, arguments); schedule(); return r; };
   try { const d = localStorage.getItem('ink-spv-dev'); if (/^(desktop|tablet|phone)$/.test(d)) setDev(d); } catch (e) {}
   setZoom(100);
+})();
+</script>
+  <div id="st-sel-bar" role="toolbar" aria-label="Quick text formatting" hidden>
+    <button type="button" data-c="bold" aria-label="Bold" title="Bold (Ctrl+B)"><span class="sb-serif" style="font-weight:900">B</span></button>
+    <button type="button" data-c="italic" aria-label="Italic" title="Italic (Ctrl+I)"><span class="sb-serif" style="font-style:italic">I</span></button>
+    <button type="button" data-c="underline" aria-label="Underline" title="Underline (Ctrl+U)"><span class="sb-serif" style="text-decoration:underline">U</span></button>
+    <span class="sb-sep"></span>
+    <button type="button" data-b="h1" aria-label="Heading 1" title="Heading 1">H1</button>
+    <button type="button" data-b="h2" aria-label="Heading 2" title="Heading 2">H2</button>
+    <button type="button" data-b="h3" aria-label="Heading 3" title="Heading 3">H3</button>
+    <button type="button" data-b="blockquote" aria-label="Quote" title="Quote"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 17.5c0-4.2 1.7-7 5-8.5l.9 1.4C8.2 11.5 7.5 12.7 7.4 14H10v5H4zM14 17.5c0-4.2 1.7-7 5-8.5l.9 1.4c-1.7 1.1-2.4 2.3-2.5 3.6H20v5h-6z" transform="translate(-1 -3)"/></svg></button>
+    <span class="sb-sep"></span>
+    <button type="button" data-c="justifyLeft" aria-label="Align left" title="Align left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10.5h10M4 15h16M4 19.5h10"/></svg></button>
+    <button type="button" data-c="justifyCenter" aria-label="Align center" title="Align center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 10.5h10M4 15h16M7 19.5h10"/></svg></button>
+    <button type="button" data-c="justifyRight" aria-label="Align right" title="Align right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 10.5h10M4 15h16M10 19.5h10"/></svg></button>
+  </div>
+<script>
+/* Story workspace: quick formatting bubble when text is highlighted (B / I / U, H1-H3, quote, alignment). */
+(function () {
+  var ed = document.getElementById('editor'), bar = document.getElementById('st-sel-bar');
+  if (!ed || !bar) return;
+  var down = false, t = 0, saved = null;
+  function range() {
+    if (document.body.classList.contains('blogs-mode') || !ed.isContentEditable) return null;
+    var st = document.getElementById('story-stage'); if (st && st.dataset.view === 'preview') return null;
+    var s = getSelection(); if (!s || !s.rangeCount || s.isCollapsed) return null;
+    if (!ed.contains(s.anchorNode) || !ed.contains(s.focusNode)) return null;
+    var r = s.getRangeAt(0); if (!r.toString().trim()) return null;
+    var n = r.commonAncestorContainer, el = n.nodeType === 1 ? n : n.parentElement;
+    if (!el || el.closest('figure, hr, .scene-break')) return null;
+    return r;
+  }
+  function hide() { bar.classList.remove('show'); setTimeout(function () { if (!bar.classList.contains('show')) bar.hidden = true; }, 160); }
+  function state() {
+    var blk = ''; try { blk = (document.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, ''); } catch (e) {}
+    bar.querySelectorAll('button').forEach(function (b) {
+      var on = false;
+      try {
+        if (b.dataset.c) on = document.queryCommandState(b.dataset.c);
+        else if (b.dataset.b) on = blk === b.dataset.b;
+      } catch (e) {}
+      b.classList.toggle('active', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function update() {
+    var r = range();
+    if (!r) { if (!bar.hidden) hide(); return; }
+    var rc = r.getBoundingClientRect(); if (!rc.width && !rc.height) return;
+    bar.hidden = false; state();
+    var w = bar.offsetWidth, h = bar.offsetHeight, coarse = matchMedia('(pointer:coarse)').matches;
+    var top = coarse ? rc.bottom + 14 : rc.top - h - 10;
+    if (top < 8) top = rc.bottom + 10;
+    if (top + h > innerHeight - 8) top = Math.max(8, rc.top - h - 10);
+    bar.style.left = Math.max(8, Math.min(rc.left + rc.width / 2 - w / 2, innerWidth - w - 8)) + 'px';
+    bar.style.top = top + 'px';
+    requestAnimationFrame(function () { bar.classList.add('show'); });
+  }
+  function soon(ms) { clearTimeout(t); t = setTimeout(update, ms); }
+  document.addEventListener('selectionchange', function () {
+    var s = getSelection(); if (s && s.rangeCount && ed.contains(s.anchorNode)) saved = s.getRangeAt(0).cloneRange();
+    if (!down) soon(140);
+  });
+  document.addEventListener('pointerdown', function (e) { if (e.target.closest('#st-sel-bar')) return; down = true; hide(); }, true);
+  document.addEventListener('pointerup', function () { if (!down) return; down = false; soon(30); }, true);
+  ed.addEventListener('keyup', function (e) { if (e.shiftKey || /^(Arrow|Home|End)/.test(e.key) || (e.ctrlKey && e.key.toLowerCase() === 'a')) soon(30); });
+  window.addEventListener('resize', function () { soon(60); });
+  document.addEventListener('scroll', function () { if (bar.classList.contains('show')) soon(0); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bar.hidden) hide(); });
+  ['mousedown', 'pointerdown'].forEach(function (ev) { bar.addEventListener(ev, function (e) { e.preventDefault(); }); });
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var s = getSelection();
+    if (saved && (!s.rangeCount || s.isCollapsed)) { s.removeAllRanges(); s.addRange(saved); }   // touch taps can drop the selection first
+    ed.focus();
+    if (b.dataset.c) document.execCommand(b.dataset.c, false, null);
+    else if (b.dataset.b) {
+      var cur = ''; try { cur = (document.queryCommandValue('formatBlock') || '').toLowerCase().replace(/[<>]/g, ''); } catch (x) {}
+      document.execCommand('formatBlock', false, cur === b.dataset.b ? 'p' : b.dataset.b);   // pressing the same heading again turns it back into a paragraph
+    }
+    ed.dispatchEvent(new Event('input', { bubbles: true }));
+    soon(0);
+  });
 })();
 </script>
 <script src="inkwell-resign-banner.js"></script>
