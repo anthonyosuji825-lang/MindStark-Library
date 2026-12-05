@@ -1306,6 +1306,7 @@ body.dark-mode .ms-scrolling::-webkit-scrollbar-thumb{background:rgba(224,176,88
 
 <div class="toast" id="toast"></div>
 
+<script src="genres.js"></script>
 <script src="supabase.js"></script>
 <script src="nav.js"></script>
 <script>
@@ -1592,7 +1593,7 @@ let hasPriorExperience = null, stillWithPriorOrg = null, consented = false, excl
 const MAX_ID_DOC_BYTES = 5 * 1024 * 1024;   // 5MB
 const MAX_PASSPORT_PHOTO_BYTES = 2 * 1024 * 1024; // 2MB
 const MIN_APPLICANT_AGE = 18;
-const GENRES = ['Romance','Thriller','Sci-Fi','Fantasy','Mystery','Horror','Adventure','Historical','Literary Fiction','Drama','Comedy','Young Adult'];
+const GENRES = MSGenres.labels();
 const TOPICS = ['Writing Tips','Book Reviews','Opinion','Culture','Lifestyle','Tech','Personal Essays','Interviews'];
 
 function renderGenreGrid() {

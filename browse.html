@@ -16,6 +16,7 @@
     })();
   </script>
   <meta name="theme-color" content="#f5f0e8"/>
+  <script src="genres.js"></script>
   <script src="supabase.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <link rel="icon" type="image/png" href="logo.png"/>
@@ -1606,6 +1607,8 @@ nav{transition:transform .28s ease}
   body footer{margin-top:.5rem;color:rgba(245,240,232,.6)}
   body footer a{color:rgba(224,176,88,.95)}
 }
+  /* The genre list is long, so the desktop sidebar scrolls inside itself instead of running off the screen */
+  @media (min-width:861px){ body .sidebar{max-height:calc(100vh - 112px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin} }
 </style>
 <style id="polish-view">
 /* ═══ Grid / List switch ═══ */
@@ -2337,27 +2340,24 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
         </button>
       </div>
 
-      <div class="sidebar-section">
+      <div class="sidebar-section" id="genreSection">
         <div class="sidebar-label">Genre</div>
         <button class="genre-btn active" data-topic=""><span class="g-icon">📚</span> All Books</button>
         <button class="genre-btn" data-topic="fiction"><span class="g-icon">📖</span> Fiction</button>
-        <button class="genre-btn" data-topic="science"><span class="g-icon">🔬</span> Science</button>
-        <button class="genre-btn" data-topic="history"><span class="g-icon">🌍</span> History</button>
-        <button class="genre-btn" data-topic="philosophy"><span class="g-icon">🤔</span> Philosophy</button>
-        <button class="genre-btn" data-topic="adventure"><span class="g-icon">⚔️</span> Adventure</button>
-        <button class="genre-btn" data-topic="romance"><span class="g-icon">💛</span> Romance</button>
-        <button class="genre-btn" data-topic="mystery"><span class="g-icon">🔍</span> Mystery</button>
-        <button class="genre-btn" data-topic="poetry"><span class="g-icon">🎭</span> Poetry</button>
-        <button class="genre-btn" data-topic="biography"><span class="g-icon">📜</span> Biography</button>
-        <button class="genre-btn" data-topic="children"><span class="g-icon">🧒</span> Children</button>
-        <button class="genre-btn" data-topic="drama"><span class="g-icon">🎬</span> Drama</button>
-        <button class="genre-btn" data-topic="science fiction"><span class="g-icon">🚀</span> Sci-Fi</button>
-        <button class="genre-btn" data-topic="fantasy"><span class="g-icon">🐉</span> Fantasy</button>
-        <button class="genre-btn" data-topic="thriller"><span class="g-icon">⚡</span> Thriller</button>
-        <button class="genre-btn" data-topic="horror"><span class="g-icon">👻</span> Horror</button>
-        <button class="genre-btn" data-topic="comedy"><span class="g-icon">😂</span> Comedy</button>
-        <button class="genre-btn" data-topic="young adult"><span class="g-icon">🌱</span> Young Adult</button>
       </div>
+      <script>
+        /* The genre buttons come from genres.js, so Browse, Inkwell and the writing page always agree */
+        (function () {
+          var sec = document.getElementById('genreSection');
+          MSGenres.LIST.forEach(function (g) {
+            var b = document.createElement('button');
+            b.className = 'genre-btn'; b.dataset.topic = g.topic;
+            var ic = document.createElement('span'); ic.className = 'g-icon'; ic.textContent = g.icon;
+            b.append(ic, document.createTextNode(' ' + g.label));
+            sec.appendChild(b);
+          });
+        })();
+      </script>
 
       <div class="sidebar-section">
         <div class="sidebar-label">My Library</div>
@@ -2487,16 +2487,7 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
     /* ════════════════════════════════════════════
        LOAD ORIGINALS FROM SUPABASE
     ════════════════════════════════════════════ */
-    /* Browse topic -> Inkwell genre words. Inkwell's genre list is fixed in
-       inkwell-write.html; topics not listed here match the genre text directly. */
-    const INKWELL_TOPIC_MAP = {
-      'fiction':         ['fiction', 'romance', 'thriller', 'sci-fi', 'fantasy', 'mystery', 'horror',
-                          'adventure', 'historical', 'drama', 'comedy', 'young adult'],
-      'history':         ['history', 'historical'],
-      'science fiction': ['science fiction', 'sci-fi']
-    };
-    /* Browse topic -> the word Project Gutenberg understands, where they differ */
-    const GB_TOPIC_MAP = { 'young adult': 'juvenile fiction' };
+    /* Which Inkwell genres a Browse button stands for, and the word Project Gutenberg understands, both come from genres.js */
 
     /* supabase.js loads the Supabase SDK from a CDN, so window._sb can appear
        after this page's script has already started. Wait for it (up to 5s)
@@ -2519,21 +2510,23 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
     async function filterMyBooks() {
       if (!(await whenSupabaseReady())) return [];
       try {
-        let query = window._sb
-          .from('inkwell_books')
-          .select('id, title, synopsis, genre, cover_url, total_reads, inkwell_creators(display_name)')
-          .eq('status', 'published')
-          .order('published_at', { ascending: false });
-
-        if (searchTerm) query = query.ilike('title', `%${searchTerm}%`);
-        if (topic) {
-          const words = INKWELL_TOPIC_MAP[topic.toLowerCase()];
-          query = words
-            ? query.or(words.map(w => `genre.ilike.%${w}%`).join(','))
-            : query.ilike('genre', `%${topic}%`);
-        }
-
-        const { data, error } = await query;
+        const labels = topic ? MSGenres.labelsForTopic(topic) : [];
+        const build = (withList) => {
+          let q = window._sb
+            .from('inkwell_books')
+            .select(withList ? 'id, title, synopsis, genre, genres, cover_url, total_reads, inkwell_creators(display_name)' : 'id, title, synopsis, genre, cover_url, total_reads, inkwell_creators(display_name)')
+            .eq('status', 'published')
+            .order('published_at', { ascending: false });
+          if (searchTerm) q = q.ilike('title', `%${searchTerm}%`);
+          if (topic) {
+            if (withList && labels.length) q = q.overlaps('genres', labels);
+            else if (labels.length) q = q.or(labels.map(l => `genre.eq.${l.replace(/[,()]/g, ' ')}`).join(','));
+            else q = withList ? q.overlaps('genres', [topic]) : q.ilike('genre', `%${topic}%`);
+          }
+          return q;
+        };
+        let { data, error } = await build(true);
+        if (error) ({ data, error } = await build(false));     // the genres column is not there yet
         if (error || !data) return [];
 
         // Shape data to match expected book format
@@ -2541,7 +2534,7 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
           id: b.id,
           title: b.title || 'Untitled',
           authors: [{ name: b.inkwell_creators?.display_name || 'Unknown' }],
-          subjects: [b.genre || 'Fiction'],
+          subjects: MSGenres.of(b).length ? MSGenres.of(b) : ['Fiction'],
           download_count: b.total_reads || 0,
           _mindstark: true,
           _inkwell: true,
@@ -2672,7 +2665,7 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
       if (!fetchUrl) {
         const params = new URLSearchParams({ languages: 'en', sort });
         if (searchTerm) params.set('search', searchTerm);
-        if (topic)      params.set('topic', GB_TOPIC_MAP[topic.toLowerCase()] || topic);
+        if (topic)      params.set('topic', MSGenres.gutenbergWord(topic));
         fetchUrl = `${API}?${params}`;
       }
 
@@ -2751,7 +2744,7 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
           : rawAuthor;
 
         const subjects  = book.subjects || [];
-        const genre     = (subjects[0] || '').split('--')[0].trim().slice(0, 28) || 'Classic';
+        const genre     = book._inkwell ? (subjects.slice(0, 3).join(' · ') || 'Fiction') : ((subjects[0] || '').split('--')[0].trim().slice(0, 28) || 'Classic');
         const downloads = book.download_count || 0;
 
         const coverUrl = book.formats?.['image/jpeg'] || '';

@@ -1667,22 +1667,8 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
           </div>
           <div class="meta-col">
             <div class="meta-field" style="margin-bottom:0">
-              <label class="meta-label" for="book-genre">Genre</label>
-              <select class="meta-select" id="book-genre">
-                <option value="">Select genre…</option>
-                <option>Romance</option>
-                <option>Thriller</option>
-                <option>Sci-Fi</option>
-                <option>Fantasy</option>
-                <option>Mystery</option>
-                <option>Horror</option>
-                <option>Adventure</option>
-                <option>Historical</option>
-                <option>Literary Fiction</option>
-                <option>Drama</option>
-                <option>Comedy</option>
-                <option>Young Adult</option>
-              </select>
+              <span class="meta-label" id="book-genre-l">Genre</span>
+              <div id="book-genre" role="group" aria-labelledby="book-genre-l"></div>
             </div>
             <div class="meta-hint">Portrait covers (2:3) look best.</div>
           </div>
@@ -2158,15 +2144,8 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
         <input type="text" class="form-input" id="new-book-title" placeholder="Enter your book title…" maxlength="100"/>
       </div>
       <div class="form-group" style="margin-bottom:0">
-        <label class="form-label" for="new-book-genre">Genre</label>
-        <select class="form-select" id="new-book-genre">
-          <option value="">Select genre…</option>
-          <option>Romance</option><option>Thriller</option><option>Sci-Fi</option>
-          <option>Fantasy</option><option>Mystery</option><option>Horror</option>
-          <option>Adventure</option><option>Historical</option>
-          <option>Literary Fiction</option><option>Drama</option>
-          <option>Comedy</option><option>Young Adult</option>
-        </select>
+        <span class="form-label" id="new-book-genre-l">Genre</span>
+        <div id="new-book-genre" role="group" aria-labelledby="new-book-genre-l"></div>
       </div>
     </div>
     <div class="nbm-footer">
@@ -2179,6 +2158,7 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
 <div class="toast" id="toast"></div>
 
 <!-- ── SCRIPTS ────────────────────────────────────────────────── -->
+<script src="genres.js"></script>
 <script src="supabase.js"></script>
 <script>
 
@@ -2338,7 +2318,7 @@ function openBook(book) {
   try { localStorage.setItem('ink-book', book.id); } catch (e) {}
   document.getElementById('book-title').value = book.title || '';
   document.getElementById('book-synopsis').value = book.synopsis || '';
-  document.getElementById('book-genre').value = book.genre || '';
+  document.getElementById('book-genre').setGenres(MSGenres.of(book));
   resetCover();
   if (book.cover_url && window.showCoverPreview) window.showCoverPreview(book.cover_url);
   isDirty = false; clearTimeout(autoSaveTimer); setSaveStatus('Ready');
@@ -2652,6 +2632,8 @@ document.getElementById('chapter-title').addEventListener('input', function() {
 // Book title
 document.getElementById('book-title').addEventListener('input', markDirty);
 document.getElementById('book-synopsis').addEventListener('input', markDirty);
+MSGenres.picker(document.getElementById('book-genre'));
+MSGenres.picker(document.getElementById('new-book-genre'));
 document.getElementById('book-genre').addEventListener('change', markDirty);
 
 // ── WORD COUNT ─────────────────────────────────────────────────
@@ -2753,7 +2735,8 @@ async function doSave(silent) {
 
   const title = document.getElementById('book-title').value.trim() || 'Untitled';
   const synopsis = document.getElementById('book-synopsis').value.trim();
-  const genre = document.getElementById('book-genre').value;
+  const genres = document.getElementById('book-genre').getGenres();
+  const genre = genres[0] || '';
 
   try {
     if (!window._sb) {
@@ -2777,14 +2760,14 @@ async function doSave(silent) {
     else if (!bookId) {
       const { data: newBook, error: bookErr } = await window._sb
         .from('inkwell_books')
-        .insert({ creator_id: currentCreator.id, title, synopsis, genre, cover_url: coverUrl, status: 'draft' })
+        .insert({ creator_id: currentCreator.id, title, synopsis, genre, genres, cover_url: coverUrl, status: 'draft' })
         .select().single();
       if (bookErr) throw bookErr;
       currentBook = newBook; bookId = newBook.id; books.unshift(newBook);
       try { localStorage.setItem('ink-book', newBook.id); } catch (e) {}
     } else {
       const { data: upd, error: updErr } = await window._sb.from('inkwell_books')
-        .update({ title, synopsis, genre, cover_url: coverUrl })
+        .update({ title, synopsis, genre, genres, cover_url: coverUrl })
         .eq('id', bookId).select().single();
       if (updErr) throw updErr;
       currentBook = upd;
@@ -2854,7 +2837,7 @@ function openSubmitModal() {
   if (st === 'submitted' || st === 'under_review') { showToast('This book is already with the editorial team.'); return; }
   saveCurrentChapterLocally();
   const title = document.getElementById('book-title').value.trim();
-  const genre = document.getElementById('book-genre').value;
+  const genre = document.getElementById('book-genre').getGenres().join(', ');
   const synopsis = document.getElementById('book-synopsis').value.trim();
   const totalWords = chapters.reduce((s,c) => s+(c.words||0), 0);
   const chapterCount = chapters.length;
@@ -2867,8 +2850,8 @@ function openSubmitModal() {
     },
     {
       ok: !!genre,
-      label: 'Genre selected',
-      sub: genre || 'Select a genre for your book'
+      label: 'Genre selected (1 to 3)',
+      sub: genre || 'Select 1 to 3 genres for your book'
     },
     {
       ok: !!synopsis,
@@ -3021,7 +3004,8 @@ document.getElementById('new-book-overlay').addEventListener('click', e => {
 
 document.getElementById('nbm-create').addEventListener('click', async () => {
   const title = document.getElementById('new-book-title').value.trim();
-  const genre = document.getElementById('new-book-genre').value;
+  const genres = document.getElementById('new-book-genre').getGenres();
+  const genre = genres[0] || '';
   if (!title) { showToast('Please enter a book title'); return; }
 
   const btn = document.getElementById('nbm-create');
@@ -3034,7 +3018,7 @@ document.getElementById('nbm-create').addEventListener('click', async () => {
       if (currentCreator.virtual) throw new Error('virtual');
       const { data: newBook, error } = await window._sb
         .from('inkwell_books')
-        .insert({ creator_id: currentCreator.id, title, genre, status: 'draft' })
+        .insert({ creator_id: currentCreator.id, title, genre, genres, status: 'draft' })
         .select().single();
       if (error) throw error;
       books.unshift(newBook);
@@ -3042,10 +3026,10 @@ document.getElementById('nbm-create').addEventListener('click', async () => {
       try { localStorage.setItem('ink-book', newBook.id); } catch (e) {}
     }
     document.getElementById('book-title').value = title;
-    document.getElementById('book-genre').value = genre;
+    document.getElementById('book-genre').setGenres(genres);
     document.getElementById('book-synopsis').value = '';
     document.getElementById('new-book-title').value = '';
-    document.getElementById('new-book-genre').value = '';
+    document.getElementById('new-book-genre').setGenres([]);
     resetCover();
     chapters = [{ id: null, chapter_number: 1, title: 'Chapter 1', content: '', words: 0 }];
     activeChapterIdx = 0; chaptersLoadFailed = false; isDirty = false; clearTimeout(autoSaveTimer); setSaveStatus('Ready');

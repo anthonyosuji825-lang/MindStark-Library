@@ -601,6 +601,7 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
 <div class="toast" id="toast"></div>
 
 <!-- ── SCRIPTS ────────────────────────────────────────────────── -->
+<script src="genres.js"></script>
 <script src="supabase.js"></script>
 <script src="nav.js"></script>
 <script>
@@ -1015,7 +1016,7 @@ function renderBookCard(book) {
           <div class="card-name">${esc(book.title || 'Untitled')}</div>
           <div class="card-meta">
             by <span>${esc(creator?.display_name || 'Unknown')}</span> &nbsp;·&nbsp;
-            ${esc(book.genre || '—')} &nbsp;·&nbsp;
+            ${esc(MSGenres.of(book).join(' · ') || '—')} &nbsp;·&nbsp;
             ${timeAgo(book.created_at)}
           </div>
         </div>

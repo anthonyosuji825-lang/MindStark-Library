@@ -1422,6 +1422,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
 </div>
 
 <div class="toast" id="toast"></div>
+<script src="genres.js"></script>
 <script src="supabase.js"></script>
 <script>
 
@@ -1558,8 +1559,9 @@ function renderBookInfo() {
 
   // Genre
   const genreRow = document.getElementById('story-genre-row');
-  if (book.genre) {
-    genreRow.innerHTML = `<span class="genre-tag">${esc(book.genre)}</span>`;
+  const bookGenres = MSGenres.of(book);
+  if (bookGenres.length) {
+    genreRow.innerHTML = bookGenres.map(g => `<span class="genre-tag">${esc(g)}</span>`).join('');
   }
 
   // Stats
