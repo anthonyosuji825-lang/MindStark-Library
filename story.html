@@ -1025,6 +1025,23 @@ html body .toast:not(.show):not(.visible),html body #toast:not(.show):not(.visib
 html body .toast{transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .25s,visibility 0s linear .3s}
 html body .toast.show,html body .toast.visible,html body #toast.show,html body #toast.visible{opacity:1;visibility:visible;transition-delay:0s}
 </style>
+<style id="rate-style">
+.rate-box{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1.5rem;flex-wrap:wrap;margin:-.75rem 0 1.5rem;padding:.7rem 1rem;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.rate-sum{display:flex;align-items:baseline;gap:.35rem}
+.rate-num{font:900 1.6rem/1 'Playfair Display',serif;color:var(--gold)}
+.rate-of{font-size:.78rem;color:var(--muted)}
+.rate-cnt{margin-left:.5rem;font-size:.78rem;color:var(--muted)}
+.rate-mine{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.rate-stars{display:inline-flex;gap:.1rem}
+.rate-stars button{border:0;background:none;padding:.1rem .12rem;font-size:1.55rem;line-height:1;color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:pointer;transition:transform .12s,color .12s}
+.rate-stars button.on{color:var(--gold)}
+.rate-stars button:hover{transform:scale(1.12)}
+.rate-stars button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.rate-hint{font-size:.78rem;color:var(--muted)}
+.rate-hint button{border:0;background:none;color:var(--gold);cursor:pointer;font:inherit;text-decoration:underline;padding:0 0 0 .3rem}
+@media(max-width:860px){.rate-box{grid-column:1 / -1;margin:.7rem 0 0;padding:.65rem .85rem}.rate-stars button{font-size:1.75rem;padding:.1rem .16rem}}
+@media(prefers-reduced-motion:reduce){.rate-stars button{transition:none}}
+</style>
 </head>
 <body>
 
@@ -1100,6 +1117,15 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
         <div class="stat">
           <span class="stat-val" id="stat-chapters">—</span>
           <span class="stat-lbl">Chapters</span>
+        </div>
+      </div>
+      <div class="rate-box" id="rate-box">
+        <div class="rate-sum"><span class="rate-num" id="rate-num">—</span><span class="rate-of">/ 5</span><span class="rate-cnt" id="rate-cnt">No ratings yet</span></div>
+        <div class="rate-mine" id="rate-mine">
+          <div class="rate-stars" id="rate-stars" role="radiogroup" aria-label="Your rating">
+            <button type="button" role="radio" aria-checked="false" aria-label="1 star" data-s="1">★</button><button type="button" role="radio" aria-checked="false" aria-label="2 stars" data-s="2">★</button><button type="button" role="radio" aria-checked="false" aria-label="3 stars" data-s="3">★</button><button type="button" role="radio" aria-checked="false" aria-label="4 stars" data-s="4">★</button><button type="button" role="radio" aria-checked="false" aria-label="5 stars" data-s="5">★</button>
+          </div>
+          <span class="rate-hint" id="rate-hint">Rate this story</span>
         </div>
       </div>
       <div class="story-actions">
@@ -1570,6 +1596,7 @@ function renderBookInfo() {
   document.getElementById('stat-likes').textContent = formatNum(book.total_likes || 0);
   document.getElementById('stat-comments').textContent = formatNum(book.total_comments || 0);
   document.getElementById('stat-chapters').textContent = chapters.length;
+  initRating(book);
 
   // Synopsis
   document.getElementById('story-synopsis').textContent = book.synopsis || 'No synopsis available.';
@@ -1674,6 +1701,63 @@ async function checkLikeStatus() {
       document.getElementById('btn-like').textContent = '♥ Liked';
     }
   } catch(e) {}
+}
+
+// ── STAR RATINGS (1 to 5). The average is calculated by the database. ──
+let myRating = 0;
+function paintRatingSummary(avg, count) {
+  const n = Number(count) || 0;
+  document.getElementById('rate-num').textContent = n ? Number(avg).toFixed(1) : '—';
+  document.getElementById('rate-cnt').textContent = n ? n + (n === 1 ? ' rating' : ' ratings') : 'No ratings yet';
+}
+function paintMyStars(upTo) {
+  document.querySelectorAll('#rate-stars button').forEach(b => {
+    const s = Number(b.dataset.s);
+    b.classList.toggle('on', s <= upTo);
+    b.setAttribute('aria-checked', String(s === myRating));
+  });
+}
+function paintMyHint() {
+  const h = document.getElementById('rate-hint');
+  h.textContent = '';
+  if (!myRating) { h.textContent = currentUser ? 'Rate this story' : 'Sign in to rate'; return; }
+  h.append('Your rating: ' + myRating);
+  const r = document.createElement('button'); r.type = 'button'; r.textContent = 'Remove';
+  r.addEventListener('click', () => sendRating(0));
+  h.append(r);
+}
+async function sendRating(stars) {
+  if (!currentUser) { showToast('Sign in to rate this story.'); return; }
+  const box = document.getElementById('rate-stars'); box.style.pointerEvents = 'none';
+  try {
+    const { data, error } = await window._sb.rpc('inkwell_rate_book', { p_book: currentBook.id, p_stars: stars });
+    if (error) throw error;
+    myRating = stars; paintMyStars(myRating); paintMyHint();
+    paintRatingSummary(data.avg, data.count);
+    showToast(stars ? 'Thanks for rating!' : 'Rating removed.');
+  } catch (e) { showToast((e && e.message) || 'Could not save your rating.'); }
+  box.style.pointerEvents = '';
+}
+async function initRating(book) {
+  paintRatingSummary(book.rating_avg, book.rating_count);
+  const mine = document.getElementById('rate-mine');
+  if (currentUser && currentCreator && currentCreator.user_id === currentUser.id) { mine.hidden = true; return; }
+  mine.hidden = false;
+  const starsEl = document.getElementById('rate-stars');
+  if (!starsEl.dataset.wired) {
+    starsEl.dataset.wired = '1';
+    starsEl.addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) sendRating(Number(b.dataset.s)); });
+    starsEl.addEventListener('mouseover', e => { const b = e.target.closest('button[data-s]'); if (b) paintMyStars(Number(b.dataset.s)); });
+    starsEl.addEventListener('mouseleave', () => paintMyStars(myRating));
+  }
+  myRating = 0;
+  if (currentUser) {
+    try {
+      const { data } = await window._sb.from('inkwell_ratings').select('stars').eq('book_id', book.id).eq('user_id', currentUser.id).maybeSingle();
+      myRating = data ? data.stars : 0;
+    } catch (e) {}
+  }
+  paintMyStars(myRating); paintMyHint();
 }
 
 // Like and comment totals are kept by database triggers. Read the real

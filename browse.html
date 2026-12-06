@@ -2547,7 +2547,7 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
         const build = (withList) => {
           let q = window._sb
             .from('inkwell_books')
-            .select(withList ? 'id, title, synopsis, genre, genres, cover_url, total_reads, inkwell_creators(display_name)' : 'id, title, synopsis, genre, cover_url, total_reads, inkwell_creators(display_name)')
+            .select(withList ? 'id, title, synopsis, genre, genres, cover_url, total_reads, rating_avg, rating_count, inkwell_creators(display_name)' : 'id, title, synopsis, genre, cover_url, total_reads, rating_avg, rating_count, inkwell_creators(display_name)')
             .eq('status', 'published')
             .order('published_at', { ascending: false });
           if (searchTerm) q = q.ilike('title', `%${searchTerm}%`);
@@ -2569,6 +2569,8 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
           authors: [{ name: b.inkwell_creators?.display_name || 'Unknown' }],
           subjects: MSGenres.of(b).length ? MSGenres.of(b) : ['Fiction'],
           download_count: b.total_reads || 0,
+          rating_avg: Number(b.rating_avg) || 0,
+          rating_count: b.rating_count || 0,
           _mindstark: true,
           _inkwell: true,
           formats: {
@@ -2807,7 +2809,7 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
         </div>`;
 
         const downloadsHTML = isMindStark
-          ? `<span class="book-downloads" style="color:var(--gold);font-weight:600">★ Original</span>`
+          ? `<span class="book-downloads" style="color:var(--gold);font-weight:600" ${book.rating_count ? `title="${book.rating_count} rating${book.rating_count === 1 ? '' : 's'}"` : ''}>${book.rating_count ? `★ ${book.rating_avg.toFixed(1)} <span style="font-weight:500;opacity:.7">(${book.rating_count})</span>` : '★ Original'}</span>`
           : `<span class="book-downloads"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>${downloads.toLocaleString()}</span>`;
 
         card.innerHTML = `
