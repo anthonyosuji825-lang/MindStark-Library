@@ -1611,7 +1611,12 @@ function renderAuthor() {
   const initial = (c.display_name || 'U')[0].toUpperCase();
   const avatarEl = document.getElementById('author-avatar');
   const nameEl = document.getElementById('author-name');
-  avatarEl.textContent = initial;
+  if (c.avatar_url && /^https?:\/\//i.test(c.avatar_url)) {
+    avatarEl.textContent = '';
+    const im = document.createElement('img'); im.alt = ''; im.src = c.avatar_url;
+    im.onerror = () => { im.remove(); avatarEl.textContent = initial; };
+    avatarEl.appendChild(im);
+  } else { avatarEl.textContent = initial; }
   nameEl.textContent = c.display_name || 'Unknown';
   avatarEl.style.cursor = 'pointer';
   nameEl.style.cursor = 'pointer';

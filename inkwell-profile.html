@@ -708,6 +708,27 @@ html[data-theme="dark"] .mobile-menu a{color:#f1e8d8}
 .follow-btn.following{background:var(--warm2);color:var(--brown);border:1px solid var(--border-bright);}
 .follow-btn:disabled{opacity:.6;cursor:default;}
 
+.profile-avatar{overflow:hidden;position:relative}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.edit-btn{font-size:.85rem;font-weight:600;padding:.6rem 1.4rem;border-radius:50px;cursor:pointer;background:transparent;color:var(--brown);border:1px solid var(--border-bright);transition:all .2s}
+.edit-btn:hover,.edit-btn:focus-visible{background:var(--gold);color:var(--white);border-color:var(--gold);outline:none}
+.edit-btn[hidden]{display:none}
+.ep-modal{position:fixed;inset:0;z-index:900;background:rgba(20,12,5,.62);display:flex;align-items:center;justify-content:center;padding:1rem}
+.ep-modal[hidden]{display:none}
+.ep-box{background:var(--card-bg,#fff);color:var(--text);border:1px solid var(--border-bright);border-radius:20px;width:100%;max-width:460px;max-height:92vh;overflow:auto;padding:1.5rem;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.ep-title{font-family:'Playfair Display',serif;font-weight:900;font-size:1.35rem;color:var(--brown);margin-bottom:1.1rem}
+.ep-photo{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.ep-av{width:84px;height:84px;border-radius:50%;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--gold),var(--rust));color:var(--white);font:900 2rem 'Playfair Display',serif}
+.ep-av img{width:100%;height:100%;object-fit:cover;display:block}
+.ep-photo-btns{display:flex;flex-direction:column;gap:.45rem;align-items:flex-start}
+.ep-link{background:none;border:0;padding:.2rem 0;font:600 .85rem 'DM Sans',sans-serif;color:var(--gold-deep,#9a6f1f);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ep-link.danger{color:#b4321f}
+.ep-label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.ep-bio{width:100%;min-height:120px;border:1px solid var(--border-bright);border-radius:12px;padding:.7rem .8rem;font:inherit;font-size:.92rem;line-height:1.6;background:transparent;color:inherit;resize:vertical}
+.ep-count{font-size:.72rem;color:var(--muted);text-align:right;margin-top:.25rem}
+.ep-msg{min-height:1.3em;margin:.6rem 0;font-size:.85rem;color:#b4321f}
+.ep-actions{display:flex;gap:.7rem;justify-content:flex-end;flex-wrap:wrap}
+.ep-actions .follow-btn{width:auto}
 .profile-section{max-width:900px;margin:2.5rem auto;padding:0 1.5rem;}
 .profile-section-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--brown);margin-bottom:1rem;}
 .profile-books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1.1rem;}
@@ -905,6 +926,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
         </div>
       </div>
       <button class="follow-btn" id="follow-btn">+ Follow</button>
+      <button class="edit-btn" id="edit-profile-btn" type="button" hidden>Edit profile</button>
     </div>
   </div>
 
@@ -963,6 +985,7 @@ async function init() {
     if (error || !creator) { showNotFound(); return; }
     currentCreator = creator;
     renderProfile(creator);
+    if (window.setupEditProfile) setupEditProfile();
     await Promise.all([
       loadFollowerCount(creatorId),
       loadFollowState(creatorId),
@@ -980,12 +1003,23 @@ function showNotFound() {
   document.getElementById('profile-not-found').style.display = 'block';
 }
 
+function setAvatar(el, url, name) {
+  el.textContent = '';
+  const letter = ((name || '?').trim()[0] || '?').toUpperCase();
+  if (url && /^(https?:\/\/|blob:)/i.test(url)) {   // blob: is only the preview of a photo just chosen on this device
+    const img = document.createElement('img');
+    img.alt = ''; img.src = url;
+    img.onerror = () => { img.remove(); el.textContent = letter; };
+    el.appendChild(img);
+  } else { el.textContent = letter; }
+}
+
 function renderProfile(c) {
   document.title = `${c.display_name || 'Writer'} — MindStark Inkwell`;
   document.getElementById('profile-loading').style.display = 'none';
   document.getElementById('profile-content').style.display = 'block';
 
-  document.getElementById('profile-avatar').textContent = (c.display_name || '?')[0].toUpperCase();
+  setAvatar(document.getElementById('profile-avatar'), c.avatar_url, c.display_name);
   document.getElementById('profile-name').textContent = c.display_name || 'Unknown Writer';
   document.getElementById('profile-id').textContent = c.mindstark_id ? `ID: ${c.mindstark_id}` : '';
   document.getElementById('profile-bio').textContent = c.bio || 'This writer hasn\'t added a bio yet.';
@@ -1159,6 +1193,119 @@ function timeAgo(dateStr) {
       tick=false;
     });
   },{passive:true});
+})();
+</script>
+
+<div class="ep-modal" id="ep-modal" role="dialog" aria-modal="true" aria-labelledby="ep-title" hidden>
+  <div class="ep-box">
+    <div class="ep-title" id="ep-title">Edit your profile</div>
+    <div class="ep-photo">
+      <div class="ep-av" id="ep-av">?</div>
+      <div class="ep-photo-btns">
+        <button class="ep-link" id="ep-choose" type="button">Choose a photo</button>
+        <button class="ep-link danger" id="ep-remove" type="button">Remove photo</button>
+        <input type="file" id="ep-file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+      </div>
+    </div>
+    <label class="ep-label" for="ep-bio">About you</label>
+    <textarea class="ep-bio" id="ep-bio" maxlength="500" placeholder="Tell readers who you are and what you write."></textarea>
+    <div class="ep-count"><span id="ep-n">0</span> / 500</div>
+    <div class="ep-msg" id="ep-msg" role="alert"></div>
+    <div class="ep-actions">
+      <button class="edit-btn" id="ep-cancel" type="button">Cancel</button>
+      <button class="follow-btn" id="ep-save" type="button">Save</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ── EDIT PROFILE (the writer's own page only) ───────────────── */
+(function () {
+  const $ = id => document.getElementById(id);
+  let blob = null, removeIt = false, previewUrl = null, busy = false;
+
+  function say(t) { $('ep-msg').textContent = t || ''; }
+  function close() { $('ep-modal').hidden = true; if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; } $('edit-profile-btn').focus(); }
+
+  window.setupEditProfile = function () {
+    const mine = currentUser && currentCreator && currentUser.id === currentCreator.user_id;
+    $('edit-profile-btn').hidden = !mine;
+    if (mine) $('follow-btn').style.display = 'none';
+  };
+
+  if (currentCreator) window.setupEditProfile();   // the page may have loaded before this script ran
+
+  $('edit-profile-btn').addEventListener('click', () => {
+    blob = null; removeIt = false; say('');
+    setAvatar($('ep-av'), currentCreator.avatar_url, currentCreator.display_name);
+    $('ep-bio').value = currentCreator.bio || '';
+    $('ep-n').textContent = $('ep-bio').value.length;
+    $('ep-remove').style.display = currentCreator.avatar_url ? '' : 'none';
+    $('ep-modal').hidden = false; $('ep-bio').focus();
+  });
+  $('ep-cancel').addEventListener('click', close);
+  $('ep-modal').addEventListener('click', e => { if (e.target === $('ep-modal')) close(); });
+  $('ep-modal').addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  $('ep-bio').addEventListener('input', () => { $('ep-n').textContent = $('ep-bio').value.length; });
+  $('ep-choose').addEventListener('click', () => $('ep-file').click());
+  $('ep-remove').addEventListener('click', () => {
+    blob = null; removeIt = true; $('ep-file').value = '';
+    setAvatar($('ep-av'), '', currentCreator.display_name); $('ep-remove').style.display = 'none';
+  });
+
+  /* Shrink the chosen photo to a 512 px square before uploading: quick on slow phones and kind to storage. */
+  $('ep-file').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    say('');
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { say('Please choose a JPG, PNG, WEBP or GIF photo.'); return; }
+    if (f.size > 12 * 1024 * 1024) { say('That photo is too large. Please choose one under 12 MB.'); return; }
+    try {
+      const bmp = await createImageBitmap(f);
+      const s = Math.min(bmp.width, bmp.height), c = document.createElement('canvas');
+      c.width = c.height = 512;
+      c.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 512, 512);
+      blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.88));
+      if (!blob) throw new Error('resize');
+      removeIt = false;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(blob);
+      setAvatar($('ep-av'), previewUrl, currentCreator.display_name);
+      $('ep-remove').style.display = '';
+    } catch (err) { say('We could not read that photo. Try a different one.'); }
+  });
+
+  $('ep-save').addEventListener('click', async () => {
+    if (busy) return; busy = true; $('ep-save').disabled = true; say('');
+    const uid = currentUser.id;
+    try {
+      let newUrl = currentCreator.avatar_url || '';
+      if (blob) {
+        const path = uid + '/avatar.jpg';
+        const up = await window._sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+        if (up.error) throw new Error('Could not upload your photo. Please try again.');
+        newUrl = window._sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?t=' + Date.now();
+        const r = await msUpsertProfile({ id: uid, avatar_url: newUrl });
+        if (r && r.error) throw new Error('Could not save your photo. Please try again.');
+      } else if (removeIt && newUrl) {
+        await window._sb.storage.from('avatars').remove([uid + '/avatar.jpg', uid + '/avatar.png', uid + '/avatar.webp', uid + '/avatar.gif']);
+        const r = await msUpsertProfile({ id: uid, avatar_url: '' });
+        if (r && r.error) throw new Error('Could not remove your photo. Please try again.');
+        newUrl = '';
+      }
+      const bio = $('ep-bio').value;
+      const { data, error } = await window._sb.rpc('inkwell_update_my_profile', { p_bio: bio });
+      if (error) throw new Error(error.message || 'Could not save your bio.');
+
+      currentCreator.avatar_url = newUrl; currentCreator.bio = data || '';
+      setAvatar($('profile-avatar'), newUrl, currentCreator.display_name);
+      $('profile-bio').textContent = currentCreator.bio || 'This writer hasn\'t added a bio yet.';
+      try {   // the little profile picture in the top bar
+        const cu = JSON.parse(sessionStorage.getItem('ms_current_user') || 'null');
+        if (cu) { cu.avatar = newUrl; sessionStorage.setItem('ms_current_user', JSON.stringify(cu)); }
+      } catch (x) {}
+      close();
+    } catch (err) { say(err.message || 'Something went wrong. Please try again.'); }
+    busy = false; $('ep-save').disabled = false;
+  });
 })();
 </script>
 </body>

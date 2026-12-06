@@ -1521,7 +1521,16 @@ async function loadFeaturedWriter() {
       return;
     }
     const c = data[0];
-    document.getElementById('fw-avatar').textContent = (c.display_name||'U')[0].toUpperCase();
+    (function () {
+      const el = document.getElementById('fw-avatar'), letter = (c.display_name||'U')[0].toUpperCase();
+      if (c.avatar_url && /^https?:\/\//i.test(c.avatar_url)) {
+        el.textContent = '';
+        const im = document.createElement('img'); im.alt = ''; im.src = c.avatar_url;
+        im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+        im.onerror = () => { im.remove(); el.textContent = letter; };
+        el.appendChild(im);
+      } else { el.textContent = letter; }
+    })();
     document.getElementById('fw-avatar').style.cursor = 'pointer';
     document.getElementById('fw-avatar').onclick = () => window.location.href = `inkwell-profile.html?id=${c.id}`;
     document.getElementById('fw-name').textContent = c.display_name||'Unknown';
