@@ -170,7 +170,8 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 <script>
 (function () {
   'use strict';
-  var MAX_COVER = 2 * 1024 * 1024;
+  var MAX_COVER = 15 * 1024 * 1024;   /* size of the file you pick; it is shrunk before upload */
+  var COVER_W = 640, COVER_H = 960;   /* plenty for a card, even on sharp phone screens */
   var TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var COVER_OK = [
@@ -301,13 +302,59 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
   }
 
   $('f-desc').addEventListener('input', function () { $('desc-count').textContent = this.value.length + ' / 600'; });
-  $('f-cover').addEventListener('change', function () {
-    var f = this.files && this.files[0];
+  /* Shrink a picked cover to card size and save it as WebP (JPEG where the browser cannot).
+     Typical result: 30-80 KB instead of megabytes, so every card appears at once. */
+  function loadBitmap(file) {
+    if (window.createImageBitmap) return createImageBitmap(file);
+    return new Promise(function (ok, bad) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); ok(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); bad(new Error('read')); };
+      im.src = u;
+    });
+  }
+  function toBlob(canvas, type, q) {
+    return new Promise(function (ok) { canvas.toBlob(ok, type, q); });
+  }
+  async function shrinkCover(file) {
+    var img = await loadBitmap(file);
+    var w = img.width, h = img.height;
+    if (!w || !h) throw new Error('empty');
+    var scale = Math.min(1, COVER_W / w, COVER_H / h);
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    var g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, cw, ch);
+    if (img.close) img.close();
+    var out = await toBlob(c, 'image/webp', 0.82);
+    if (!out || out.type !== 'image/webp') {            /* very old browsers: JPEG on a dark backdrop */
+      var c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch;
+      var g2 = c2.getContext('2d'); g2.fillStyle = '#2b1d10'; g2.fillRect(0, 0, cw, ch); g2.drawImage(c, 0, 0);
+      out = await toBlob(c2, 'image/jpeg', 0.85);
+    }
+    if (!out) throw new Error('encode');
+    /* Never upload something bigger than what was picked. */
+    return (scale === 1 && out.size >= file.size && TYPES[file.type]) ? file : out;
+  }
+
+  $('f-cover').addEventListener('change', async function () {
+    var input = this, f = input.files && input.files[0];
     if (!f) { newCover = null; setPreview(editing && coverOk(editing.cover_url) ? editing.cover_url : null); return; }
-    if (!TYPES[f.type]) { toast('Cover must be a JPG, PNG or WebP image.'); this.value = ''; newCover = null; return; }
-    if (f.size > MAX_COVER) { toast('Cover is too large. Maximum 2 MB.'); this.value = ''; newCover = null; return; }
-    newCover = f;
-    setPreview(URL.createObjectURL(f));
+    if (!TYPES[f.type]) { toast('Cover must be a JPG, PNG or WebP image.'); input.value = ''; newCover = null; return; }
+    if (f.size > MAX_COVER) { toast('Cover is too large. Maximum 15 MB.'); input.value = ''; newCover = null; return; }
+    newCover = null;
+    var token = f;
+    try {
+      var small = await shrinkCover(f);
+      if (!input.files || input.files[0] !== token) return;   /* a newer pick replaced this one */
+      newCover = small;
+      setPreview(URL.createObjectURL(small));
+      toast('Cover ready: ' + Math.round(f.size / 1024) + ' KB → ' + Math.round(small.size / 1024) + ' KB');
+    } catch (e) {
+      input.value = ''; newCover = null;
+      toast('Could not read that image. Try another file.');
+    }
   });
 
   async function save() {

@@ -53,7 +53,7 @@
       var img = document.createElement('img');
       img.src = b.cover_url;
       img.alt = b.title;
-      img.loading = 'lazy';
+      img.loading = 'eager';   /* covers are small, so load the whole row at once */
       img.decoding = 'async';
       img.onerror = function () { img.style.display = 'none'; cover.classList.add('cs-noimg'); };
       cover.appendChild(img);
