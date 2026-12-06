@@ -1,5 +1,5 @@
 /* "Report" pop-up for Inkwell comments, blog posts and books.
-   Any element with data-report-type="comment|blog|book" and data-report-id="<uuid>" opens it when clicked
+   Any element with data-report-type="comment|blog|book|creator|chapter" (or "problem", which needs no id and opens a general problem form) and data-report-id="<uuid>" opens it when clicked
    (works for buttons added later, because the click is caught on the document).
    Reports go to the database function inkwell_report_content(); the admin team reviews them in inkwell-admin.html.
    All text is set with textContent. */
@@ -14,7 +14,8 @@
     ['personal_info', 'Shares private information'],
     ['other', 'Something else']
   ];
-  var LABEL = { comment: 'comment', blog: 'post', book: 'book' };
+  var LABEL = { comment: 'comment', blog: 'post', book: 'book', creator: 'writer', chapter: 'chapter', problem: 'problem' };
+  var CATS = [['bug', 'Something is broken'], ['payment', 'Payment or membership'], ['account', 'My account or sign-in'], ['content', 'Content I could not report another way'], ['other', 'Something else']];
   var modal = null, lastFocus = null;
 
   function el(tag, css, text) { var n = document.createElement(tag); if (css) n.style.cssText = css; if (text != null) n.textContent = text; return n; }
@@ -42,7 +43,7 @@
   }
 
   function open(type, id, trigger) {
-    if (modal || !LABEL[type] || !id) return;
+    if (modal || !LABEL[type] || (!id && type !== 'problem')) return;
     lastFocus = trigger || document.activeElement;
     if (!window._sb) { toast('Please try again in a moment.'); return; }
     window._sb.auth.getUser().then(function (res) {
@@ -58,7 +59,7 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
     modal.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     var box = el('div', 'background:var(--card-bg,#fff);color:var(--text,#2c1e0f);border:1px solid var(--border-bright,rgba(200,150,62,.4));border-radius:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:1.5rem;font-family:"DM Sans",sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.4)');
-    box.append(el('div', 'font:900 1.25rem "Playfair Display",serif;color:var(--brown,#3b2a1a);margin-bottom:.35rem', 'Report this ' + LABEL[type]));
+    box.append(el('div', 'font:900 1.25rem "Playfair Display",serif;color:var(--brown,#3b2a1a);margin-bottom:.35rem', type === 'problem' ? 'Report a problem' : 'Report this ' + LABEL[type]));
 
     if (!signedIn) {
       box.append(el('p', 'font-size:.9rem;line-height:1.6;margin:.4rem 0 1rem', 'Please sign in to send a report. It helps us stop people abusing the report button.'));
@@ -68,6 +69,8 @@
       c.type = 'button'; c.addEventListener('click', close);
       box.append(a, c); modal.append(box); document.body.append(modal); a.focus(); return;
     }
+
+    if (type === 'problem') { buildProblem(box); return; }
 
     var intro = el('p', 'font-size:.85rem;line-height:1.6;margin:.2rem 0 .9rem;color:var(--muted,#7a6652)', 'Tell us what is wrong. Our team reviews reports. The person will not be told who reported them. See the ');
     var g = el('a', 'color:var(--gold,#c8963e)', 'community guidelines'); g.href = 'inkwell-guidelines.html'; g.target = '_blank'; g.rel = 'noopener';
@@ -107,6 +110,31 @@
     });
     actions.append(ok, cancel); box.append(msg, actions); modal.append(box); document.body.append(modal);
     fs.querySelector('input').focus();
+  }
+
+  // General problem form: bugs, payments, account trouble. Goes to inkwell_report_problem().
+  function buildProblem(box) {
+    box.append(el('p', 'font-size:.85rem;line-height:1.6;margin:.2rem 0 .9rem;color:var(--muted,#7a6652)', 'Tell us what happened and where. Our team reads every report. For content that breaks the rules, use the Report link on that post, book, comment or profile instead.'));
+    var sel = el('select', 'width:100%;border:1px solid rgba(200,150,62,.4);border-radius:10px;padding:.6rem;font:inherit;font-size:.9rem;background:transparent;color:inherit;margin-bottom:.7rem');
+    sel.setAttribute('aria-label', 'What is this about');
+    CATS.forEach(function (c) { var o = el('option', '', c[1]); o.value = c[0]; o.style.color = '#2c1e0f'; sel.append(o); });
+    var ta = el('textarea', 'width:100%;min-height:110px;border:1px solid rgba(200,150,62,.4);border-radius:10px;padding:.6rem;font:inherit;font-size:.88rem;background:transparent;color:inherit;resize:vertical;box-sizing:border-box');
+    ta.maxLength = 1000; ta.placeholder = 'What went wrong? (at least 10 characters)'; ta.setAttribute('aria-label', 'What went wrong');
+    var msg = el('div', 'font-size:.85rem;min-height:1.2em;margin:.5rem 0;color:#b4321f'); msg.setAttribute('role', 'alert');
+    var actions = el('div', 'display:flex;gap:.7rem;flex-wrap:wrap');
+    var ok = el('button', 'border:0;border-radius:50px;padding:.7rem 1.4rem;font:600 .9rem "DM Sans",sans-serif;background:#3b2a1a;color:#f5f0e8;cursor:pointer', 'Send report'); ok.type = 'button';
+    var cancel = el('button', 'border:1px solid rgba(200,150,62,.4);border-radius:50px;padding:.7rem 1.2rem;font:600 .9rem "DM Sans",sans-serif;background:transparent;color:inherit;cursor:pointer', 'Cancel'); cancel.type = 'button';
+    cancel.addEventListener('click', close);
+    ok.addEventListener('click', function () {
+      var text = ta.value.trim();
+      if (text.length < 10) { msg.textContent = 'Please write at least 10 characters.'; return; }
+      ok.disabled = true; msg.textContent = '';
+      window._sb.rpc('inkwell_report_problem', { p_category: sel.value, p_message: text, p_page: location.pathname.split('/').pop() + location.search }).then(function (r) {
+        if (r && r.error) { msg.textContent = r.error.message || 'Could not send your report.'; ok.disabled = false; return; }
+        close(); toast('Thank you. We will look into it.');
+      }, function () { msg.textContent = 'Could not reach the server. Try again.'; ok.disabled = false; });
+    });
+    actions.append(ok, cancel); box.append(sel, ta, msg, actions); modal.append(box); document.body.append(modal); sel.focus();
   }
 
   injectStyle();

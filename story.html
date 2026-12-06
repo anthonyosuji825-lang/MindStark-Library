@@ -1264,6 +1264,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
   <!-- Content -->
   <div class="reader-content-wrap" id="reader-content-wrap">
     <div class="reader-content" id="reader-content"></div>
+    <div style="text-align:center;margin:1.2rem 0 .2rem"><button type="button" class="rp-btn" id="btn-report-chapter" data-report-type="chapter" aria-label="Report this chapter">Report this chapter</button></div>
     <div class="chapter-comments" id="chapter-comments"></div>
   </div>
 
@@ -1943,6 +1944,7 @@ function renderReaderChapter() {
   document.getElementById('r-progress-pct').textContent = '0%';
   document.getElementById('prev-chapter-btn').disabled = activeChapterIdx === 0;
   document.getElementById('next-chapter-btn').disabled = activeChapterIdx === chapters.length - 1;
+  { const rc = document.getElementById('btn-report-chapter'); if (rc) { rc.setAttribute('data-report-id', ch.id); rc.disabled = false; rc.textContent = 'Report this chapter'; rc.hidden = !!(currentUser && currentCreator && currentCreator.user_id === currentUser.id); } }
   loadChapterComments(ch.id);
   stopTTS();
   renderNotes();

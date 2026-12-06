@@ -819,6 +819,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
   <div class="card-body" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
     <button class="danger-btn" onclick="clearBookmarks()">🗑️ Clear All Bookmarks</button>
     <button class="danger-btn pf-quiet" onclick="signOutProfile()">🚪 Sign Out</button>
+    <button class="danger-btn pf-quiet" type="button" data-report-type="problem">🚩 Report a problem</button>
     <span style="font-size:.78rem;color:var(--muted);flex:1">Signing out will clear your session. Your account stays safe.</span>
   </div>
 </div>
@@ -1475,6 +1476,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
 </script>
 <script src="nav.js"></script>
 <script src="terms.js"></script>
+<script src="inkwell-report.js"></script>
 <script id="mnav-js">
 (function(){
   var nav=document.querySelector('.m-bottom-nav'); if(!nav) return;

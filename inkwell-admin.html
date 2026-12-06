@@ -1441,7 +1441,8 @@ function renderChapterSub(r) {
 // ── REPORTS ────────────────────────────────────────────────────
 // Reader reports on comments, blog posts and books. All reports on one item are shown as one card.
 const REPORT_REASON = { harassment: 'Harassment or bullying', hate: 'Hate or discrimination', sexual: 'Sexual or explicit content', violence: 'Violence or threats', spam: 'Spam or scam', copyright: 'Copyright / not their work', personal_info: 'Private information', other: 'Something else' };
-const REPORT_TYPE = { comment: 'Comment', blog: 'Blog post', book: 'Book' };
+const REPORT_TYPE = { comment: 'Comment', blog: 'Blog post', book: 'Book', creator: 'Writer profile', chapter: 'Chapter' };
+const PROBLEM_CAT = { bug: 'Something is broken', payment: 'Payment or membership', account: 'Account or sign-in', content: 'Content', other: 'Something else' };
 
 async function loadReports() {
   const list = document.getElementById('reports-list');
@@ -1451,10 +1452,18 @@ async function loadReports() {
     if (error) throw error;
     const groups = new Map();
     (data || []).forEach(r => { const k = r.target_type + ':' + r.target_id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+    const pr = await window._sb.from('inkwell_problem_reports').select('*').eq('status', 'open').order('created_at', { ascending: true }).limit(200);
+    const problems = pr.error ? [] : (pr.data || []);
     const badge = document.getElementById('report-badge');
-    if (badge) badge.textContent = groups.size;
-    if (!groups.size) { list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '🚩' }), 'No open reports.')); return; }
-    list.replaceChildren(...[...groups.values()].sort((a, b) => b.length - a.length).map(renderReportGroup));
+    if (badge) badge.textContent = groups.size + problems.length;
+    if (!groups.size && !problems.length) { list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '🚩' }), 'No open reports.')); return; }
+    const out = [];
+    if (problems.length) out.push(rEl('div', { class: 'ap-group-title', text: 'Problems sent in' }), ...problems.map(renderProblem));
+    if (groups.size) {
+      if (problems.length) out.push(rEl('div', { class: 'ap-group-title', text: 'Reported content' }));
+      out.push(...[...groups.values()].sort((a, b) => b.length - a.length).map(renderReportGroup));
+    }
+    list.replaceChildren(...out);
   } catch (e) {
     console.error('Failed to load reports:', e);
     list.replaceChildren(rEl('div', { class: 'queue-empty' }, rEl('span', { text: '⚠️' }), 'Could not load reports.'));
@@ -1471,7 +1480,7 @@ function renderReportGroup(rows) {
       rEl('div', { class: 'card-meta', text: 'First reported ' + rDate(first.created_at) })),
     rEl('span', { class: 'card-status-pill pill-pending', text: 'Open' })));
   const body = rEl('div', { class: 'card-body' },
-    rEl('div', { class: 'card-section-label', text: first.target_type === 'comment' ? 'Comment' : 'Title' }),
+    rEl('div', { class: 'card-section-label', text: first.target_type === 'comment' ? 'Comment' : first.target_type === 'creator' ? 'Writer' : first.target_type === 'chapter' ? 'Chapter' : 'Title' }),
     rEl('div', { class: 'card-text', style: 'white-space:pre-wrap', text: first.snapshot || '(deleted)' }));
   const counts = {};
   rows.forEach(r => { counts[r.reason] = (counts[r.reason] || 0) + 1; });
@@ -1481,25 +1490,53 @@ function renderReportGroup(rows) {
   if (notes.length) body.append(rEl('div', { class: 'card-section-label', text: 'What reporters said' }),
     ...notes.slice(0, 5).map(r => rEl('div', { class: 'card-text', style: 'white-space:pre-wrap', text: '“' + r.details + '”' })));
   if (first.target_type !== 'comment') {
-    const a = rEl('a', { class: 'btn-review', href: (first.target_type === 'blog' ? 'feeds.html?id=' : 'story.html?id=') + encodeURIComponent(first.target_id), target: '_blank', rel: 'noopener', text: 'Open it' });
-    body.append(rEl('div', { class: 'card-actions' }, a),
-      rEl('div', { class: 'card-text', style: 'color:var(--muted);font-style:italic', text: 'To take a post or book down, use the usual tools. Then mark this report as actioned.' }));
+    const href = first.target_type === 'blog' ? 'feeds.html?id=' + encodeURIComponent(first.target_id)
+      : first.target_type === 'creator' ? 'inkwell-profile.html?id=' + encodeURIComponent(first.target_id)
+      : 'story.html?id=' + encodeURIComponent(first.target_type === 'chapter' ? (first.context_id || '') : first.target_id);
+    const a = rEl('a', { class: 'btn-review', href, target: '_blank', rel: 'noopener', text: first.target_type === 'creator' ? 'Open profile' : 'Open it' });
+    body.append(rEl('div', { class: 'card-actions' }, a));
+    if (first.target_type === 'chapter' || first.target_type === 'creator')
+      body.append(rEl('div', { class: 'card-text', style: 'color:var(--muted);font-style:italic', text: first.target_type === 'chapter' ? 'Chapters are not taken down automatically. Deal with it in the book, then mark this report as actioned.' : 'Profiles are not taken down automatically. Deal with the writer, then mark this report as actioned.' }));
   }
   const note = rEl('textarea', { class: 'field', rows: '2', maxlength: '500', placeholder: 'Note for the record (optional)' });
-  const act = rEl('button', { class: 'btn-reject', type: 'button', text: first.target_type === 'comment' ? 'Remove comment' : 'Mark as actioned' });
+  const act = rEl('button', { class: 'btn-reject', type: 'button', text: first.target_type === 'comment' ? 'Remove comment' : (first.target_type === 'blog' || first.target_type === 'book') ? 'Take it down' : 'Mark as actioned' });
   const dis = rEl('button', { class: 'btn-approve', type: 'button', text: 'Dismiss' });
   const go = async (action, btn) => {
     if (action === 'remove' && first.target_type === 'comment' && !confirm('Delete this comment for good?')) return;
+    if (action === 'remove' && (first.target_type === 'blog' || first.target_type === 'book') && !confirm('Take this ' + (first.target_type === 'blog' ? 'post' : 'book') + ' down? It disappears for readers and the writer cannot put it back.')) return;
     act.disabled = dis.disabled = true;
     const { error } = await window._sb.rpc('inkwell_admin_resolve_report', { p_id: first.id, p_action: action, p_note: note.value });
     if (error) { act.disabled = dis.disabled = false; showToast('Could not save: ' + error.message); return; }
-    showToast(action === 'remove' ? 'Done' : 'Report dismissed');
+    showToast(action === 'remove' ? ((first.target_type === 'blog' || first.target_type === 'book') ? 'Taken down' : 'Done') : 'Report dismissed');
     loadReports();
   };
   act.addEventListener('click', () => go('remove', act));
   dis.addEventListener('click', () => go('dismiss', dis));
   body.append(note, rEl('div', { class: 'card-actions' }, act, dis));
   card.append(body);
+  return card;
+}
+
+function renderProblem(r) {
+  const card = rEl('div', { class: 'queue-card st-pending' });
+  card.append(rEl('div', { class: 'card-top' },
+    rEl('div', { class: 'card-avatar', text: '🛠️' }),
+    rEl('div', { class: 'card-info' },
+      rEl('div', { class: 'card-name', text: PROBLEM_CAT[r.category] || 'Problem' }),
+      rEl('div', { class: 'card-meta', text: rDate(r.created_at) + (r.page ? ' · from ' + r.page : '') })),
+    rEl('span', { class: 'card-status-pill pill-pending', text: 'Open' })));
+  const note = rEl('textarea', { class: 'field', rows: '2', maxlength: '500', placeholder: 'Note for the record (optional)' });
+  const done = rEl('button', { class: 'btn-approve', type: 'button', text: 'Mark as resolved' });
+  done.addEventListener('click', async () => {
+    done.disabled = true;
+    const { error } = await window._sb.rpc('inkwell_admin_resolve_problem', { p_id: r.id, p_note: note.value });
+    if (error) { done.disabled = false; showToast('Could not save: ' + error.message); return; }
+    showToast('Resolved'); loadReports();
+  });
+  card.append(rEl('div', { class: 'card-body' },
+    rEl('div', { class: 'card-section-label', text: 'What they said' }),
+    rEl('div', { class: 'card-text', style: 'white-space:pre-wrap', text: r.message }),
+    note, rEl('div', { class: 'card-actions' }, done)));
   return card;
 }
 

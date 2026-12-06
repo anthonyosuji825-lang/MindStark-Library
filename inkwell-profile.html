@@ -927,6 +927,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
       </div>
       <button class="follow-btn" id="follow-btn">+ Follow</button>
       <button class="edit-btn" id="edit-profile-btn" type="button" hidden>Edit profile</button>
+      <div style="margin-top:.7rem"><button type="button" class="rp-btn" id="btn-report-creator" data-report-type="creator" aria-label="Report this writer">Report this writer</button></div>
     </div>
   </div>
 
@@ -974,6 +975,7 @@ async function init() {
 
   const params = new URLSearchParams(window.location.search);
   const creatorId = params.get('id');
+  { const rb = document.getElementById('btn-report-creator'); if (rb) rb.setAttribute('data-report-id', creatorId || ''); }
   if (!creatorId) { showNotFound(); return; }
 
   try {
@@ -1229,7 +1231,7 @@ function timeAgo(dateStr) {
   window.setupEditProfile = function () {
     const mine = currentUser && currentCreator && currentUser.id === currentCreator.user_id;
     $('edit-profile-btn').hidden = !mine;
-    if (mine) $('follow-btn').style.display = 'none';
+    if (mine) { $('follow-btn').style.display = 'none'; $('btn-report-creator').hidden = true; }
   };
 
   if (currentCreator) window.setupEditProfile();   // the page may have loaded before this script ran
@@ -1308,5 +1310,6 @@ function timeAgo(dateStr) {
   });
 })();
 </script>
+<script src="inkwell-report.js"></script>
 </body>
 </html>
