@@ -2410,6 +2410,39 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
        GUTENDEX API — Project Gutenberg wrapper
     ═══════════════════════════════════════════ */
     const API  = 'https://gutendex.com/books/';
+
+    /* Catalogue fetch: our cached server proxy first, then Gutendex directly,
+       with time limits so the page never sits on grey placeholders. Answers are
+       remembered for this visit, and a remembered answer is used if both fail. */
+    const API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'https://mind-stark-library.vercel.app' : '';  // local testing borrows the live server proxies
+    const gdMemory = new Map();
+    async function gdFetch(fullUrl) {
+      let search = '';
+      try { search = new URL(fullUrl).search; } catch (e) { search = ''; }
+      const key = 'gd:' + search;
+      if (gdMemory.has(key)) return gdMemory.get(key);
+      const attempts = [
+        { url: API_BASE + '/api/catalog' + search, ms: 12000 },
+        { url: fullUrl, ms: 15000 },
+      ];
+      for (const a of attempts) {
+        try {
+          const res = await fetch(a.url, { signal: AbortSignal.timeout(a.ms) });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && Array.isArray(data.results)) {
+            gdMemory.set(key, data);
+            try { sessionStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+            return data;
+          }
+        } catch (e) {}
+      }
+      try {
+        const old = JSON.parse(sessionStorage.getItem(key) || 'null');
+        if (old && Array.isArray(old.results)) return old;
+      } catch (e) {}
+      throw new Error('catalogue unreachable');
+    }
     const PALS = ['pal-0','pal-1','pal-2','pal-3','pal-4','pal-5','pal-6','pal-7'];
     const BGS  = ['bg-0','bg-1','bg-2','bg-3','bg-4','bg-5','bg-6','bg-7'];
 
@@ -2670,9 +2703,7 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
       }
 
       try {
-        const res  = await fetch(fetchUrl);
-        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-        const data = await res.json();
+        const data = await gdFetch(fetchUrl);
         if (reqId !== reqSeq) return;
 
         /* Remove skeleton */
@@ -3185,9 +3216,7 @@ html[data-theme="dark"] body .back-to-top{background:var(--k-gold)!important;col
     async function fetchGbLatest() {
       if (gbCache) { renderGbSlider(gbCache); return; }
       try {
-        const res  = await fetch(`${API}?languages=en&sort=descending&page=1`);
-        if (!res.ok) throw new Error();
-        const data = await res.json();
+        const data = await gdFetch(`${API}?languages=en&sort=descending&page=1`);
         const books = (data.results || []).slice(0, 16);
         gbCache = books;
         renderGbSlider(books);

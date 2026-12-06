@@ -1,65 +1,81 @@
-// Server-side proxy for fetching Project Gutenberg book content.
-// Vercel serverless function — lives at /api/gutenberg (Vercel auto-routes
-// any file under /api to a matching endpoint, no config needed).
+// Server-side proxy for Project Gutenberg book content (Vercel function at /api/gutenberg).
 //
-// Why this exists: Gutenberg.org doesn't send CORS headers, so the browser
-// can't fetch book text directly. Free public CORS-proxy services
-// (corsproxy.io, allorigins.win, codetabs.com) are used as a fallback, but
-// they're unreliable — they go down, rate-limit, or change their API without
-// notice. This function does the fetch server-side instead, which sidesteps
-// CORS entirely and doesn't depend on any third party's uptime.
+// Gutenberg.org sends no CORS headers, so the browser cannot fetch book text
+// directly. This function fetches it server-side, tries the usual file
+// addresses itself, and lets Vercel's CDN cache the result so popular books
+// open instantly the second time.
 //
-// Usage: /api/gutenberg?url=<url-encoded gutenberg.org URL>
+// Usage:
+//   /api/gutenberg?id=1342            -> tries the known file addresses for that book
+//   /api/gutenberg?url=<gutenberg url> -> fetches that one address
+// The response header X-Book-Format says "html" or "text".
+
+const HOSTS = ['www.gutenberg.org', 'gutenberg.org'];
+const MAX_BYTES = 4.3 * 1024 * 1024; // Vercel functions cannot return more than ~4.5 MB
+
+async function grab(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const r = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MindStarkReader/1.0)' },
+      redirect: 'follow',
+      signal: ctl.signal,
+    });
+    if (!r.ok) return null;
+    const text = await r.text();
+    return text && text.length > 200 ? text : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Expose-Headers', 'X-Book-Format');
+  if (req.method === 'OPTIONS') { res.status(204).end(); return; }
 
-  if (req.method === 'OPTIONS') {
-    res.status(204).end();
-    return;
-  }
-
+  const id = String(req.query?.id || '');
   const target = req.query?.url;
-  if (!target) {
-    res.status(400).json({ error: 'Missing "url" query parameter.' });
-    return;
-  }
+  let candidates = [];
 
-  // Only ever proxy Gutenberg URLs — this must not become an open
-  // proxy for arbitrary sites.
-  let parsed;
-  try {
-    parsed = new URL(target);
-  } catch (e) {
-    res.status(400).json({ error: 'Invalid URL.' });
-    return;
-  }
-  const allowedHosts = ['www.gutenberg.org', 'gutenberg.org'];
-  if (!allowedHosts.includes(parsed.hostname)) {
-    res.status(403).json({ error: 'Only gutenberg.org URLs are allowed.' });
-    return;
-  }
-
-  try {
-    const upstream = await fetch(parsed.toString(), {
-      headers: {
-        // A normal browser-like User-Agent; some sites block requests
-        // that look like bare server-side fetches.
-        'User-Agent': 'Mozilla/5.0 (compatible; MindStarkReader/1.0)',
-      },
-      redirect: 'follow',
-    });
-
-    if (!upstream.ok) {
-      res.status(upstream.status).json({ error: `Gutenberg responded with ${upstream.status}` });
+  if (id) {
+    if (!/^\d{1,7}$/.test(id)) { res.status(400).json({ error: 'Invalid id.' }); return; }
+    candidates = [
+      { url: `https://www.gutenberg.org/cache/epub/${id}/pg${id}-images.html`, format: 'html' },
+      { url: `https://www.gutenberg.org/cache/epub/${id}/pg${id}.html`, format: 'html' },
+      { url: `https://www.gutenberg.org/files/${id}/${id}-h/${id}-h.htm`, format: 'html' },
+      { url: `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`, format: 'text' },
+      { url: `https://www.gutenberg.org/files/${id}/${id}-0.txt`, format: 'text' },
+    ];
+  } else if (target) {
+    let parsed;
+    try { parsed = new URL(target); } catch (e) { res.status(400).json({ error: 'Invalid URL.' }); return; }
+    // Only ever proxy Gutenberg: this must never become an open proxy.
+    if (parsed.protocol !== 'https:' || !HOSTS.includes(parsed.hostname)) {
+      res.status(403).json({ error: 'Only gutenberg.org URLs are allowed.' });
       return;
     }
-
-    const text = await upstream.text();
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.status(200).send(text);
-  } catch (e) {
-    res.status(502).json({ error: `Fetch failed: ${e.message}` });
+    candidates = [{ url: parsed.toString(), format: /\.txt($|\?)/i.test(parsed.pathname) ? 'text' : 'html' }];
+  } else {
+    res.status(400).json({ error: 'Missing "id" or "url" query parameter.' });
+    return;
   }
+
+  let tooBig = false;
+  for (const c of candidates) {
+    const text = await grab(c.url);
+    if (!text) continue;
+    if (Buffer.byteLength(text) > MAX_BYTES) { tooBig = true; continue; }
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('X-Book-Format', c.format);
+    // Books never change: let the CDN and browsers keep them.
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400');
+    res.status(200).send(text);
+    return;
+  }
+  res.status(tooBig ? 413 : 502).json({ error: tooBig ? 'Book too large for the proxy.' : 'Could not fetch this book from Gutenberg.' });
 };

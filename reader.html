@@ -550,6 +550,7 @@
     night: {bg:'#1a1a2e', text:'#d4d4f4',link:'#c8963e'},
   };
 
+  const API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'https://mind-stark-library.vercel.app' : '';  // local testing borrows the live server proxies
   const PROXIES = [
     url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
     url => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
@@ -807,25 +808,44 @@
     setLoadSub('Connecting to Project Gutenberg…');
 
     const id = bookData.id;
-    const candidates = id ? [
-      { url: `https://www.gutenberg.org/cache/epub/${id}/pg${id}-images.html`, isText: false },
-      { url: `https://www.gutenberg.org/cache/epub/${id}/pg${id}.html`, isText: false },
-      { url, isText: false }, // whatever browse.html originally supplied, as a fallback
-      { url: `https://www.gutenberg.org/files/${id}/${id}-0.txt`, isText: true }, // most reliable — plain text never redirects
-      { url: `https://www.gutenberg.org/files/${id}/${id}.txt`, isText: true },
-    ] : [{ url, isText: false }];
-
     let html = null, htmlIsText = false;
-    outer:
-    for (let c = 0; c < candidates.length; c++) {
-      for (let i = 0; i < PROXIES.length; i++) {
-        setLoadProgress(15 + c * 15 + i * 5);
-        setLoadSub(`Trying source ${c * PROXIES.length + i + 1} of ${candidates.length * PROXIES.length}…`);
-        try {
-          const res = await fetch(PROXIES[i](candidates[c].url), {signal:AbortSignal.timeout(10000)});
-          if (!res.ok) continue;
+
+    /* 1) Our own server proxy: one request, tries every file address itself,
+          and is cached after the first reader. */
+    if (id) {
+      try {
+        setLoadProgress(25);
+        const res = await fetch(`${API_BASE}/api/gutenberg?id=${encodeURIComponent(id)}`, {signal:AbortSignal.timeout(25000)});
+        if (res.ok) {
           const text = await res.text();
-          if (text && text.length > 100) { html = text; htmlIsText = candidates[c].isText; break outer; }
+          if (text && text.length > 200) {
+            html = text;
+            htmlIsText = res.headers.get('X-Book-Format') === 'text';
+          }
+        }
+      } catch(e) {}
+    }
+
+    /* 2) Last resort: free public relays, kept short so the reader
+          never sits on a spinner for minutes. */
+    if (!html) {
+      const fallbacks = id ? [
+        { url: `https://www.gutenberg.org/cache/epub/${id}/pg${id}-images.html`, isText: false },
+        { url: `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`, isText: true },
+      ] : [{ url, isText: false }];
+      outer:
+      for (let c = 0; c < fallbacks.length; c++) {
+        // ask all relays at once and take the first good answer
+        setLoadSub('Trying backup sources…');
+        setLoadProgress(50 + c * 15);
+        const attempts = PROXIES.map(p =>
+          fetch(p(fallbacks[c].url), {signal:AbortSignal.timeout(12000)})
+            .then(r => r.ok ? r.text() : Promise.reject())
+            .then(t => t && t.length > 200 ? t : Promise.reject()));
+        try {
+          html = await Promise.any(attempts);
+          htmlIsText = fallbacks[c].isText;
+          break outer;
         } catch(e) {}
       }
     }
