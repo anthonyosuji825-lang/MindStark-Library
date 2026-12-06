@@ -431,6 +431,13 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
   .announce-card{padding:1.2rem;}
 }
 </style>
+<style id="ap-style">
+.ap-group-title{display:flex;align-items:center;gap:.6rem;margin:1.4rem 0 .7rem;font:700 1.05rem 'Playfair Display',serif;color:var(--brown)}
+.ap-group-title:first-child{margin-top:.2rem}
+.ap-group-title span{font:600 .72rem 'DM Sans',sans-serif;background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--gold);padding:.1rem .55rem;border-radius:50px}
+.ap-group-title::after{content:"";flex:1;height:1px;background:var(--border);order:3}
+.ap-group-empty{font-size:.85rem;color:var(--muted);padding:.2rem 0 .6rem}
+</style>
 <style id="fl-style">
 .fl-box{margin-top:.35rem}
 .fl-box .field{width:100%;resize:vertical;min-height:3.2rem}
@@ -815,16 +822,20 @@ async function loadDecisions() {
     const approvedApps = apps.filter(a => a.status === 'approved');
     const rejectedApps = apps.filter(a => a.status === 'rejected');
 
+    // Approved creators and published books are shown as two separate groups
+    const group = (title, n, cards) => n
+      ? `<div class="ap-group-title">${title} <span>${n}</span></div>${cards.join('')}`
+      : `<div class="ap-group-title">${title} <span>0</span></div><div class="ap-group-empty">None yet.</div>`;
     const approvedHtml = [
-      ...approvedApps.map(a => renderAppCard(a)),
-      ...publishedBooks.map(b => renderBookCard(b)),
+      group('Approved creators', approvedApps.length, approvedApps.map(a => renderAppCard(a))),
+      group('Published books', publishedBooks.length, publishedBooks.map(b => renderBookCard(b))),
     ];
     const rejectedHtml = [
       ...rejectedApps.map(a => renderAppCard(a)),
       ...sentBackBooks.map(b => renderBookCard(b)),
     ];
 
-    approvedList.innerHTML = approvedHtml.length
+    approvedList.innerHTML = (approvedApps.length || publishedBooks.length)
       ? approvedHtml.join('')
       : `<div class="queue-empty"><span>✅</span>Nothing approved or published yet.</div>`;
 
