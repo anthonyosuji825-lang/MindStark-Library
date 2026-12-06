@@ -831,15 +831,15 @@ async function loadDecisions() {
       group('Published books', publishedBooks.length, publishedBooks.map(b => renderBookCard(b))),
     ];
     const rejectedHtml = [
-      ...rejectedApps.map(a => renderAppCard(a)),
-      ...sentBackBooks.map(b => renderBookCard(b)),
+      group('Declined creators', rejectedApps.length, rejectedApps.map(a => renderAppCard(a))),
+      group('Books sent back', sentBackBooks.length, sentBackBooks.map(b => renderBookCard(b))),
     ];
 
     approvedList.innerHTML = (approvedApps.length || publishedBooks.length)
       ? approvedHtml.join('')
       : `<div class="queue-empty"><span>✅</span>Nothing approved or published yet.</div>`;
 
-    rejectedList.innerHTML = rejectedHtml.length
+    rejectedList.innerHTML = (rejectedApps.length || sentBackBooks.length)
       ? rejectedHtml.join('')
       : `<div class="queue-empty"><span>📁</span>Nothing declined or sent back yet.</div>`;
 
