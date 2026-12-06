@@ -519,8 +519,10 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
     <button class="tab-btn active" data-tab="applications" role="tab">Applications <span class="tab-badge" id="app-badge">0</span></button>
     <button class="tab-btn" data-tab="books" role="tab">Submitted books <span class="tab-badge" id="book-badge">0</span></button>
     <button class="tab-btn" data-tab="chapters" role="tab">New chapters <span class="tab-badge" id="chap-badge">0</span></button>
-    <button class="tab-btn" data-tab="approved" role="tab">Approved</button>
-    <button class="tab-btn" data-tab="rejected" role="tab">Rejected</button>
+    <button class="tab-btn" data-tab="approved" role="tab">Approved creators <span class="tab-badge" id="ap-creators-n">0</span></button>
+    <button class="tab-btn" data-tab="approved-books" role="tab">Published books <span class="tab-badge" id="ap-books-n">0</span></button>
+    <button class="tab-btn" data-tab="rejected" role="tab">Declined creators <span class="tab-badge" id="rj-creators-n">0</span></button>
+    <button class="tab-btn" data-tab="rejected-books" role="tab">Sent-back books <span class="tab-badge" id="rj-books-n">0</span></button>
     <button class="tab-btn" data-tab="resignations" role="tab">Resignations <span class="tab-badge" id="resign-badge">0</span></button>
     <button class="tab-btn" data-tab="reports" role="tab">Reports <span class="tab-badge" id="report-badge">0</span></button>
     <button class="tab-btn" data-tab="announcements" role="tab">Announcements</button>
@@ -547,7 +549,19 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
     </div>
   </div>
 
+  <div class="queue-section" id="tab-approved-books">
+    <div id="approved-books-list">
+      <div class="queue-empty"><span>📖</span>Loading published books…</div>
+    </div>
+  </div>
+
   <!-- Rejected -->
+  <div class="queue-section" id="tab-rejected-books">
+    <div id="rejected-books-list">
+      <div class="queue-empty"><span>📁</span>Loading sent-back books…</div>
+    </div>
+  </div>
+
   <div class="queue-section" id="tab-rejected">
     <div id="rejected-list">
       <div class="queue-empty"><span>📁</span>Loading rejected…</div>
@@ -822,34 +836,25 @@ async function loadDecisions() {
     const approvedApps = apps.filter(a => a.status === 'approved');
     const rejectedApps = apps.filter(a => a.status === 'rejected');
 
-    // Approved creators and published books are shown as two separate groups
-    const group = (title, n, cards) => n
-      ? `<div class="ap-group-title">${title} <span>${n}</span></div>${cards.join('')}`
-      : `<div class="ap-group-title">${title} <span>0</span></div><div class="ap-group-empty">None yet.</div>`;
-    const approvedHtml = [
-      group('Approved creators', approvedApps.length, approvedApps.map(a => renderAppCard(a))),
-      group('Published books', publishedBooks.length, publishedBooks.map(b => renderBookCard(b))),
-    ];
-    const rejectedHtml = [
-      group('Declined creators', rejectedApps.length, rejectedApps.map(a => renderAppCard(a))),
-      group('Books sent back', sentBackBooks.length, sentBackBooks.map(b => renderBookCard(b))),
-    ];
-
-    approvedList.innerHTML = (approvedApps.length || publishedBooks.length)
-      ? approvedHtml.join('')
-      : `<div class="queue-empty"><span>✅</span>Nothing approved or published yet.</div>`;
-
-    rejectedList.innerHTML = (rejectedApps.length || sentBackBooks.length)
-      ? rejectedHtml.join('')
-      : `<div class="queue-empty"><span>📁</span>Nothing declined or sent back yet.</div>`;
+    // Creators and books each get their own tab
+    const fill = (id, nId, items, render, emptyIcon, emptyText) => {
+      document.getElementById(id).innerHTML = items.length
+        ? items.map(render).join('')
+        : `<div class="queue-empty"><span>${emptyIcon}</span>${emptyText}</div>`;
+      const n = document.getElementById(nId); if (n) n.textContent = items.length;
+    };
+    fill('approved-list', 'ap-creators-n', approvedApps, a => renderAppCard(a), '✅', 'No approved creators yet.');
+    fill('approved-books-list', 'ap-books-n', publishedBooks, b => renderBookCard(b), '📖', 'No published books yet.');
+    fill('rejected-list', 'rj-creators-n', rejectedApps, a => renderAppCard(a), '📁', 'No declined creators.');
+    fill('rejected-books-list', 'rj-books-n', sentBackBooks, b => renderBookCard(b), '📁', 'No books sent back.');
 
     wireExpandButtons();
     wireDocumentButtons();
 
   } catch(e) {
     console.error('Failed to load decisions:', e);
-    approvedList.innerHTML = `<div class="queue-empty"><span>⚠️</span>Could not load approved items.</div>`;
-    rejectedList.innerHTML = `<div class="queue-empty"><span>⚠️</span>Could not load rejected items.</div>`;
+    const bad = `<div class="queue-empty"><span>⚠️</span>Could not load this list.</div>`;
+    ['approved-list','approved-books-list','rejected-list','rejected-books-list'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = bad; });
   }
 }
 
