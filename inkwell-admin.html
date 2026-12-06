@@ -431,6 +431,24 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
   .announce-card{padding:1.2rem;}
 }
 </style>
+<style id="ap-style">
+.ap-group-title{display:flex;align-items:center;gap:.6rem;margin:1.4rem 0 .7rem;font:700 1.05rem 'Playfair Display',serif;color:var(--brown)}
+.ap-group-title:first-child{margin-top:.2rem}
+.ap-group-title span{font:600 .72rem 'DM Sans',sans-serif;background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--gold);padding:.1rem .55rem;border-radius:50px}
+.ap-group-title::after{content:"";flex:1;height:1px;background:var(--border);order:3}
+.ap-group-empty{font-size:.85rem;color:var(--muted);padding:.2rem 0 .6rem}
+</style>
+<style id="fl-style">
+.fl-box{margin-top:.35rem}
+.fl-box .field{width:100%;resize:vertical;min-height:3.2rem}
+.fl-row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:.5rem;font-size:.76rem;color:var(--muted)}
+.fl-state{flex:1;min-width:6rem}
+.fl-save,.fl-clear{border:0;border-radius:50px;padding:.45rem 1rem;font:600 .78rem 'DM Sans',sans-serif;cursor:pointer}
+.fl-save{background:var(--gold);color:#fff}
+.fl-clear{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.fl-save:disabled,.fl-clear:disabled{opacity:.6;cursor:default}
+.fl-clear[hidden]{display:none}
+</style>
 </head>
 <body>
 
@@ -501,8 +519,10 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
     <button class="tab-btn active" data-tab="applications" role="tab">Applications <span class="tab-badge" id="app-badge">0</span></button>
     <button class="tab-btn" data-tab="books" role="tab">Submitted books <span class="tab-badge" id="book-badge">0</span></button>
     <button class="tab-btn" data-tab="chapters" role="tab">New chapters <span class="tab-badge" id="chap-badge">0</span></button>
-    <button class="tab-btn" data-tab="approved" role="tab">Approved</button>
-    <button class="tab-btn" data-tab="rejected" role="tab">Rejected</button>
+    <button class="tab-btn" data-tab="approved" role="tab">Approved creators <span class="tab-badge" id="ap-creators-n">0</span></button>
+    <button class="tab-btn" data-tab="approved-books" role="tab">Published books <span class="tab-badge" id="ap-books-n">0</span></button>
+    <button class="tab-btn" data-tab="rejected" role="tab">Declined creators <span class="tab-badge" id="rj-creators-n">0</span></button>
+    <button class="tab-btn" data-tab="rejected-books" role="tab">Sent-back books <span class="tab-badge" id="rj-books-n">0</span></button>
     <button class="tab-btn" data-tab="resignations" role="tab">Resignations <span class="tab-badge" id="resign-badge">0</span></button>
     <button class="tab-btn" data-tab="reports" role="tab">Reports <span class="tab-badge" id="report-badge">0</span></button>
     <button class="tab-btn" data-tab="announcements" role="tab">Announcements</button>
@@ -529,7 +549,19 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
     </div>
   </div>
 
+  <div class="queue-section" id="tab-approved-books">
+    <div id="approved-books-list">
+      <div class="queue-empty"><span>📖</span>Loading published books…</div>
+    </div>
+  </div>
+
   <!-- Rejected -->
+  <div class="queue-section" id="tab-rejected-books">
+    <div id="rejected-books-list">
+      <div class="queue-empty"><span>📁</span>Loading sent-back books…</div>
+    </div>
+  </div>
+
   <div class="queue-section" id="tab-rejected">
     <div id="rejected-list">
       <div class="queue-empty"><span>📁</span>Loading rejected…</div>
@@ -804,30 +836,25 @@ async function loadDecisions() {
     const approvedApps = apps.filter(a => a.status === 'approved');
     const rejectedApps = apps.filter(a => a.status === 'rejected');
 
-    const approvedHtml = [
-      ...approvedApps.map(a => renderAppCard(a)),
-      ...publishedBooks.map(b => renderBookCard(b)),
-    ];
-    const rejectedHtml = [
-      ...rejectedApps.map(a => renderAppCard(a)),
-      ...sentBackBooks.map(b => renderBookCard(b)),
-    ];
-
-    approvedList.innerHTML = approvedHtml.length
-      ? approvedHtml.join('')
-      : `<div class="queue-empty"><span>✅</span>Nothing approved or published yet.</div>`;
-
-    rejectedList.innerHTML = rejectedHtml.length
-      ? rejectedHtml.join('')
-      : `<div class="queue-empty"><span>📁</span>Nothing declined or sent back yet.</div>`;
+    // Creators and books each get their own tab
+    const fill = (id, nId, items, render, emptyIcon, emptyText) => {
+      document.getElementById(id).innerHTML = items.length
+        ? items.map(render).join('')
+        : `<div class="queue-empty"><span>${emptyIcon}</span>${emptyText}</div>`;
+      const n = document.getElementById(nId); if (n) n.textContent = items.length;
+    };
+    fill('approved-list', 'ap-creators-n', approvedApps, a => renderAppCard(a), '✅', 'No approved creators yet.');
+    fill('approved-books-list', 'ap-books-n', publishedBooks, b => renderBookCard(b), '📖', 'No published books yet.');
+    fill('rejected-list', 'rj-creators-n', rejectedApps, a => renderAppCard(a), '📁', 'No declined creators.');
+    fill('rejected-books-list', 'rj-books-n', sentBackBooks, b => renderBookCard(b), '📁', 'No books sent back.');
 
     wireExpandButtons();
     wireDocumentButtons();
 
   } catch(e) {
     console.error('Failed to load decisions:', e);
-    approvedList.innerHTML = `<div class="queue-empty"><span>⚠️</span>Could not load approved items.</div>`;
-    rejectedList.innerHTML = `<div class="queue-empty"><span>⚠️</span>Could not load rejected items.</div>`;
+    const bad = `<div class="queue-empty"><span>⚠️</span>Could not load this list.</div>`;
+    ['approved-list','approved-books-list','rejected-list','rejected-books-list'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = bad; });
   }
 }
 
@@ -1025,6 +1052,17 @@ function renderBookCard(book) {
 
       <div class="card-body">
         ${book.synopsis ? `<div class="card-section-label">Synopsis</div><div class="card-text">${esc(book.synopsis)}</div>` : ''}
+        ${book.status === 'published' ? `
+        <div class="card-section-label">Line for the Inkwell home page card</div>
+        <div class="fl-box" data-book="${book.id}">
+          <textarea class="field fl-input" rows="2" maxlength="220" placeholder="Write a line from the book. Leave empty to let the site pick one automatically.">${esc(book.featured_line || '')}</textarea>
+          <div class="fl-row">
+            <span class="fl-count">${(book.featured_line || '').length}/220</span>
+            <span class="fl-state">${book.featured_line ? 'Your line is showing' : 'Automatic'}</span>
+            <button type="button" class="fl-save">Save line</button>
+            <button type="button" class="fl-clear"${book.featured_line ? '' : ' hidden'}>Use automatic</button>
+          </div>
+        </div>` : ''}
       </div>
 
       <button class="card-expand-btn" data-expand="${book.id}">▾ View chapters</button>
@@ -1046,6 +1084,33 @@ function renderBookCard(book) {
       </div>
     </div>`;
 }
+
+// ── HOME PAGE CARD LINE (admins write the line shown on the Inkwell featured card) ──
+document.addEventListener('input', e => {
+  const t = e.target.closest && e.target.closest('.fl-input');
+  if (t) t.closest('.fl-box').querySelector('.fl-count').textContent = t.value.length + '/220';
+});
+document.addEventListener('click', async e => {
+  const save = e.target.closest && e.target.closest('.fl-save');
+  const clear = e.target.closest && e.target.closest('.fl-clear');
+  if (!save && !clear) return;
+  const box = (save || clear).closest('.fl-box');
+  const input = box.querySelector('.fl-input');
+  const value = clear ? '' : input.value.trim();
+  if (!clear && value && (value.length < 10)) { showToast('Write at least 10 characters, or leave it empty.'); return; }
+  const btns = box.querySelectorAll('button'); btns.forEach(b => b.disabled = true);
+  try {
+    const { error } = await window._sb.rpc('inkwell_admin_set_featured_line', { p_book: box.dataset.book, p_line: value });
+    if (error) throw error;
+    if (clear) input.value = '';
+    box.querySelector('.fl-state').textContent = value ? 'Your line is showing' : 'Automatic';
+    box.querySelector('.fl-count').textContent = input.value.length + '/220';
+    box.querySelector('.fl-clear').hidden = !value;
+    showToast(value ? 'Line saved. It shows on the Inkwell home page.' : 'Back to the automatic line.');
+  } catch (err) {
+    console.error(err); showToast(err.message || 'Could not save the line.');
+  } finally { btns.forEach(b => b.disabled = false); }
+});
 
 // ── WIRE EXPAND BUTTONS ────────────────────────────────────────
 function wireExpandButtons() {
