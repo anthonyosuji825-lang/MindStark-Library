@@ -1918,6 +1918,53 @@ async function submitApplication() {
   } catch(e) { console.error(e); showToast('Something went wrong. Please try again.'); btn.disabled=false; btn.textContent='Submit Application'; }
 }
 
+// ── FEATURED STORY CARD: real lines from the newest MindStark Originals ──
+async function loadFeaturedStory() {
+  const card = document.querySelector('.quill-card');
+  if (!card || !window._sb) return;
+  let rows = [];
+  try {
+    const { data, error } = await window._sb.rpc('inkwell_featured_lines', { p_limit: 3 });
+    if (error) throw error;
+    rows = Array.isArray(data) ? data : [];
+  } catch (e) { return; }              // keep the card as it is if this fails
+  if (!rows.length) return;
+  const q = sel => card.querySelector(sel);
+  const body = [q('.qc-title'), q('.qc-author'), q('.qc-excerpt'), q('.qc-meta')];
+  let i = 0, timer = null;
+  function show(n) {
+    const r = rows[n];
+    q('.qc-label').textContent = '✦ Featured Story';
+    q('.qc-title').textContent = r.title;
+    q('.qc-author').textContent = 'by ' + r.author + ' · MindStark Original';
+    q('.qc-excerpt').textContent = '\u201C' + r.line + '\u201D';
+    const st = card.querySelectorAll('.qc-stat');
+    if (st[0]) st[0].textContent = '👁 ' + formatNum(r.total_reads || 0);
+    if (st[1]) st[1].textContent = '♥ ' + formatNum(r.total_likes || 0);
+    q('.qc-genre').textContent = r.genre || 'Story';
+    card.dataset.bookId = r.book_id;
+  }
+  function go(n) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { i = n; show(i); return; }
+    body.forEach(el => { if (el) { el.style.transition = 'opacity .35s'; el.style.opacity = '0'; } });
+    setTimeout(() => { i = n; show(i); body.forEach(el => { if (el) el.style.opacity = '1'; }); }, 360);
+  }
+  show(0);
+  card.style.cursor = 'pointer';
+  card.setAttribute('role', 'link');
+  card.tabIndex = 0;
+  const open = () => { if (card.dataset.bookId) location.href = 'story.html?id=' + encodeURIComponent(card.dataset.bookId); };
+  card.addEventListener('click', open);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+  if (rows.length > 1) {
+    const start = () => { timer = setInterval(() => go((i + 1) % rows.length), 8000); };
+    card.addEventListener('mouseenter', () => clearInterval(timer));
+    card.addEventListener('mouseleave', () => { clearInterval(timer); start(); });
+    start();
+  }
+}
+
 // ── INIT ───────────────────────────────────────────────────────
 let _initiated = false;
 function waitForSupabase(tries = 0) {
@@ -1925,7 +1972,7 @@ function waitForSupabase(tries = 0) {
   if (window._sb) {
     _initiated = true;
     checkAuth().then(() => {
-      Promise.all([loadStats(), loadTrending(), loadFeed(), loadFeaturedWriter(), loadLeaderboard(), loadNewVoices()]);
+      Promise.all([loadStats(), loadTrending(), loadFeed(), loadFeaturedWriter(), loadFeaturedStory(), loadLeaderboard(), loadNewVoices()]);
     });
     return;
   }
