@@ -1353,11 +1353,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
     <input type="range" class="music-vol" id="musicVol" min="0" max="1" step="0.05" value="0.4" oninput="setMusicVolume(this.value)"/>
   </div>
   <select class="music-genre-select" id="musicGenre" onchange="changeGenre(this.value)">
-    <option value="ambient">Ambient</option>
-    <option value="classical">Classical</option>
-    <option value="jazz">Jazz</option>
-    <option value="lounge">Lounge</option>
-    <option value="folk">Folk</option>
+    <option value="all">All music</option>
   </select>
   <div class="music-loading" id="musicLoading"></div>
 </div>
@@ -2284,33 +2280,38 @@ function changeTTSSpeed(val) {
 }
 
 // ── MUSIC ──────────────────────────────────────────────────────
-const JAMENDO_ID   = '682ef361';
-const JAMENDO_BASE = 'https://api.jamendo.com/v3.0';
-const GENRE_TAGS   = {ambient:'ambient',classical:'classical',jazz:'jazz',lounge:'lounge',folk:'folk'};
-
 let musicAudio = null;
 let musicPlaying = false;
 let musicLoaded = false;
 let musicTracks = [];
+let musicAll = null;      // every active track, fetched once
 let musicIndex = 0;
+let musicFails = 0;
+
+function musicUrl(t) { return window._sb.storage.from('reader-music').getPublicUrl(t.file_path).data.publicUrl; }
 
 async function fetchMusicTracks(genre) {
-  const tag = GENRE_TAGS[genre] || 'ambient';
-  const url = `${JAMENDO_BASE}/tracks/?client_id=${JAMENDO_ID}&format=json&limit=20&tags=${tag}&audioformat=mp32&boost=popularity_month&include=musicinfo`;
-  document.getElementById('musicLoading').textContent = 'Loading tracks…';
+  const note = document.getElementById('musicLoading');
+  note.textContent = 'Loading tracks…';
   try {
-    const res  = await fetch(url);
-    const data = await res.json();
-    if (data.results && data.results.length) {
-      musicTracks = data.results.filter(t => t.audio);
-      musicIndex  = Math.floor(Math.random() * musicTracks.length);
-      document.getElementById('musicLoading').textContent = '';
-      playMusicTrack(musicIndex);
-    } else {
-      document.getElementById('musicLoading').textContent = 'No tracks found. Try another genre.';
+    if (!musicAll) {
+      const { data, error } = await window._sb.from('reader_music').select('id,title,artist,genre,file_path').eq('active', true).order('created_at', { ascending: false });
+      if (error) throw error;
+      musicAll = data || [];
+      // genre list comes from the tracks that exist
+      const sel = document.getElementById('musicGenre');
+      const gs = [...new Set(musicAll.map(t => t.genre))].sort();
+      sel.innerHTML = '<option value="all">All music</option>' + gs.map(g => `<option value="${esc(g)}">${esc(g.charAt(0).toUpperCase() + g.slice(1))}</option>`).join('');
+      sel.value = 'all'; genre = 'all';
     }
-  } catch(e) {
-    document.getElementById('musicLoading').textContent = 'Could not load music.';
+    musicTracks = genre && genre !== 'all' ? musicAll.filter(t => t.genre === genre) : musicAll.slice();
+    if (!musicTracks.length) { note.textContent = musicAll.length ? 'No tracks in this genre.' : 'No music has been added yet.'; return; }
+    musicFails = 0;
+    musicIndex = Math.floor(Math.random() * musicTracks.length);
+    note.textContent = '';
+    playMusicTrack(musicIndex);
+  } catch (e) {
+    note.textContent = 'Could not load music.';
   }
 }
 
@@ -2319,10 +2320,11 @@ function playMusicTrack(idx) {
   const track = musicTracks[idx];
   if (!track) return;
   if (musicAudio) { musicAudio.pause(); musicAudio = null; }
-  musicAudio = new Audio(track.audio);
+  musicAudio = new Audio(musicUrl(track));
   musicAudio.volume    = parseFloat(document.getElementById('musicVol').value) || 0.4;
   musicAudio.onended   = () => nextTrack();
   musicAudio.oncanplay = () => {
+    musicFails = 0;
     const a = musicAudio;
     const p = a.play();
     musicPlaying = true; updateMusicUI();
@@ -2333,9 +2335,12 @@ function playMusicTrack(idx) {
       document.getElementById('musicLoading').textContent = 'Tap ▶ to start the music';
     });
   };
-  musicAudio.onerror   = () => nextTrack();
-  document.getElementById('musicTitle').textContent  = track.name        || 'Unknown Track';
-  document.getElementById('musicArtist').textContent = track.artist_name || '';
+  musicAudio.onerror   = () => {
+    if (++musicFails >= musicTracks.length) { musicPlaying = false; updateMusicUI(); document.getElementById('musicLoading').textContent = 'Could not play these tracks.'; return; }
+    nextTrack();
+  };
+  document.getElementById('musicTitle').textContent  = track.title || 'Unknown Track';
+  document.getElementById('musicArtist').textContent = track.artist || '';
 }
 
 function toggleMusic() {

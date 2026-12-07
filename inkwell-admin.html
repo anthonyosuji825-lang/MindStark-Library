@@ -542,6 +542,7 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
     <button class="tab-btn" data-tab="rejected-books" role="tab">Sent-back books <span class="tab-badge" id="rj-books-n">0</span></button>
     <button class="tab-btn" data-tab="resignations" role="tab">Resignations <span class="tab-badge" id="resign-badge">0</span></button>
     <button class="tab-btn" data-tab="reports" role="tab">Reports <span class="tab-badge" id="report-badge">0</span></button>
+    <button class="tab-btn" data-tab="music" role="tab">Reader music <span class="tab-badge" id="music-badge">0</span></button>
     <button class="tab-btn" data-tab="announcements" role="tab">Announcements</button>
   </div>
 
@@ -604,6 +605,26 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
     <div id="resignations-list">
       <div class="queue-empty"><span>👋</span>Loading resignations…</div>
     </div>
+  </div>
+
+  <!-- Reader music -->
+  <div class="queue-section" id="tab-music">
+    <div class="announce-card">
+      <div class="announce-title">🎵 Add a track to the reader</div>
+      <p class="announce-hint">Readers can play these while they read. Only upload music you own or have the right to use. MP3, M4A or OGG, up to 25 MB.</p>
+      <label class="field-lbl" for="mu-file">Audio file</label>
+      <input class="field" type="file" id="mu-file" accept="audio/*"/>
+      <label class="field-lbl" for="mu-title">Title</label>
+      <input class="field" type="text" id="mu-title" placeholder="e.g. Midnight Rain" maxlength="120"/>
+      <label class="field-lbl" for="mu-artist">Artist</label>
+      <input class="field" type="text" id="mu-artist" placeholder="e.g. Your name or the composer" maxlength="120"/>
+      <label class="field-lbl" for="mu-genre">Genre</label>
+      <input class="field" type="text" id="mu-genre" list="mu-genres" placeholder="Pick one or type a new one" maxlength="40"/>
+      <datalist id="mu-genres"><option value="Ambient"><option value="Classical"><option value="Jazz"><option value="Lounge"><option value="Folk"></datalist>
+      <button class="btn-approve announce-send" id="mu-add-btn" onclick="addMusic()">Add to library</button>
+      <div id="mu-status" class="announce-status"></div>
+    </div>
+    <div id="music-list"><div class="queue-empty"><span>🎵</span>Loading tracks…</div></div>
   </div>
 
   <!-- Announcements -->
@@ -677,6 +698,62 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
   });
 });
+
+
+// ── READER MUSIC ───────────────────────────────────────────────
+async function loadMusic() {
+  const box = document.getElementById('music-list');
+  const { data, error } = await window._sb.from('reader_music').select('*').order('created_at', { ascending: false });
+  if (error) { box.innerHTML = '<div class="queue-empty"><span>⚠️</span>Could not load tracks.</div>'; return; }
+  document.getElementById('music-badge').textContent = (data || []).filter(t => t.active).length;
+  if (!data.length) { box.innerHTML = '<div class="queue-empty"><span>🎵</span>No tracks yet. Add your first one above.</div>'; return; }
+  box.innerHTML = data.map(t => {
+    const url = window._sb.storage.from('reader-music').getPublicUrl(t.file_path).data.publicUrl;
+    return `<div class="queue-card" style="padding:1rem 1.2rem;margin-bottom:.7rem">
+      <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center">
+        <div style="min-width:0"><b>${esc(t.title)}</b><div style="font-size:.8rem;color:var(--muted)">${esc(t.artist || 'Unknown artist')} · ${esc(t.genre)}${t.active ? '' : ' · hidden'}</div></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn-reject" onclick="toggleMusicActive('${t.id}',${!t.active})">${t.active ? 'Hide' : 'Show'}</button>
+          <button class="btn-reject" onclick="deleteMusic('${t.id}','${esc(t.file_path)}',this)">Delete</button>
+        </div>
+      </div>
+      <audio controls preload="none" src="${esc(url)}" style="width:100%;margin-top:.7rem"></audio>
+    </div>`;
+  }).join('');
+}
+async function addMusic() {
+  const st = document.getElementById('mu-status'), btn = document.getElementById('mu-add-btn');
+  const file = document.getElementById('mu-file').files[0];
+  const title = document.getElementById('mu-title').value.trim();
+  const artist = document.getElementById('mu-artist').value.trim();
+  const genre = (document.getElementById('mu-genre').value.trim() || 'Ambient').toLowerCase();
+  if (!file || !title) { st.textContent = 'Choose an audio file and give it a title.'; return; }
+  if (file.size > 25 * 1024 * 1024) { st.textContent = 'That file is over 25 MB.'; return; }
+  btn.disabled = true; st.textContent = 'Uploading…';
+  const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const up = await window._sb.storage.from('reader-music').upload(path, file, { contentType: file.type || 'audio/mpeg', cacheControl: '31536000' });
+  if (up.error) { st.textContent = 'Upload failed: ' + up.error.message; btn.disabled = false; return; }
+  const ins = await window._sb.from('reader_music').insert({ title, artist, genre, file_path: path });
+  if (ins.error) {
+    await window._sb.storage.from('reader-music').remove([path]);
+    st.textContent = 'Could not save: ' + ins.error.message; btn.disabled = false; return;
+  }
+  ['mu-file','mu-title','mu-artist','mu-genre'].forEach(i => document.getElementById(i).value = '');
+  st.textContent = 'Added.'; btn.disabled = false; loadMusic();
+}
+async function toggleMusicActive(id, on) {
+  const { error } = await window._sb.from('reader_music').update({ active: on }).eq('id', id);
+  if (error) { showToast('Could not update'); return; }
+  loadMusic();
+}
+async function deleteMusic(id, path, el) {
+  if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to delete'; return; }
+  const { error } = await window._sb.from('reader_music').delete().eq('id', id);
+  if (error) { showToast('Could not delete'); return; }
+  await window._sb.storage.from('reader-music').remove([path]);
+  loadMusic();
+}
 
 // ── ANNOUNCEMENTS ──────────────────────────────────────────────
 async function postAnnouncement() {
@@ -828,6 +905,7 @@ async function loadAll() {
     loadResignations(),
     loadChapterSubs(),
     loadReports(),
+    loadMusic(),
   ]);
 }
 
