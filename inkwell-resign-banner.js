@@ -1,6 +1,6 @@
 /* Shown inside the Inkwell writing page:
    - while a resignation is in its notice period: a banner with the end date and a link to manage it
-   - otherwise: a "Creator account" button (a tab at the right of the ribbon in the story workspace on desktop; floating bottom-left in the blog workspace and on phones).
+   - otherwise: a "Creator account" button (a tab at the right of the ribbon in the story workspace on desktop; floating bottom-left in the blog workspace; at the foot of the chapters sheet on phones).
    All text is set with textContent; nothing from the database is ever treated as HTML. */
 (function () {
   function start() {
@@ -62,7 +62,11 @@
       var ribbon = document.getElementById('ws-tabs');
       var inRibbon = mq.matches && ribbon && !ribbon.hidden && !document.body.classList.contains('blogs-mode');
       if (inRibbon) { if (a.parentNode !== ribbon) ribbon.appendChild(a); a.className = 'ca-link ca-ribbon'; }
-      else { if (a.parentNode !== document.body) document.body.appendChild(a); a.className = 'ca-link ca-float'; }
+      else {
+        var foot = mq.matches ? null : document.querySelector('.sidebar-panel .panel-footer');
+        if (foot && !document.body.classList.contains('blogs-mode')) { if (a.parentNode !== foot) foot.appendChild(a); a.className = 'ca-link ca-row'; }
+        else { if (a.parentNode !== document.body) document.body.appendChild(a); a.className = 'ca-link ca-float'; }
+      }
     }
     place();
     if (mq.addEventListener) mq.addEventListener('change', place);

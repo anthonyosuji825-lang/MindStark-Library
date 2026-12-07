@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="theme-color" content="#f5f0e8" id="tc"/>
 <script>try{var m=document.getElementById('tc'),f=function(){m.content=document.documentElement.getAttribute('data-theme')==='dark'?'#15100a':'#f5f0e8'};f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}</script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"/>
 <link rel="icon" type="image/png" href="logo.png"/>
 <title>Write — MindStark Inkwell</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet"/>
@@ -1508,6 +1508,45 @@ body.ro-chapter .toolbar[aria-label="Formatting"]{opacity:.45;pointer-events:non
 /* readable secondary text, native controls dark */
 html[data-theme="dark"]{color-scheme:dark;--muted:rgba(245,240,232,.64)}
 body.dark-mode{--muted:rgba(245,240,232,.64)}
+</style>
+<style id="mw-mobile">
+/* ══ PHONE WRITING SPACE: a quiet page, with the tools docked at the bottom ══ */
+@media (max-width:767px){
+  /* slimmer top */
+  .ws-tabs.show{padding:.3rem .85rem;gap:.5rem}
+  .ws-tabs .sf-btn{padding:.4rem .8rem .4rem .7rem;font-size:.78rem}
+  .ws-tabs .sf-lbl{display:none}
+
+  /* paper surface, no card */
+  body:not(.blogs-mode) .story-stage{background:var(--paper)}
+  body:not(.blogs-mode) .editor-wrap{padding:0 0 2rem}
+  body:not(.blogs-mode) .editor-inner{max-width:none;background:transparent;border:0;border-radius:0;box-shadow:none;padding:1.5rem 1.4rem 2rem}
+  body:not(.blogs-mode) .chapter-head{margin-bottom:1.1rem}
+  body:not(.blogs-mode) .chapter-kicker{font-size:.64rem;letter-spacing:.2em;margin-bottom:.4rem}
+  body:not(.blogs-mode) .chapter-title-input{font-size:1.65rem;line-height:1.18}
+  body:not(.blogs-mode) #editor{font-size:1.1rem;line-height:1.85;min-height:50vh}
+
+  /* the tools sit above the keyboard, like a native writing app */
+  body:not(.blogs-mode) .editor-area>.story-stage{order:1}
+  body:not(.blogs-mode) .editor-area>.toolbar{order:2;padding:.3rem .55rem;gap:.1rem;border-top:1px solid var(--border);border-bottom:0;background:var(--card-bg);box-shadow:0 -14px 28px -22px rgba(59,42,26,.55);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  body:not(.blogs-mode) .editor-area>.toolbar::-webkit-scrollbar{display:none}
+  body:not(.blogs-mode) .editor-area>.toolbar .tool-btn{min-width:42px;height:42px;border-radius:12px;flex-shrink:0}
+  body:not(.blogs-mode) .editor-area>.toolbar .toolbar-divider{height:22px;margin:0 .25rem}
+  body:not(.blogs-mode) .editor-area>.editor-footer{order:3;padding:.1rem 1rem calc(.4rem + env(safe-area-inset-bottom));border-top:0;background:var(--card-bg)}
+  body:not(.blogs-mode) .editor-area>.st-pop{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));max-height:60dvh;overflow-y:auto}
+
+  /* keyboard up: only the page and the tools */
+  body.kb-open nav,body.kb-open .ws-tabs{display:none}
+  body.kb-open .editor-footer{display:none}
+  body.kb-open:not(.blogs-mode) .editor-area>.st-pop{bottom:56px}
+  body.kb-open:not(.blogs-mode) .editor-area>.toolbar{padding-bottom:calc(.3rem + env(safe-area-inset-bottom))}
+
+  /* the closed menu sheet's shadow was bleeding up from below the screen */
+  .ms-sheet:not(.open){box-shadow:none!important}
+
+  /* creator account link lives in the chapters sheet now */
+  .ca-link.ca-row{display:flex;justify-content:center;width:100%;margin-top:.7rem;border:0;background:none;box-shadow:none;color:var(--muted);font-weight:500;font-size:.8rem}
+}
 </style>
 </head>
 <body>
@@ -5258,5 +5297,20 @@ document.getElementById('book-select').addEventListener('change', async function
 <script src="inkwell-resign-banner.js"></script>
 <script src="inkwell-agreement-gate.js"></script>
 <script src="nav.js"></script>
+<script>
+/* Phones: when the keyboard opens, fit the page to what is left and hide the top bars. */
+(function () {
+  var vv = window.visualViewport; if (!vv) return;
+  var mq = window.matchMedia('(max-width:767px)');
+  function update() {
+    var open = mq.matches && (window.innerHeight - vv.height) > 120;
+    document.body.classList.toggle('kb-open', open);
+    if (open) { document.body.style.height = vv.height + 'px'; window.scrollTo(0, 0); }
+    else document.body.style.removeProperty('height');
+  }
+  vv.addEventListener('resize', update);
+  vv.addEventListener('scroll', function () { if (document.body.classList.contains('kb-open')) window.scrollTo(0, 0); });
+})();
+</script>
 </body>
 </html>
