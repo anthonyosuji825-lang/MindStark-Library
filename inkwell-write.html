@@ -602,6 +602,37 @@ body.blogs-mode .ws-tabset[hidden]+.ws-style-btn+.ws-tools{margin-left:0;padding
 .ws-ins button:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card-bg))}
 .ws-ins button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 body.blogs-mode .ws-story-actions,body.blogs-mode .write-layout,body.blogs-mode .nav-center,body.blogs-mode #nav-save-btn,body.blogs-mode #nav-submit-btn,body.blogs-mode #actions-btn{display:none!important}
+/* ── QUOTE WORKSPACE ── */
+.ws-tab[hidden]{display:none}
+body.quotes-mode .ws-story-actions,body.quotes-mode .write-layout,body.quotes-mode .nav-center,body.quotes-mode #nav-save-btn,body.quotes-mode #nav-submit-btn,body.quotes-mode #actions-btn,body.quotes-mode .sf-wrap,body.quotes-mode .spv-btn{display:none!important}
+#quote-ws{display:none;flex:1;min-height:0;position:relative;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--cream)}
+body.quotes-mode #quote-ws{display:block}
+.qw-wrap{max-width:680px;margin:0 auto;padding:2.2rem 1.25rem 4rem}
+.qw-eyebrow{display:block;font:600 .68rem 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:.45rem}
+.qw-head h2{font:900 clamp(1.6rem,4vw,2.1rem)/1.15 'Playfair Display',serif;color:var(--brown);margin:0 0 .5rem}
+.qw-head p{color:var(--muted);font-size:.92rem;line-height:1.6;margin:0 0 1.4rem}
+.qw-card{background:var(--card-bg);border:1px solid var(--border-bright);border-radius:18px;padding:1rem 1.1rem .85rem;box-shadow:var(--shadow)}
+.qw-card textarea{width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--text);font:italic 1.15rem/1.65 'Playfair Display',serif;min-height:112px}
+.qw-card textarea::placeholder{color:var(--muted);opacity:.7}
+.qw-card:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent),var(--shadow)}
+.qw-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid var(--border);padding-top:.7rem;margin-top:.4rem}
+#qw-count{font:500 .78rem 'DM Sans',sans-serif;color:var(--muted)}
+#qw-post:disabled{opacity:.5;cursor:not-allowed}
+.qw-preview{text-align:center;margin:1.8rem auto .4rem;padding:1.6rem 1rem;position:relative}
+.qw-preview::before{content:'\201C';position:absolute;left:50%;top:-30px;transform:translateX(-50%);font:900 6rem/1 'Playfair Display',serif;color:rgba(200,150,62,.2)}
+.qw-preview blockquote{position:relative;margin:0 auto .7rem;max-width:520px;font:italic clamp(1.05rem,2.6vw,1.3rem)/1.65 'Playfair Display',serif;color:var(--brown);overflow-wrap:anywhere}
+.qw-preview cite{font:600 .68rem 'DM Sans',sans-serif;font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep)}
+.qw-prevlbl{display:block;text-align:center;font:600 .66rem 'DM Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:1.3rem}
+.qw-note{color:var(--muted);font-size:.8rem;line-height:1.6;text-align:center;margin:.4rem 0 2rem}
+.qw-sub{display:flex;align-items:baseline;gap:.6rem;font:700 1.05rem 'Playfair Display',serif;color:var(--brown);margin:0 0 .8rem;padding-top:1.3rem;border-top:1px solid var(--border)}
+.qw-sub span{font:500 .78rem 'DM Sans',sans-serif;color:var(--muted)}
+.qw-item{display:flex;align-items:flex-start;gap:.9rem;background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem;margin-bottom:.6rem}
+.qw-item q{flex:1;min-width:0;quotes:none;font:italic 1rem/1.6 'Playfair Display',serif;color:var(--text);overflow-wrap:anywhere}
+.qw-item small{display:block;margin-top:.3rem;font:500 .72rem 'DM Sans',sans-serif;color:var(--muted)}
+.qw-del{flex-shrink:0;border:1px solid transparent;background:transparent;color:var(--muted);font:600 .76rem 'DM Sans',sans-serif;padding:.35rem .7rem;border-radius:50px;cursor:pointer}
+.qw-del:hover,.qw-del.sure{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,transparent);background:color-mix(in srgb,var(--danger) 8%,transparent)}
+.qw-empty,.qw-virtual{color:var(--muted);font-size:.88rem;text-align:center;padding:1rem 0}
+.qw-virtual{background:var(--warm);border-radius:12px;padding:.9rem 1rem;margin-bottom:1rem}
 #blog-ws{display:none;flex:1;min-height:0;position:relative;z-index:1;overflow:hidden}
 body.blogs-mode #blog-ws{display:flex}
 
@@ -1548,6 +1579,84 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
   .ca-link.ca-row{display:flex;justify-content:center;width:100%;margin-top:.7rem;border:0;background:none;box-shadow:none;color:var(--muted);font-weight:500;font-size:.8rem}
 }
 </style>
+<style id="mw-ribbon">
+/* ══ PHONE BLOG RIBBON: tabs, Save, Update post and Post style in one row that scrolls sideways ══ */
+.ws-mob-actions{display:none}
+.rib-focus{display:none!important}
+@media (max-width:767px){
+  body:not(.blogs-mode):not(.quotes-mode) .rib-focus{display:inline-flex!important}
+  body:not(.kb-open) .ws-tabs.show{
+    flex-wrap:nowrap;align-items:center;gap:.4rem;min-height:56px;padding:.5rem .7rem;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    background:var(--cream);border-bottom:1px solid var(--border)}
+  body:not(.kb-open) .ws-tabs.show::-webkit-scrollbar{display:none}
+  body:not(.kb-open) .ws-tabs.show>*{flex-shrink:0}
+
+  /* soft edges that show there is more to scroll to */
+  body:not(.kb-open) .ws-tabs.show::before,body:not(.kb-open) .ws-tabs.show::after{
+    content:'';position:sticky;align-self:stretch;flex:0 0 18px;width:18px;margin:-.5rem 0;pointer-events:none;z-index:3;opacity:0;transition:opacity .2s}
+  body:not(.kb-open) .ws-tabs.show::before{left:-1px;margin-right:calc(-18px - .4rem);background:linear-gradient(90deg,var(--cream) 30%,transparent)}
+  body:not(.kb-open) .ws-tabs.show::after{right:-1px;margin-left:calc(-18px - .4rem);order:99;background:linear-gradient(270deg,var(--cream) 30%,transparent)}
+  body:not(.kb-open) .ws-tabs.show.can-l::before,body:not(.kb-open) .ws-tabs.show.can-r::after{opacity:1}
+
+  /* tabs */
+  body .ws-tabset{padding:3px;gap:0}
+  body .ws-tab{min-height:36px;padding:.4rem .75rem;font-size:.8rem;letter-spacing:.005em}
+
+  /* Save + Update post */
+  body.blogs-mode .ws-mob-actions{display:flex;align-items:center;gap:.4rem;padding-left:.5rem;border-left:1px solid var(--border)}
+  body.blogs-mode .ws-mob-actions .btn-sm{height:38px;padding:0 .9rem;border-radius:50px;font-size:.8rem;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;transition:transform .12s,box-shadow .15s,background .15s}
+  body.blogs-mode .ws-mob-actions .btn-sm:active{transform:scale(.96)}
+  body.blogs-mode .ws-mob-actions .btn-outline-sm{background:var(--card-bg);border:1px solid var(--border-bright);color:var(--text)}
+  body.blogs-mode .ws-mob-actions .btn-brown-sm{box-shadow:0 8px 16px -10px rgba(59,42,26,.7)}
+  body.blogs-mode .ws-mob-actions .btn-sm:disabled{opacity:.55;box-shadow:none}
+  body.blogs-mode .ws-mob-actions .mh{display:none}
+
+  /* story: Story format + Preview + Focus */
+  body:not(.blogs-mode) .ws-tabs .sf-btn,body:not(.blogs-mode) .ws-tabs .spv-btn{height:38px;padding-top:0;padding-bottom:0;white-space:nowrap;touch-action:manipulation}
+  body:not(.blogs-mode) .ws-tabs .sf-btn:active,body:not(.blogs-mode) .ws-tabs .spv-btn:active{transform:scale(.96)}
+  body:not(.blogs-mode) .ws-tabs .spv-btn{padding-left:.9rem;padding-right:.9rem}
+  .rib-focus svg{flex-shrink:0}
+
+  /* Post style */
+  body.blogs-mode .ws-style-wrap{flex-shrink:0}
+  body.blogs-mode .ws-style-btn{margin:0;height:38px;padding:0 .95rem;white-space:nowrap;touch-action:manipulation}
+  body.blogs-mode .ws-style-btn:active{transform:scale(.96)}
+  @media (max-width:400px){
+    body:not(.kb-open) .ws-tabs.show{gap:.35rem;padding-left:.6rem;padding-right:.6rem}
+    body:not(.kb-open) .ws-tabs.show::before{margin-right:calc(-18px - .35rem)}
+    body:not(.kb-open) .ws-tabs.show::after{margin-left:calc(-18px - .35rem)}
+    body .ws-tab{padding:.4rem .6rem;font-size:.76rem}
+    body.blogs-mode .ws-mob-actions{gap:.35rem;padding-left:.35rem}
+    body.blogs-mode .ws-mob-actions .btn-sm{padding:0 .75rem;font-size:.76rem}
+  }
+  @media (max-width:370px){
+    body .ws-tab{padding:.4rem .5rem;font-size:.74rem}
+    body.blogs-mode .ws-mob-actions .btn-sm{padding:0 .62rem;font-size:.74rem}
+  }
+
+  /* the bar below the ribbon: posts, status and the quieter actions, kept tidy on one line */
+  body.blogs-mode .bw-bar{padding:.5rem .85rem;gap:.45rem;align-items:center;background:var(--card-bg)}
+  body.blogs-mode .bw-bar .btn-sm{height:34px;padding:0 .85rem;border-radius:50px;display:inline-flex;align-items:center;font-size:.78rem}
+  body.blogs-mode .bw-posts-btn{width:38px;height:34px;padding:0;justify-content:center;font-size:1rem}
+  body.blogs-mode .bw-status{display:inline-flex;align-items:center;gap:.35rem;font-size:.76rem;font-weight:600;color:var(--muted)}
+}
+</style>
+<style id="mw-focus">
+/* ══ FOCUS MODE: only the page. The ribbon goes away; on phones the tools stay (no hover on touch). ══ */
+body.focus-mode .ws-tabs{display:none!important}
+@media (max-width:767px){
+  body.focus-mode .editor-area>.toolbar{opacity:1}
+  body.focus-mode .editor-area>.editor-footer{opacity:.65}
+  body.focus-mode #sidebar-toggle-btn,body.focus-mode .editor-area>.toolbar .focus-btn{display:none}
+  body.focus-mode:not(.blogs-mode) .editor-inner{padding-top:3.6rem}
+  .focus-exit{top:calc(.65rem + env(safe-area-inset-top));right:.8rem;padding:.5rem .95rem;min-height:38px;opacity:.75;touch-action:manipulation;gap:.4rem}
+  .focus-exit:active{transform:scale(.96)}
+}
+</style>
+
+
 </head>
 <body>
 
@@ -1575,6 +1684,7 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
   <div class="ws-tabset" id="ws-tabset" role="tablist" aria-label="Workspace">
     <button class="ws-tab" role="tab" id="tab-story" aria-selected="true" type="button">Story</button>
     <button class="ws-tab" role="tab" id="tab-blogs" aria-selected="false" type="button">Blogs</button>
+    <button class="ws-tab" role="tab" id="tab-quotes" aria-selected="false" type="button">Quote</button>
   </div>
   <div class="sf-wrap" id="sf-wrap">
     <button class="sf-btn" id="sf-btn" type="button" aria-expanded="false" aria-haspopup="listbox" aria-controls="sf-pop">
@@ -1608,12 +1718,17 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
     <span>Preview</span>
   </button>
+  <button class="spv-btn rib-focus" id="rib-focus" type="button" aria-label="Focus mode">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    <span>Focus</span>
+  </button>
   <div class="ws-story-actions" id="ws-story-actions">
     <button class="btn-sm btn-outline-sm mob-only" id="nav-save-btn">Save draft</button>
     <button class="btn-sm btn-brown-sm mob-only" id="nav-submit-btn">Submit
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
   </div>
+  <div class="ws-mob-actions" id="ws-mob-actions" role="group" aria-label="Save and publish"></div>
   <div class="sf-scrim" id="sf-scrim"></div>
   <div class="ws-scrim" id="ws-scrim" hidden></div>
   <div class="ws-style-wrap">
@@ -2131,6 +2246,33 @@ body.dark-mode{--muted:rgba(245,240,232,.64)}
       <button type="button" id="ii-done">Done</button>
       <button type="button" class="ii-del" id="ii-del">Remove</button>
     </div>
+  </div>
+</div>
+
+<!-- ── QUOTE WORKSPACE ── -->
+<div id="quote-ws" role="tabpanel" aria-labelledby="tab-quotes">
+  <div class="qw-wrap">
+    <header class="qw-head">
+      <span class="qw-eyebrow">Short lines</span>
+      <h2>Write a quote</h2>
+      <p>One strong line of your own. Your quotes rotate on the Inkwell home page with your name under them.</p>
+    </header>
+    <div class="qw-virtual" id="qw-virtual" hidden>Quotes are posted under a writer profile. This account does not have one, so posting is switched off.</div>
+    <div class="qw-card">
+      <textarea id="qw-text" maxlength="220" rows="4" placeholder="Write your line here…" aria-label="Your quote"></textarea>
+      <div class="qw-row">
+        <span id="qw-count">0 / 220</span>
+        <button class="btn-sm btn-brown-sm" id="qw-post" type="button" disabled>Post quote</button>
+      </div>
+    </div>
+    <span class="qw-prevlbl">How it will look</span>
+    <div class="qw-preview" aria-hidden="true">
+      <blockquote id="qw-pv">Your quote will look like this.</blockquote>
+      <cite id="qw-by">— You</cite>
+    </div>
+    <p class="qw-note">Your own words only. Up to 3 a day. You can delete a quote any time. Quotes that break the guidelines can be removed by the team.</p>
+    <h3 class="qw-sub">Your quotes <span id="qw-n"></span></h3>
+    <div id="qw-list"><div class="qw-empty">Loading…</div></div>
   </div>
 </div>
 
@@ -3539,19 +3681,23 @@ document.getElementById('book-select').addEventListener('change', async function
   function showTabs() {
     const both = ctype() === 'both';
     const bar = $('ws-tabs'), on = true;   // everyone gets the ribbon (Story format lives there)
-    bar.hidden = !on; bar.classList.toggle('show', on); $('ws-tabset').hidden = !both;
+    bar.hidden = !on; bar.classList.toggle('show', on); $('ws-tabset').hidden = false;
+    $('tab-story').hidden = bloggerOnly(); $('tab-blogs').hidden = !canUse();
     if (bloggerOnly()) setTab('blogs'); else if (!both) setTab('story');
   }
   function setTab(which) {
     if (which === 'blogs' && !canUse()) which = 'story';
     if (which === 'story' && bloggerOnly()) which = 'blogs';
-    const b = which === 'blogs';
+    const q = which === 'quotes', b = which === 'blogs';
     document.body.classList.toggle('blogs-mode', b);
-    $('tab-story').setAttribute('aria-selected', String(!b));
+    document.body.classList.toggle('quotes-mode', q);
+    $('tab-story').setAttribute('aria-selected', String(!b && !q));
     $('tab-blogs').setAttribute('aria-selected', String(b));
+    $('tab-quotes').setAttribute('aria-selected', String(q));
     if (!b) { deselect(); closeSheet(); }
     try { sessionStorage.setItem('ink-ws', which); } catch (e) {}
     if (b && !loaded) loadPosts();
+    if (q && window.msQuotesOpen) window.msQuotesOpen();
   }
 
   /* ── posts list ── */
@@ -4123,6 +4269,7 @@ document.getElementById('book-select').addEventListener('change', async function
 
   $('tab-story').addEventListener('click', () => setTab('story'));
   $('tab-blogs').addEventListener('click', () => setTab('blogs'));
+  $('tab-quotes').addEventListener('click', () => setTab('quotes'));
   $('bw-new').addEventListener('click', async () => { if (!(await leave())) return; newPost(); });
   $('bw-items').addEventListener('click', e => { const b = e.target.closest('.bw-item'); if (!b) return; const p = posts.find(x => x.id === b.dataset.id); if (p && p !== cur) openPost(p); else $('bw-list').classList.remove('open'); });
   $('bw-posts-btn').addEventListener('click', () => $('bw-list').classList.toggle('open'));
@@ -4768,7 +4915,7 @@ document.getElementById('book-select').addEventListener('change', async function
 
   let tries = 0;
   (function wait() {
-    if (currentCreator) { showTabs(); if (!bloggerOnly()) try { if (sessionStorage.getItem('ink-ws') === 'blogs') setTab('blogs'); } catch (e) {} return; }
+    if (currentCreator) { showTabs(); try { const w = sessionStorage.getItem('ink-ws'); if (w === 'quotes') setTab('quotes'); else if (w === 'blogs' && !bloggerOnly()) setTab('blogs'); } catch (e) {} return; }
     if (++tries < 100) setTimeout(wait, 150);
   })();
 })();
@@ -4782,6 +4929,38 @@ document.getElementById('book-select').addEventListener('change', async function
   function place() { (mq.matches ? ribbon : bar).appendChild(acts); }
   place();
   if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+})();
+</script>
+<script>
+/* Phones, blog workspace: Save and Publish move into the ribbon, and the ribbon scrolls sideways. Desktop is unchanged. */
+(function () {
+  var rib = document.getElementById('ws-tabs'), box = document.getElementById('ws-mob-actions'),
+      save = document.getElementById('bw-save'), pub = document.getElementById('bw-publish'),
+      acts = document.getElementById('bw-actions'), mq = window.matchMedia('(max-width:767px)');
+  if (!rib || !box || !save || !pub || !acts) return;
+  function edges() {
+    var max = rib.scrollWidth - rib.clientWidth;
+    rib.classList.toggle('can-l', mq.matches && rib.scrollLeft > 4);
+    rib.classList.toggle('can-r', mq.matches && max > 4 && rib.scrollLeft < max - 4);
+  }
+  function place() {
+    if (mq.matches) { box.appendChild(save); box.appendChild(pub); }
+    else { acts.appendChild(save); acts.appendChild(pub); rib.classList.remove('can-l', 'can-r'); }
+    edges();
+  }
+  place();
+  rib.addEventListener('scroll', edges, { passive: true });
+  window.addEventListener('resize', edges);
+  window.addEventListener('orientationchange', function () { setTimeout(edges, 250); });
+  if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(edges); ro.observe(rib); ro.observe(box); }
+  /* switching tabs starts the ribbon from the left again */
+  new MutationObserver(function () { rib.scrollLeft = 0; setTimeout(edges, 60); })
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  var rf = document.getElementById('rib-focus'), fb = document.getElementById('focus-btn');
+  if (rf && fb) rf.addEventListener('click', function () { fb.click(); });
+  /* the Publish label changes ("Publish" / "Update post"), so re-measure */
+  new MutationObserver(edges).observe(pub, { childList: true, characterData: true, subtree: true });
 })();
 </script>
 <script>
@@ -5292,6 +5471,98 @@ document.getElementById('book-select').addEventListener('change', async function
     ed.dispatchEvent(new Event('input', { bubbles: true }));
     soon(0);
   });
+})();
+</script>
+<script>
+/* ── Quote workspace: write a short line that rotates on the Inkwell home page ── */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ta = $('qw-text'), cnt = $('qw-count'), pv = $('qw-pv'), by = $('qw-by'),
+        btn = $('qw-post'), list = $('qw-list'), num = $('qw-n');
+  if (!ta) return;
+  const HINT = 'Your quote will look like this.';
+  let busy = false, loadedFor = null, mine = [];
+
+  const noProfile = () => !currentCreator || currentCreator.virtual;
+  const who = () => (currentCreator && currentCreator.display_name) || 'You';
+
+  function sync() {
+    const v = ta.value.trim();
+    cnt.textContent = ta.value.length + ' / 220';
+    pv.textContent = v || HINT;
+    by.textContent = '\u2014 ' + who();
+    btn.disabled = busy || noProfile() || v.length < 10;
+  }
+
+  function draw() {
+    num.textContent = mine.length ? mine.length + (mine.length === 1 ? ' quote' : ' quotes') : '';
+    list.textContent = '';
+    if (!mine.length) {
+      const e = document.createElement('div'); e.className = 'qw-empty';
+      e.textContent = noProfile() ? '' : 'Nothing here yet. Your first quote will appear on the Inkwell home page.';
+      list.appendChild(e); return;
+    }
+    mine.forEach(q => {
+      const row = document.createElement('div'); row.className = 'qw-item';
+      const box = document.createElement('div'); box.style.cssText = 'flex:1;min-width:0';
+      const t = document.createElement('q'); t.textContent = q.body;
+      const d = document.createElement('small');
+      d.textContent = new Date(q.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+      box.appendChild(t); box.appendChild(d);
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'qw-del'; del.textContent = 'Delete';
+      let armed = null;
+      del.addEventListener('click', async () => {
+        if (!armed) {   // first tap asks, second tap deletes
+          del.classList.add('sure'); del.textContent = 'Sure?';
+          armed = setTimeout(() => { armed = null; del.classList.remove('sure'); del.textContent = 'Delete'; }, 3000);
+          return;
+        }
+        clearTimeout(armed); del.disabled = true;
+        const { error } = await window._sb.from('inkwell_quotes').delete().eq('id', q.id);
+        if (error) { del.disabled = false; showToast('Could not delete that quote. Try again.'); return; }
+        mine = mine.filter(x => x.id !== q.id); draw(); showToast('Quote deleted.');
+      });
+      row.appendChild(box); row.appendChild(del); list.appendChild(row);
+    });
+  }
+
+  async function load() {
+    if (noProfile() || !window._sb) { mine = []; draw(); return; }
+    const { data, error } = await window._sb.from('inkwell_quotes').select('id,body,created_at')
+      .eq('creator_id', currentCreator.id).order('created_at', { ascending: false });
+    if (error) { list.textContent = ''; const e = document.createElement('div'); e.className = 'qw-empty'; e.textContent = 'Could not load your quotes.'; list.appendChild(e); return; }
+    loadedFor = currentCreator.id; mine = data || []; draw();
+  }
+
+  async function post() {
+    if (busy || btn.disabled) return;
+    busy = true; btn.textContent = 'Posting…'; sync();
+    try {
+      const { error } = await window._sb.rpc('inkwell_post_quote', { p_body: ta.value });
+      if (error) { showToast(error.message || 'Could not post that quote.', 5000); return; }
+      ta.value = ''; showToast('Quote posted. It can now appear on the Inkwell home page.', 4000);
+      await load();
+    } catch (e) {
+      showToast('Could not post that quote. Check your connection.', 4000);
+    } finally {
+      busy = false; btn.textContent = 'Post quote'; sync();
+    }
+  }
+
+  ta.addEventListener('input', sync);
+  ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); post(); } });
+  btn.addEventListener('click', post);
+
+  /* called by the ribbon when the Quote tab opens */
+  window.msQuotesOpen = function () {
+    $('qw-virtual').hidden = !noProfile();
+    ta.disabled = noProfile();
+    sync();
+    if (!noProfile() && loadedFor !== currentCreator.id) load(); else draw();
+    setTimeout(() => { try { if (!noProfile()) ta.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  };
+  sync();
 })();
 </script>
 <script src="inkwell-resign-banner.js"></script>
