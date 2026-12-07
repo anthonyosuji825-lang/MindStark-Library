@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="MindStark Library">
+  <rect width="512" height="512" rx="112" fill="#3b2a1a"/>
+  <g transform="translate(-36.6 -4.7) scale(1.1)">
+    <rect x="96"  y="340" width="320" height="66" rx="16" fill="#b5623b"/><rect x="332" y="352" width="72" height="42" rx="10" fill="#f5f0e8"/>
+    <rect x="132" y="266" width="312" height="66" rx="16" fill="#c8963e"/><rect x="356" y="278" width="76" height="42" rx="10" fill="#f5f0e8"/>
+    <rect x="88"  y="192" width="308" height="66" rx="16" fill="#f5f0e8"/><rect x="318" y="204" width="66" height="42" rx="10" fill="#e0b058"/>
+    <polygon points="378.0,68.0 388.7,115.3 436.0,126.0 388.7,136.7 378.0,184.0 367.3,136.7 320.0,126.0 367.3,115.3" fill="#e0b058"/>
+  </g>
+</svg>

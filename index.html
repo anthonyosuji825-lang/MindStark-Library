@@ -2,11 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<!-- brand:start -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="MindStark Library">
+<meta property="og:image" content="https://mind-stark-library.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MindStark Library logo: three stacked books with a gold star">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mind-stark-library.vercel.app/og-image.png">
+<!-- brand:end -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#f5f0e8"/>
-<link rel="icon" type="image/png" href="logo.png"/>
-<link rel="apple-touch-icon" href="logo.png"/>
-<meta property="og:image" content="https://mind-stark-library.vercel.app/logo.png"/>
 <meta property="og:title" content="MindStark Library"/>
 <meta property="og:description" content="70,000+ free books. Read anywhere, anytime."/>
 <meta property="og:type" content="website"/>
@@ -144,6 +155,7 @@ section{padding:5rem 0}
 footer{background:#1e1208;padding:3.5rem 0 calc(1.5rem + env(safe-area-inset-bottom))}
 .foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(200,150,62,.15)}
 .foot-brand .logo-main{color:var(--cream)}
+.foot-logo{display:flex;align-items:center;gap:.85rem;text-decoration:none}.foot-logo img{width:52px;height:52px;border-radius:12px;flex:none}
 .foot-brand .logo-sub{color:var(--gold)}
 .foot-brand p{color:rgba(245,240,232,.6);font-size:.88rem;line-height:1.7;margin-top:.8rem;max-width:24rem}
 .foot-col h4{font-family:var(--serif);font-size:1rem;color:var(--cream);margin-bottom:1rem}
@@ -338,7 +350,7 @@ footer{background:#1e1208;padding:3.5rem 0 calc(1.5rem + env(safe-area-inset-bot
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
-        <a href="index.html" class="logo"><span class="logo-main">MindStark</span><span class="logo-sub">Library</span></a>
+        <a href="index.html" class="foot-logo" aria-label="MindStark Library home"><img src="logo.svg" width="52" height="52" alt=""><span class="logo"><span class="logo-main">MindStark</span><span class="logo-sub">Library</span></span></a>
         <p>A sanctuary for curious readers. Explore, discover, and grow with thousands of books at your fingertips.</p>
       </div>
       <div class="foot-col"><h4>Explore</h4><ul>
