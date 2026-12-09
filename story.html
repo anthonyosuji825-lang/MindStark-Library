@@ -841,10 +841,10 @@ html[data-theme="dark"] .btn-follow:hover,html[data-theme="dark"] .btn-follow.fo
   #bookmarkBtn,#dlBtn{flex:0 0 40px;width:40px;height:40px;padding:0;justify-content:center;border-radius:12px;font-size:1.05rem}
   #bookmarkBtn span,#dlBtn span{display:none}
   .reader-topbar::after{content:'';order:5;flex:1 0 100%;height:0}
-  #ttsBtn{order:6}#notesBtn{order:7}#calcBtn{order:8}#musicBtn{order:9}#aaBtn{order:10}
-  #ttsBtn,#notesBtn,#calcBtn,#musicBtn,#aaBtn{flex:1 1 0;min-width:0;height:50px;margin-top:.55rem;padding:.3rem 0;flex-direction:column;
+  #ttsBtn{order:6}#notesBtn{order:7}#calcBtn{order:8}#musicBtn{order:9}#sceneBtn{order:9}#aaBtn{order:10}
+  #ttsBtn,#notesBtn,#calcBtn,#musicBtn,#sceneBtn,#aaBtn{flex:1 1 0;min-width:0;height:50px;margin-top:.55rem;padding:.3rem 0;flex-direction:column;
     justify-content:center;gap:.18rem;font-size:1.1rem;line-height:1;border-radius:14px}
-  #ttsBtn span,#notesBtn span,#calcBtn span,#musicBtn span,#aaBtn span{display:block;font-size:.62rem;font-weight:500;letter-spacing:.03em}
+  #ttsBtn span,#notesBtn span,#calcBtn span,#musicBtn span,#sceneBtn span,#aaBtn span{display:block;font-size:.62rem;font-weight:500;letter-spacing:.03em}
   .r-aa{display:flex}
   .r-aa-glyph{font-family:'Playfair Display',serif;font-size:1.05rem;line-height:1.05}
   body.rc-off .reader-topbar{transform:translateY(-112%)}
@@ -902,8 +902,8 @@ html[data-theme="dark"] .btn-follow:hover,html[data-theme="dark"] .btn-follow.fo
 @media (max-width:720px) and (max-height:640px){
 }
 @media (max-width:900px) and (max-height:480px){
-  #ttsBtn span,#notesBtn span,#calcBtn span,#musicBtn span,#aaBtn span{display:none}
-  #ttsBtn,#notesBtn,#calcBtn,#musicBtn,#aaBtn{height:38px;margin-top:.4rem}
+  #ttsBtn span,#notesBtn span,#calcBtn span,#musicBtn span,#sceneBtn span,#aaBtn span{display:none}
+  #ttsBtn,#notesBtn,#calcBtn,#musicBtn,#sceneBtn,#aaBtn{height:38px;margin-top:.4rem}
 }
 @media (prefers-reduced-motion:reduce){.reader-topbar,.chapter-nav,.reader-controls,.tts-bar,.music-bar{transition:none!important}}
 </style>
@@ -1250,6 +1250,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
       <button class="r-nav-btn" id="dlBtn" onclick="downloadBook()" aria-label="Download">⬇️ <span>Download</span></button>
       <button class="r-nav-btn" id="calcBtn" onclick="toggleCalcDrawer()">🔢 <span>Calc</span></button>
       <button class="r-nav-btn" id="musicBtn" onclick="toggleMusic()">🎵 <span>Music</span></button>
+      <button class="r-nav-btn" id="sceneBtn" onclick="toggleScenePlayer()">🎬 <span>Scenes</span></button>
       <button class="r-nav-btn r-aa" id="aaBtn" onclick="toggleControls()" aria-label="Display settings" aria-expanded="false"><b class="r-aa-glyph">Aa</b><span>Display</span></button>
     </div>
   </div>
@@ -1327,6 +1328,7 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
     <span class="tts-label">Now Reading</span>
     <span class="tts-title" id="ttsTitle">—</span>
   </div>
+  <select class="tts-speed" id="ttsVoice" onchange="changeTTSVoice(this.value)" aria-label="Voice" style="max-width:92px;text-overflow:ellipsis"></select>
   <select class="tts-speed" onchange="changeTTSSpeed(this.value)">
     <option value="0.75">0.75×</option>
     <option value="1" selected>1×</option>
@@ -1356,6 +1358,22 @@ html body .toast.show,html body .toast.visible,html body #toast.show,html body #
     <option value="all">All music</option>
   </select>
   <div class="music-loading" id="musicLoading"></div>
+</div>
+
+<!-- Scene player bar -->
+<div class="music-bar" id="sceneBar">
+  <div class="music-bar-head">
+    <div style="min-width:0;flex:1;">
+      <div class="music-bar-title" id="sceneTitle">Scene player</div>
+      <div class="music-bar-artist" id="sceneArtist"></div>
+    </div>
+    <button class="music-close" onclick="stopScenePlayer()" aria-label="Turn off Scene player">✕</button>
+  </div>
+  <div class="music-controls">
+    <button class="music-btn" id="sceneMute" onclick="sceneToggleMute()" aria-label="Mute">🔊</button>
+    <input type="range" class="music-vol" id="sceneVol" min="0" max="1" step="0.05" value="0.5" oninput="sceneSetVolume(this.value)" aria-label="Volume"/>
+  </div>
+  <div class="music-loading" id="sceneNote"></div>
 </div>
 
 <!-- Notes Panel -->
@@ -2009,6 +2027,7 @@ function openReader(chapterIdx = 0) {
 
 function closeReader() {
   stopTTS();
+  stopScenePlayer();
   document.getElementById('readerOverlay').classList.remove('open');
   document.body.style.overflow = '';
 }
@@ -2044,6 +2063,7 @@ function renderReaderChapter() {
   { const rc = document.getElementById('btn-report-chapter'); if (rc) { rc.setAttribute('data-report-id', ch.id); rc.disabled = false; rc.textContent = 'Report this chapter'; rc.hidden = !!(currentUser && currentCreator && currentCreator.user_id === currentUser.id); } }
   loadChapterComments(ch.id);
   stopTTS();
+  if (sceneOn) sceneLoadChapter();
   renderNotes();
   document.getElementById('bookmarkBtn').classList.toggle('active', !!(currentBook && bookmarks[`${currentBook.id}_${activeChapterIdx}`]));
 }
@@ -2174,12 +2194,207 @@ function downloadBook() {
   showToast('Download started');
 }
 
-// ── TTS ────────────────────────────────────────────────────────
-let ttsUtterance = null;
-let ttsSpeaking = false;
+// ── TTS (read aloud with karaoke highlight) ───────────────────
+// Reads one sentence at a time. The highlight follows the voice's word events
+// when it sends them; voices that don't (many Android/network voices) get a
+// timed highlight instead, re-synced at the end of every sentence.
+let ttsSpeaking = false;      // a reading session is open (playing or paused)
+let ttsPaused = false;
 let ttsSpeed = 1;
-let ttsWords = [];
 let ttsWordEls = [];
+let ttsPos = 0;               // index of the word being read
+let ttsToken = 0;             // changes whenever a session is stopped or restarted
+let ttsTimer = null;
+let ttsDialogue = [];         // true for words spoken inside quotation marks
+let ttsVoiceName = '';
+try { ttsVoiceName = localStorage.getItem('ms_tts_voice') || ''; } catch (e) {}
+const TTS_BLOCK = 'p,div,li,blockquote,h1,h2,h3,h4,h5,h6';
+
+function ttsWrapWords() {
+  const content = document.getElementById('reader-content');
+  const existing = content.querySelectorAll('.tts-word');
+  if (existing.length) { ttsWordEls = Array.from(existing); ttsMarkDialogue(); return; }
+  ttsWordEls = [];
+  (function walk(node) {
+    if (node.nodeType === 3) {
+      if (!node.textContent.trim()) return;
+      const frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (part.trim()) {
+          const sp = document.createElement('span');
+          sp.className = 'tts-word'; sp.textContent = part;
+          ttsWordEls.push(sp); frag.appendChild(sp);
+        } else frag.appendChild(document.createTextNode(part));
+      });
+      node.parentNode.replaceChild(frag, node);
+    } else if (node.nodeType === 1 && !['SCRIPT','STYLE'].includes(node.tagName)) {
+      Array.from(node.childNodes).forEach(walk);
+    }
+  })(content);
+  ttsMarkDialogue();
+}
+
+// Work out which words sit inside quotation marks, so speech can sound different from narration.
+function ttsMarkDialogue() {
+  let inQ = false, block = null;
+  ttsDialogue = ttsWordEls.map(el => {
+    const b = el.closest(TTS_BLOCK);
+    if (b !== block) { block = b; inQ = false; }   // an unclosed quote never leaks into the next paragraph
+    let talk = inQ;
+    for (const ch of el.textContent) {
+      if (ch === '\u201C') { inQ = true; talk = true; }
+      else if (ch === '\u201D') inQ = false;
+      else if (ch === '"') { inQ = !inQ; if (inQ) talk = true; }
+    }
+    return talk;
+  });
+}
+
+// ── voices ──
+function ttsVoices() {
+  const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  const all = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const mine = all.filter(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+  return mine.length ? mine : all;
+}
+function ttsPickVoice() {
+  const vs = ttsVoices();
+  return vs.find(v => v.name === ttsVoiceName)
+      || vs.find(v => /natural|neural|premium|enhanced|online/i.test(v.name))
+      || vs.find(v => /google/i.test(v.name))
+      || vs.find(v => v.default) || vs[0] || null;
+}
+function ttsFillVoices() {
+  const sel = document.getElementById('ttsVoice'); if (!sel) return;
+  const vs = ttsVoices();
+  if (!vs.length) { sel.style.display = 'none'; return; }
+  sel.style.display = '';
+  const cur = ttsPickVoice();
+  sel.innerHTML = vs.map(v => `<option value="${esc(v.name)}">${esc(v.name.replace(/^(Microsoft|Google)\s+/, '').replace(/\s*\(.*\)/, ''))}</option>`).join('');
+  if (cur) sel.value = cur.name;
+}
+function changeTTSVoice(name) {
+  ttsVoiceName = name;
+  try { localStorage.setItem('ms_tts_voice', name); } catch (e) {}
+  if (ttsSpeaking && !ttsPaused) ttsSpeakFrom(ttsPos);
+}
+if (window.speechSynthesis) {
+  ttsFillVoices();
+  speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', ttsFillVoices);
+}
+
+// Next sentence starting at word `from`: ends at . ! ? … (plus closing quotes), a paragraph change, or ~220 characters.
+function ttsChunkFrom(from) {
+  let end = from, len = 0;
+  const block0 = ttsWordEls[from].closest(TTS_BLOCK);
+  while (end < ttsWordEls.length) {
+    const w = ttsWordEls[end];
+    if (end > from && w.closest(TTS_BLOCK) !== block0) break;
+    if (end > from && ttsDialogue[end] !== ttsDialogue[from]) break;   // spoken lines and narration are read separately
+    len += w.textContent.length + 1;
+    end++;
+    if (/[.!?…]["'”’)\]]*$/.test(w.textContent) && len > 25) break;
+    if (len > 220) break;
+  }
+  return end; // exclusive
+}
+
+function ttsSetActive(i) {
+  const prev = ttsWordEls[ttsPos]; if (prev) prev.classList.remove('tts-active');
+  ttsPos = i;
+  const el = ttsWordEls[i]; if (!el) return;
+  el.classList.add('tts-active');
+  // only scroll when the word leaves the middle of the reading area
+  const wrap = document.getElementById('reader-content-wrap');
+  const wr = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (r.top < wr.top + wr.height * 0.2 || r.bottom > wr.top + wr.height * 0.7) {
+    wrap.scrollTo({ top: wrap.scrollTop + (r.top - wr.top) - wr.height * 0.35, behavior: 'smooth' });
+  }
+}
+
+function ttsSpeakFrom(from) {
+  const token = ++ttsToken;
+  clearInterval(ttsTimer);
+  speechSynthesis.cancel();
+  const run = (start) => {
+    if (token !== ttsToken) return;
+    if (start >= ttsWordEls.length) { ttsFinish(); return; }
+    const end = ttsChunkFrom(start);
+    const words = ttsWordEls.slice(start, end);
+    const offs = []; let text = '';
+    words.forEach(w => { offs.push(text.length); text += w.textContent + ' '; });
+    const u = new SpeechSynthesisUtterance(text.trim());
+    const voice = ttsPickVoice();
+    if (voice) { u.voice = voice; u.lang = voice.lang; }
+    // storyteller touches: dialogue is a little brighter, questions lift, excitement quickens, the narration stays steady
+    const last = words[words.length - 1].textContent;
+    const talk = words.filter((w, k) => ttsDialogue[start + k]).length > words.length / 2;
+    let rate = ttsSpeed, pitch = talk ? 1.1 : 0.97;
+    if (/\?["”’)]*$/.test(last)) pitch += 0.06;
+    if (/!["”’)]*$/.test(last)) { pitch += 0.04; rate *= 1.06; }
+    if (/(…|\.\.\.)["”’)]*$/.test(last)) rate *= 0.9;
+    u.rate = Math.min(rate, 3); u.pitch = Math.min(pitch, 1.5);
+    let gotBoundary = false, startedAt = 0, pausedFor = 0, pausedAt = 0;
+    ttsSetActive(start);
+    u.onstart = () => {
+      startedAt = Date.now();
+      // fallback: no word events from this voice -> advance by estimated timing (~15 characters per second at 1x)
+      clearInterval(ttsTimer);
+      ttsTimer = setInterval(() => {
+        if (token !== ttsToken || gotBoundary) { clearInterval(ttsTimer); return; }
+        const dur = (text.length / (15 * ttsSpeed)) * 1000;
+        const frac = Math.min(0.98, (Date.now() - startedAt) / dur);
+        const ch = frac * text.length;
+        let k = 0; while (k + 1 < offs.length && offs[k + 1] <= ch) k++;
+        if (start + k !== ttsPos) ttsSetActive(start + k);
+      }, 120);
+    };
+    u.onboundary = (e) => {
+      if (token !== ttsToken || (e.name && e.name !== 'word')) return;
+      gotBoundary = true; clearInterval(ttsTimer);
+      let k = 0; while (k + 1 < offs.length && offs[k + 1] <= e.charIndex) k++;
+      ttsSetActive(start + k);
+    };
+    u.onend = () => {
+      if (token !== ttsToken) return;
+      clearInterval(ttsTimer);
+      // breathe: a beat between paragraphs, a longer one at a scene break, a short one after "…" or a dash
+      let gap = 0;
+      const nxt = ttsWordEls[end];
+      if (nxt) {
+        const b0 = words[0].closest(TTS_BLOCK), b1 = nxt.closest(TTS_BLOCK);
+        if (b1 !== b0) {
+          gap = 380;
+          const prev = b1 && b1.previousElementSibling;
+          if (prev && prev.tagName === 'HR') gap = 1100;
+        }
+      }
+      if (/(…|\.\.\.|—)["”’)]*$/.test(last)) gap += 250;
+      gap = gap / Math.max(0.75, ttsSpeed);
+      if (gap) setTimeout(() => run(end), gap); else run(end);
+    };
+    u.onerror = (e) => {
+      if (token !== ttsToken) return;
+      if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
+      stopTTS(); showToast('Could not read this aloud');
+    };
+    speechSynthesis.speak(u);
+  };
+  run(from);
+}
+
+function ttsFinish() {
+  stopTTS();
+}
+
+function ttsUI(on) {
+  if (typeof sceneApplyVolume === 'function') setTimeout(sceneApplyVolume, 0);
+  document.getElementById('ttsBtn')?.classList.toggle('active', on);
+  document.getElementById('ttsBar')?.classList.toggle('show', on);
+  const pb = document.getElementById('ttsPlayBtn');
+  if (pb) pb.textContent = (on && !ttsPaused) ? '⏸' : '▶';
+}
 
 function toggleTTS() {
   if (ttsSpeaking) { stopTTS(); return; }
@@ -2187,96 +2402,41 @@ function toggleTTS() {
 }
 
 function startTTS() {
-  if (!window.speechSynthesis) { showToast('TTS not supported in this browser'); return; }
-  stopTTS();
-
+  if (!window.speechSynthesis) { showToast('Read aloud is not supported in this browser'); return; }
   const content = document.getElementById('reader-content');
-  // Get plain text only — no HTML tags
-  const rawText = content.innerText || content.textContent;
-  if (!rawText.trim()) { showToast('No text to read'); return; }
-
-  // Wrap visible text nodes in spans for karaoke without touching HTML structure
-  ttsWordEls = [];
-  function wrapTextNodes(node) {
-    if (node.nodeType === 3) { // text node
-      const words = node.textContent.split(/(\s+)/);
-      const frag = document.createDocumentFragment();
-      words.forEach(word => {
-        if (word.trim()) {
-          const span = document.createElement('span');
-          span.className = 'tts-word';
-          span.textContent = word;
-          ttsWordEls.push(span);
-          frag.appendChild(span);
-        } else if (word) {
-          frag.appendChild(document.createTextNode(word));
-        }
-      });
-      node.parentNode.replaceChild(frag, node);
-    } else if (node.nodeType === 1 && !['SCRIPT','STYLE'].includes(node.tagName)) {
-      Array.from(node.childNodes).forEach(wrapTextNodes);
-    }
-  }
-  wrapTextNodes(content);
-
-  ttsUtterance = new SpeechSynthesisUtterance(rawText);
-  ttsUtterance.rate = ttsSpeed;
-
-  let wordIdx = 0;
-  ttsUtterance.onboundary = (e) => {
-    if (e.name !== 'word') return;
-    ttsWordEls.forEach(el => el.classList.remove('tts-active'));
-    if (ttsWordEls[wordIdx]) {
-      ttsWordEls[wordIdx].classList.add('tts-active');
-      ttsWordEls[wordIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    wordIdx++;
-  };
-
-  ttsUtterance.onend = () => {
-    clearInterval(ttsKeepAlive);
-    ttsSpeaking = false;
-    ttsWordEls.forEach(el => el.classList.remove('tts-active'));
-    document.getElementById('ttsBtn').classList.remove('active');
-    document.getElementById('ttsPlayBtn').textContent = '▶';
-    document.getElementById('ttsBar').classList.remove('show');
-  };
-  ttsUtterance.onerror = () => stopTTS();
-
-  speechSynthesis.speak(ttsUtterance);
-  ttsSpeaking = true;
-  // Chrome silently stops long utterances after ~15s; a periodic pause/resume keeps it going.
-  clearInterval(ttsKeepAlive);
-  ttsKeepAlive = setInterval(() => {
-    if (speechSynthesis.speaking && !speechSynthesis.paused) { speechSynthesis.pause(); speechSynthesis.resume(); }
-  }, 12000);
-  document.getElementById('ttsBtn').classList.add('active');
-  document.getElementById('ttsPlayBtn').textContent = '⏸';
-  document.getElementById('ttsBar').classList.add('show');
+  if (!(content.innerText || '').trim()) { showToast('No text to read'); return; }
+  ttsWrapWords();
+  if (!ttsWordEls.length) { showToast('No text to read'); return; }
+  ttsSpeaking = true; ttsPaused = false;
+  // begin at the first word that is on screen
+  const wrap = document.getElementById('reader-content-wrap');
+  const top = wrap.getBoundingClientRect().top;
+  let from = ttsWordEls.findIndex(el => el.getBoundingClientRect().bottom > top + 40);
+  if (from < 0) from = 0;
+  ttsUI(true);
+  ttsSpeakFrom(from);
 }
 
-let ttsKeepAlive = null;
+// Pause stops the voice and remembers the word, so resume works on every browser.
 function ttsPlayPause() {
   if (!ttsSpeaking) { startTTS(); return; }
-  const btn = document.getElementById('ttsPlayBtn');
-  if (speechSynthesis.paused) { speechSynthesis.resume(); btn.textContent = '⏸'; }
-  else { speechSynthesis.pause(); btn.textContent = '▶'; }
+  if (ttsPaused) { ttsPaused = false; ttsUI(true); ttsSpeakFrom(ttsPos); }
+  else { ttsPaused = true; ++ttsToken; clearInterval(ttsTimer); speechSynthesis.cancel(); ttsUI(true); }
 }
 
 function stopTTS() {
-  clearInterval(ttsKeepAlive);
-  if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.resume(); }
-  ttsSpeaking = false;
+  ++ttsToken;
+  clearInterval(ttsTimer);
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  ttsSpeaking = false; ttsPaused = false;
   ttsWordEls.forEach(el => el.classList.remove('tts-active'));
-  document.getElementById('ttsBtn')?.classList.remove('active');
-  const playBtn = document.getElementById('ttsPlayBtn');
-  if (playBtn) playBtn.textContent = '▶';
-  document.getElementById('ttsBar')?.classList.remove('show');
+  ttsPos = 0;
+  ttsUI(false);
 }
 
 function changeTTSSpeed(val) {
   ttsSpeed = parseFloat(val);
-  if (ttsSpeaking) { stopTTS(); startTTS(); }
+  if (ttsSpeaking && !ttsPaused) ttsSpeakFrom(ttsPos);
 }
 
 // ── MUSIC ──────────────────────────────────────────────────────
@@ -2345,6 +2505,7 @@ function playMusicTrack(idx) {
 
 function toggleMusic() {
   if (!musicLoaded) {
+    if (typeof sceneOn !== 'undefined' && sceneOn) stopScenePlayer();   // one soundtrack at a time
     musicLoaded = true;
     document.getElementById('musicBar').classList.add('show');
     document.getElementById('musicBtn').classList.add('active');
@@ -2390,6 +2551,205 @@ function updateMusicUI() {
   if (!btn) return;
   btn.textContent = musicPlaying ? '⏸' : '▶';
   btn.classList.toggle('playing', musicPlaying);
+}
+
+// ── SCENE PLAYER (members): the music follows the reader from scene to scene ──
+// Scenes are the parts of a chapter between scene breaks. Editors pick a sound per scene in the admin page;
+// a scene without a sound is silent.
+const SCENE_SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+let sceneOn = false;
+let sceneMap = {};              // scene index -> {hint,title,artist,file_path}
+let sceneStarts = [];           // scrolling targets: element where each scene begins
+let sceneAuds = [null, null];   // two reusable audio elements so phones keep allowing playback
+let sceneActive = -1;           // which of the two is audible
+let sceneCurrentPath = null;
+let sceneTarget = -1;
+let sceneSwitchTimer = null;
+let sceneMuted = false;
+let sceneVolume = 0.5;
+let sceneFades = [null, null];
+try { const v = parseFloat(localStorage.getItem('ms_scene_vol')); if (!isNaN(v)) sceneVolume = Math.min(1, Math.max(0, v)); } catch (e) {}
+
+const sceneNorm = t => (t || '').replace(/\s+/g, ' ').trim();
+
+function sceneEffVol() {
+  if (sceneMuted) return 0;
+  const talking = typeof ttsSpeaking !== 'undefined' && ttsSpeaking && !ttsPaused;
+  return sceneVolume * (talking ? 0.3 : 1);   // sound sits under the voice when Listen is on
+}
+function sceneFade(i, to, ms, done) {
+  const a = sceneAuds[i]; if (!a) { done && done(); return; }
+  clearInterval(sceneFades[i]);
+  const from = a.volume, steps = Math.max(1, Math.round(ms / 40));
+  let n = 0;
+  sceneFades[i] = setInterval(() => {
+    n++; a.volume = Math.min(1, Math.max(0, from + (to - from) * (n / steps)));
+    if (n >= steps) { clearInterval(sceneFades[i]); done && done(); }
+  }, 40);
+}
+function sceneApplyVolume() {
+  if (!sceneOn || sceneActive < 0) return;
+  clearInterval(sceneFades[sceneActive]);
+  const a = sceneAuds[sceneActive]; if (a && !a.paused) a.volume = sceneEffVol();
+}
+
+// Fade the old sound out and the new one in. `path` null = silence (a quick fade, not a hard cut, so nothing clicks).
+function scenePlayPath(path, meta) {
+  if (path === sceneCurrentPath) return;
+  sceneCurrentPath = path;
+  const note = document.getElementById('sceneNote');
+  if (sceneActive >= 0) {
+    const old = sceneActive;
+    sceneFade(old, 0, path ? 1600 : 450, () => { try { sceneAuds[old].pause(); } catch (e) {} });
+  }
+  if (!path) {
+    sceneActive = -1;
+    document.getElementById('sceneTitle').textContent = 'Silence';
+    document.getElementById('sceneArtist').textContent = '';
+    return;
+  }
+  const next = sceneActive === 0 ? 1 : 0;
+  const a = sceneAuds[next];
+  a.loop = true; a.src = window._sb.storage.from('reader-music').getPublicUrl(path).data.publicUrl;
+  a.volume = 0;
+  const p = a.play();
+  if (p && p.catch) p.catch(() => { if (note) note.textContent = 'Tap the volume to start the sound'; });
+  sceneActive = next;
+  sceneFade(next, sceneEffVol(), 1800);
+  document.getElementById('sceneTitle').textContent = '♪ ' + ((meta && meta.title) || 'Scene sound');
+  document.getElementById('sceneArtist').textContent = (meta && meta.artist) || '';
+  if (note) note.textContent = '';
+}
+
+// Find where each scene starts in the chapter on screen
+function sceneBuildStarts() {
+  const content = document.getElementById('reader-content');
+  const kids = Array.from(content.children);
+  sceneStarts = [];
+  let cur = { el: null, text: '' };
+  const scenes = [cur];
+  kids.forEach((k, i) => {
+    if (i === 0 && k.tagName === 'H2') return;            // the chapter title is not part of a scene
+    if (k.tagName === 'HR') { cur = { el: k, text: '' }; scenes.push(cur); }
+    else { if (!cur.el && !cur.first) cur.first = k; cur.text += ' ' + (k.textContent || ''); }
+  });
+  scenes.forEach(sc => { sc.hint = sceneNorm(sc.text).slice(0, 60); });
+  return scenes;
+}
+
+async function sceneLoadChapter() {
+  if (!sceneOn) return;
+  const ch = chapters[activeChapterIdx]; if (!ch) return;
+  const note = document.getElementById('sceneNote');
+  sceneMap = {}; sceneCurrentPath = undefined; sceneTarget = -1; clearTimeout(sceneSwitchTimer);
+  const scenes = sceneBuildStarts();
+  sceneStarts = scenes;
+  let rows = [];
+  try {
+    const { data, error } = await window._sb.rpc('inkwell_scene_sounds', { p_chapter: ch.id });
+    if (!error) rows = data || [];
+  } catch (e) {}
+  if (!sceneOn || chapters[activeChapterIdx] !== ch) return;
+  rows.forEach(r => {
+    // accept the sound where the scene still starts with the text it was set for
+    const h = sceneNorm(r.hint).slice(0, 30);
+    let k = (scenes[r.scene_index] && sceneNorm(scenes[r.scene_index].hint).slice(0, 30) === h) ? r.scene_index
+          : scenes.findIndex(sc => sceneNorm(sc.hint).slice(0, 30) === h);
+    if (k >= 0 && !sceneMap[k]) sceneMap[k] = r;
+  });
+  if (note) note.textContent = rows.length ? '' : 'No scene sounds in this chapter';
+  sceneTrack(true);
+}
+
+// Which scene is the reader in? The last scene whose start has passed about 40% of the way down the screen.
+function sceneCurrentIndex() {
+  const wrap = document.getElementById('reader-content-wrap');
+  const line = wrap.getBoundingClientRect().top + wrap.clientHeight * 0.4;
+  let idx = 0;
+  for (let k = 1; k < sceneStarts.length; k++) {
+    const el = sceneStarts[k].el; if (!el) continue;
+    if (el.getBoundingClientRect().top <= line) idx = k; else break;
+  }
+  return idx;
+}
+function sceneTrack(immediate) {
+  if (!sceneOn || !sceneStarts.length) return;
+  const idx = sceneCurrentIndex();
+  if (idx === sceneTarget) return;
+  sceneTarget = idx;
+  clearTimeout(sceneSwitchTimer);
+  const go = () => { const m = sceneMap[idx]; scenePlayPath(m ? m.file_path : null, m); };
+  // wait a moment so skimming past scenes does not make the music jump around
+  if (immediate) go(); else sceneSwitchTimer = setTimeout(go, 1200);
+}
+let sceneRaf = 0;
+document.getElementById('reader-content-wrap').addEventListener('scroll', () => {
+  if (!sceneOn || sceneRaf) return;
+  sceneRaf = requestAnimationFrame(() => { sceneRaf = 0; sceneTrack(false); });
+}, { passive: true });
+
+async function toggleScenePlayer() {
+  if (sceneOn) { stopScenePlayer(); return; }
+  if (!currentUser) { showToast('Sign in to use Scene player'); return; }
+  let allowed = false;
+  try { const { data } = await window._sb.rpc('inkwell_can_scene_play'); allowed = data === true; } catch (e) {}
+  if (!allowed) { sceneUpsell(); return; }
+  if (typeof musicLoaded !== 'undefined' && musicLoaded) stopMusic();   // one soundtrack at a time
+  // unlock both audio elements with this tap, so phones let the sound change later without another tap
+  for (let i = 0; i < 2; i++) {
+    if (!sceneAuds[i]) sceneAuds[i] = new Audio();
+    const a = sceneAuds[i]; a.src = SCENE_SILENT_WAV; a.volume = 0;
+    const p = a.play(); if (p && p.catch) p.catch(() => {});
+  }
+  sceneOn = true; sceneActive = -1;
+  document.getElementById('sceneBar').classList.add('show');
+  document.getElementById('sceneBtn').classList.add('active');
+  document.getElementById('sceneVol').value = sceneVolume;
+  sceneSetMuteIcon();
+  document.getElementById('sceneTitle').textContent = 'Scene player';
+  document.getElementById('sceneArtist').textContent = '';
+  sceneLoadChapter();
+}
+function stopScenePlayer() {
+  sceneOn = false; clearTimeout(sceneSwitchTimer);
+  sceneFades.forEach(clearInterval);
+  sceneAuds.forEach(a => { if (a) { try { a.pause(); } catch (e) {} } });
+  sceneActive = -1; sceneCurrentPath = null; sceneTarget = -1; sceneMap = {};
+  document.getElementById('sceneBar')?.classList.remove('show');
+  document.getElementById('sceneBtn')?.classList.remove('active');
+}
+function sceneSetVolume(v) {
+  sceneVolume = parseFloat(v); sceneMuted = false; sceneSetMuteIcon();
+  try { localStorage.setItem('ms_scene_vol', String(sceneVolume)); } catch (e) {}
+  sceneApplyVolume();
+  // a phone may have refused the first sound; any touch on the volume starts it
+  if (sceneActive >= 0 && sceneAuds[sceneActive].paused) sceneAuds[sceneActive].play().catch(() => {});
+}
+function sceneToggleMute() { sceneMuted = !sceneMuted; sceneSetMuteIcon(); sceneApplyVolume(); }
+function sceneSetMuteIcon() { const b = document.getElementById('sceneMute'); if (b) b.textContent = sceneMuted ? '🔇' : '🔊'; }
+document.addEventListener('visibilitychange', () => {
+  if (!sceneOn || sceneActive < 0) return;
+  const a = sceneAuds[sceneActive];
+  if (document.hidden) a.pause(); else a.play().catch(() => {});
+});
+
+function sceneUpsell() {
+  let m = document.getElementById('scene-paywall');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'scene-paywall';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(20,12,5,.6);display:flex;align-items:center;justify-content:center;padding:1rem';
+    m.innerHTML = '<div style="background:var(--card-bg,#fff);color:var(--text,#2c1e0f);border:1px solid var(--border-bright,rgba(200,150,62,.4));border-radius:20px;max-width:420px;width:100%;padding:1.8rem;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4)">' +
+      '<div style="font-size:2rem">🎬</div>' +
+      '<h3 style="font-family:\'Playfair Display\',serif;font-size:1.4rem;margin:.4rem 0">Read it like a film</h3>' +
+      '<p style="font-size:.92rem;color:var(--muted,#7a6652);margin-bottom:1.2rem">Scene player changes the music as the story moves, quiet for calm moments and tense when it builds. It\'s part of Pro and Scholar memberships.</p>' +
+      '<a href="membership.html" style="display:block;background:var(--gold,#c8963e);color:#1e1208;font-weight:700;text-decoration:none;padding:.8rem 1rem;border-radius:50px;margin-bottom:.6rem">See membership plans</a>' +
+      '<button id="scene-paywall-close" type="button" style="background:none;border:0;color:var(--muted,#7a6652);cursor:pointer;font:inherit;padding:.4rem">Not now</button></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m || e.target.id === 'scene-paywall-close') m.style.display = 'none'; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') m.style.display = 'none'; });
+  }
+  m.style.display = 'flex';
 }
 
 // ── NOTES & HIGHLIGHTS ─────────────────────────────────────────
