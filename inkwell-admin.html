@@ -636,9 +636,10 @@ body.dark-mode .tab-btn.active{background:var(--warm2);}
   <div class="queue-section" id="tab-scenes">
     <div class="announce-card" style="max-width:none">
       <div class="announce-title">🎬 Scene sound</div>
-      <p class="announce-hint">Choose music for each scene of a book, while it is under review or after it is published. New chapters waiting for review show first, and their sounds go live with the chapter. Members who switch on Scene player hear it change as they read. A scene with no sound is silent. A scene is the text between two scene breaks.</p>
+      <p class="announce-hint">Open a chapter and tap ♪+ beside the paragraph where the sound should start or change. The sound carries on until the next change. A new scene (after a scene break) with no sound is silent, and you can also choose Silence anywhere. Works while a book is under review or after it is published. New chapters waiting for review show first, and their sounds go live with the chapter.</p>
       <label class="field-lbl" for="sc-book">Book</label>
       <select class="field" id="sc-book" onchange="loadSceneBook(this.value)"><option value="">Choose a book…</option></select>
+      <button class="btn-review" type="button" style="margin-top:.8rem" onclick="const v=document.getElementById('sc-book').value; v ? previewBook(v) : showToast('Choose a book first')">👁 Preview as reader</button>
     </div>
     <div id="scene-list"></div>
   </div>
@@ -779,16 +780,13 @@ async function deleteMusic(id, path, el) {
 
 
 // ── SCENE SOUND ────────────────────────────────────────────────
-// A scene = the text between two scene breaks (<hr>). The reader splits chapters the same way.
-function splitScenes(html) {
+// Sound cues: an editor can start or change the sound at any paragraph ("block") of a chapter. Blocks are the
+// top-level paragraphs, headings and scene breaks of the chapter text, counted the same way the reader counts them.
+function chapterBlocks(html) {
   const box = document.createElement('div'); box.innerHTML = html || '';
-  const scenes = [[]];
-  Array.from(box.childNodes).forEach(n => {
-    if (n.nodeType === 1 && n.tagName === 'HR') scenes.push([]); else scenes[scenes.length - 1].push(n);
-  });
-  return scenes.map(nodes => nodes.map(n => n.textContent || '').join(' ').replace(/\s+/g, ' ').trim());
+  return Array.from(box.children).map((el, i) => ({ i, hr: el.tagName === 'HR', text: (el.textContent || '').replace(/\s+/g, ' ').trim() }));
 }
-const sceneHint = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const sceneHint = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 let sceneTracks = [];
 
 async function initSceneTab() {
@@ -803,11 +801,17 @@ async function initSceneTab() {
   sel.innerHTML = '<option value="">Choose a book…</option>' + (books || []).slice().sort((x, y) => rank(x) - rank(y) || (x.title || '').localeCompare(y.title || '')).map(b => `<option value="${b.id}">${lbl(b)}</option>`).join('');
 }
 
-function trackOptions(selected) {
+function trackOptions(selected, hasCue) {
   const byMood = {};
   sceneTracks.forEach(t => { (byMood[t.mood || 'no mood'] = byMood[t.mood || 'no mood'] || []).push(t); });
-  return '<option value="">Silent</option>' + Object.keys(byMood).map(m =>
-    `<optgroup label="${esc(m)}">${byMood[m].map(t => `<option value="${t.id}"${t.id === selected ? ' selected' : ''}>${esc(t.title)}${t.artist ? ' — ' + esc(t.artist) : ''}</option>`).join('')}</optgroup>`).join('');
+  const silent = hasCue && !selected;
+  return `<option value=""${hasCue ? ' hidden' : ''} disabled${hasCue ? '' : ' selected'}>Choose a sound…</option><option value="__silent"${silent ? ' selected' : ''}>Silence</option>` +
+    Object.keys(byMood).map(m => `<optgroup label="${esc(m)}">${byMood[m].map(t => `<option value="${t.id}"${t.id === selected ? ' selected' : ''}>${esc(t.title)}${t.artist ? ' — ' + esc(t.artist) : ''}</option>`).join('')}</optgroup>`).join('');
+}
+
+// Opens the reader exactly as readers will see it (admins only). `chapterId` jumps to that chapter.
+function previewBook(bookId, chapterId) {
+  window.open('story.html?id=' + encodeURIComponent(bookId) + '&preview=1' + (chapterId ? '&ch=' + encodeURIComponent(chapterId) : ''), '_blank');
 }
 
 function openSceneTab(bookId) {
@@ -817,22 +821,36 @@ function openSceneTab(bookId) {
   document.getElementById('tab-scenes').scrollIntoView({ behavior: 'smooth' });
 }
 
-// One block of scenes. `target` is 'c:<chapter id>' for a live chapter or 's:<submission id>' for a new chapter still in review.
-function sceneBlock(heading, sub, target, content, rowsByIdx) {
-  const scenes = splitScenes(content);
-  return `<div class="queue-card" style="padding:1rem 1.2rem;margin-bottom:.9rem">
-    <div style="font-weight:700;margin-bottom:.6rem">${heading} <span style="font-weight:400;color:var(--muted);font-size:.8rem">· ${sub}${scenes.length} scene${scenes.length === 1 ? '' : 's'}</span></div>
-    ${scenes.map((txt, i) => {
-      const r = rowsByIdx[i];
-      const stale = r && r.hint !== sceneHint(txt);
-      return `<div style="display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;padding:.55rem 0;border-top:1px solid var(--border)">
-        <div style="flex:1 1 220px;min-width:0"><div style="font-size:.72rem;color:var(--muted)">Scene ${i + 1}${stale ? ' · <span style="color:var(--red,#b3402e)">text changed — check the sound</span>' : ''}</div>
-          <div style="font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(txt.slice(0, 90)) || '<i>(empty)</i>'}</div></div>
-        <select class="field" style="width:auto;max-width:100%;margin:0;padding:.4rem .6rem" onchange="saveSceneSound('${target}',${i},this)" data-hint="${esc(sceneHint(txt))}">${trackOptions(r && r.track_id)}</select>
+// One chapter. `target` is 'c:<chapter id>' for a live chapter or 's:<submission id>' for a new chapter still in review.
+function sceneBlock(heading, target, content, cues) {
+  const blocks = chapterBlocks(content);
+  const used = blocks.filter(b => !b.hr).length;
+  let after = false, n = 0;
+  const rows = blocks.map(b => {
+    if (b.hr) { after = true; return '<div style="text-align:center;color:var(--muted);font-size:.72rem;padding:.35rem 0;letter-spacing:.3em">* * *  scene break  * * *</div>'; }
+    const c = cues[b.i];
+    if (c) n++;
+    const stale = c && c.hint !== sceneHint(b.text);
+    const note = !c && after ? '<span style="font-size:.7rem;color:var(--muted)">silent (new scene)</span>' : '';
+    after = false;
+    return `<div class="sc-row" style="border-top:1px solid var(--border);padding:.45rem 0" data-i="${b.i}" data-hint="${esc(sceneHint(b.text))}">
+      <div class="sc-cue" style="display:${c ? 'flex' : 'none'};gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.35rem">
+        <span style="font-size:.78rem;font-weight:700;color:var(--gold-deep,#9c6f1e)">♪ From here</span>
+        <select class="field" style="width:auto;max-width:100%;margin:0;padding:.35rem .6rem" onchange="saveSceneSound('${target}',${b.i},this)">${trackOptions(c && c.track_id, !!c)}</select>
         <button class="btn-reject" type="button" onclick="previewSceneTrack(this)">▶ Preview</button>
-      </div>`;
-    }).join('')}
-  </div>`;
+        <button class="btn-reject" type="button" onclick="removeSceneCue('${target}',${b.i},this)">Remove</button>
+        ${stale ? '<span style="font-size:.72rem;color:var(--red,#b3402e)">text changed — check this sound</span>' : ''}
+      </div>
+      <div style="display:flex;gap:.6rem;align-items:flex-start">
+        <button class="sc-add" type="button" title="Change the sound from this paragraph" aria-label="Change the sound from this paragraph" style="display:${c ? 'none' : 'inline-flex'};flex-shrink:0;border:1px dashed var(--border-bright,#c8963e);background:none;color:var(--gold-deep,#9c6f1e);border-radius:8px;padding:.1rem .5rem;cursor:pointer;font:inherit;font-size:.78rem" onclick="addSceneCue(this)">♪+</button>
+        <div style="font-size:.88rem;line-height:1.5;min-width:0">${esc(b.text.slice(0, 220))}${b.text.length > 220 ? '…' : ''} ${note}</div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<details class="queue-card sc-chap" style="padding:.9rem 1.2rem;margin-bottom:.8rem"${n ? ' open' : ''}>
+    <summary style="cursor:pointer;font-weight:700">${heading} <span style="font-weight:400;color:var(--muted);font-size:.8rem">· ${used} paragraph${used === 1 ? '' : 's'} · <span class="sc-count">${n}</span> sound change${n === 1 ? '' : 's'}</span></summary>
+    <div style="margin-top:.7rem">${rows || '<i style="color:var(--muted)">This chapter has no text yet.</i>'}</div>
+  </details>`;
 }
 
 async function loadSceneBook(bookId) {
@@ -847,15 +865,15 @@ async function loadSceneBook(bookId) {
   if (error) { box.innerHTML = '<div class="queue-empty"><span>⚠️</span>Could not load this book.</div>'; return; }
   const cids = (chs || []).map(c => c.id), sids = (subs || []).map(c => c.id);
   const [{ data: crow }, { data: srow }] = await Promise.all([
-    cids.length ? window._sb.from('inkwell_scene_sounds').select('chapter_id,scene_index,hint,track_id').in('chapter_id', cids) : { data: [] },
-    sids.length ? window._sb.from('inkwell_scene_sounds').select('submission_id,scene_index,hint,track_id').in('submission_id', sids) : { data: [] }
+    cids.length ? window._sb.from('inkwell_scene_sounds').select('chapter_id,block_index,hint,track_id').in('chapter_id', cids) : { data: [] },
+    sids.length ? window._sb.from('inkwell_scene_sounds').select('submission_id,block_index,hint,track_id').in('submission_id', sids) : { data: [] }
   ]);
   const byKey = {};
-  (crow || []).forEach(r => { (byKey['c:' + r.chapter_id] = byKey['c:' + r.chapter_id] || {})[r.scene_index] = r; });
-  (srow || []).forEach(r => { (byKey['s:' + r.submission_id] = byKey['s:' + r.submission_id] || {})[r.scene_index] = r; });
+  (crow || []).forEach(r => { (byKey['c:' + r.chapter_id] = byKey['c:' + r.chapter_id] || {})[r.block_index] = r; });
+  (srow || []).forEach(r => { (byKey['s:' + r.submission_id] = byKey['s:' + r.submission_id] || {})[r.block_index] = r; });
   if (!sceneTracks.length) { box.innerHTML = '<div class="queue-empty"><span>🎵</span>Add some tracks in Reader music first.</div>'; return; }
-  const waiting = (subs || []).map(sb => sceneBlock('New chapter: ' + esc(sb.title || 'Untitled') + ' <span style="font-weight:400;color:var(--red,#b3402e);font-size:.8rem">(waiting for review)</span>', '', 's:' + sb.id, sb.content, byKey['s:' + sb.id] || {})).join('');
-  const live = (chs || []).map(ch => sceneBlock(`Chapter ${ch.chapter_number}: ${esc(ch.title || '')}`, '', 'c:' + ch.id, ch.content, byKey['c:' + ch.id] || {})).join('');
+  const waiting = (subs || []).map(sb => sceneBlock('New chapter: ' + esc(sb.title || 'Untitled') + ' <span style="font-weight:400;color:var(--red,#b3402e);font-size:.8rem">(waiting for review)</span>', 's:' + sb.id, sb.content, byKey['s:' + sb.id] || {})).join('');
+  const live = (chs || []).map(ch => sceneBlock(`Chapter ${ch.chapter_number}: ${esc(ch.title || '')}`, 'c:' + ch.id, ch.content, byKey['c:' + ch.id] || {})).join('');
   box.innerHTML = (waiting + live) || '<div class="queue-empty"><span>📖</span>This book has no chapters.</div>';
 }
 
@@ -866,26 +884,47 @@ function previewSceneTrack(btn) {
   if (btn.dataset.on === '1') { btn.dataset.on = ''; btn.textContent = '▶ Preview'; return; }
   document.querySelectorAll('#scene-list button[data-on="1"]').forEach(b => { b.dataset.on = ''; b.textContent = '▶ Preview'; });
   const t = sceneTracks.find(x => x.id === sel.value);
-  if (!t) { showToast('Pick a track to preview. Silent has no sound.'); return; }
+  if (!t) { showToast('Pick a track to preview. Silence has no sound.'); return; }
   scenePreview = new Audio(window._sb.storage.from('reader-music').getPublicUrl(t.file_path).data.publicUrl);
   scenePreview.volume = 0.6; scenePreview.play().catch(() => showToast('Could not play this track'));
   btn.dataset.on = '1'; btn.textContent = '■ Stop';
   scenePreview.onended = () => { btn.dataset.on = ''; btn.textContent = '▶ Preview'; };
 }
 
+function addSceneCue(btn) {
+  const row = btn.closest('.sc-row');
+  btn.style.display = 'none';
+  const bar = row.querySelector('.sc-cue'); bar.style.display = 'flex';
+  bar.querySelector('select').focus();
+}
+function sceneCount(row) {
+  const d = row.closest('.sc-chap'); const n = Array.from(d.querySelectorAll('.sc-cue')).filter(c => c.style.display !== 'none' && c.querySelector('select').value).length;
+  const el = d.querySelector('.sc-count'); if (el) el.textContent = n;
+}
 async function saveSceneSound(target, idx, sel) {
+  if (!sel.value) return;
+  const row = sel.closest('.sc-row');
   sel.disabled = true;
   const col = target[0] === 's' ? 'submission_id' : 'chapter_id', id = target.slice(2);
-  let error;
-  if (!sel.value) {
-    ({ error } = await window._sb.from('inkwell_scene_sounds').delete().eq(col, id).eq('scene_index', idx));
-  } else {
-    ({ error } = await window._sb.from('inkwell_scene_sounds').upsert({ [col]: id, scene_index: idx, hint: sel.dataset.hint || '', track_id: sel.value }, { onConflict: col + ',scene_index' }));
-  }
+  const { error } = await window._sb.from('inkwell_scene_sounds').upsert(
+    { [col]: id, block_index: idx, hint: row.dataset.hint || '', track_id: sel.value === '__silent' ? null : sel.value },
+    { onConflict: col + ',block_index' });
   sel.disabled = false;
   if (error) { showToast('Could not save'); return; }
-  showToast(sel.value ? 'Sound saved' : 'Scene is silent');
-  const warn = sel.parentElement.querySelector('span'); if (warn) warn.remove();
+  showToast(sel.value === '__silent' ? 'Silence from here' : 'Sound saved');
+  const warn = row.querySelector('.sc-cue span:last-child'); if (warn && /changed/.test(warn.textContent)) warn.remove();
+  sceneCount(row);
+}
+async function removeSceneCue(target, idx, btn) {
+  const row = btn.closest('.sc-row');
+  const col = target[0] === 's' ? 'submission_id' : 'chapter_id', id = target.slice(2);
+  const { error } = await window._sb.from('inkwell_scene_sounds').delete().eq(col, id).eq('block_index', idx);
+  if (error) { showToast('Could not remove'); return; }
+  const sel = row.querySelector('select'); sel.value = '';
+  row.querySelector('.sc-cue').style.display = 'none';
+  row.querySelector('.sc-add').style.display = 'inline-flex';
+  showToast('Removed');
+  sceneCount(row);
 }
 
 // ── ANNOUNCEMENTS ──────────────────────────────────────────────
@@ -1308,6 +1347,8 @@ function renderBookCard(book) {
 
       <div class="card-actions">
         ${isPending ? `
+          <button class="btn-review" type="button" onclick="previewBook('${book.id}')">👁 Preview as reader</button>
+          <button class="btn-review" type="button" onclick="openSceneTab('${book.id}')">🎬 Scene sound</button>
           <button class="btn-approve" data-action="publish" data-id="${book.id}" data-type="book" data-name="${esc(book.title)}">✓ Publish</button>
           <button class="btn-review" data-action="under_review" data-id="${book.id}" data-type="book" data-name="${esc(book.title)}">Mark Under Review</button>
           <button class="btn-reject" data-action="reject-book" data-id="${book.id}" data-type="book" data-name="${esc(book.title)}">✕ Send Back</button>
@@ -1653,6 +1694,8 @@ function renderChapterSub(r) {
   toggle.addEventListener('click', () => { full.hidden = !full.hidden; toggle.textContent = full.hidden ? 'Read chapter' : 'Hide chapter'; });
   const sound = rEl('button', { class: 'btn-review', type: 'button', text: '🎬 Scene sound' });
   sound.addEventListener('click', () => openSceneTab(r.book_id));
+  const peek = rEl('button', { class: 'btn-review', type: 'button', text: '👁 Preview as reader' });
+  peek.addEventListener('click', () => previewBook(r.book_id, r.id));
   const note = rEl('textarea', { class: 'field', rows: '2', maxlength: '1000', placeholder: 'Note to the writer. Required when you send a chapter back.' });
   const ok = rEl('button', { class: 'btn-approve', type: 'button', text: 'Approve & publish' });
   const no = rEl('button', { class: 'btn-reject', type: 'button', text: 'Send back' });
@@ -1667,7 +1710,7 @@ function renderChapterSub(r) {
   };
   ok.addEventListener('click', () => act(true));
   no.addEventListener('click', () => act(false));
-  card.append(rEl('div', { class: 'card-body' }, rEl('div', { class: 'card-actions' }, toggle, sound), full, rEl('div', { class: 'card-section-label', text: 'Your note' }), note, rEl('div', { class: 'card-actions' }, ok, no)));
+  card.append(rEl('div', { class: 'card-body' }, rEl('div', { class: 'card-actions' }, toggle, peek, sound), full, rEl('div', { class: 'card-section-label', text: 'Your note' }), note, rEl('div', { class: 'card-actions' }, ok, no)));
   return card;
 }
 

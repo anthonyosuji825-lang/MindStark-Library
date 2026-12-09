@@ -483,6 +483,13 @@ html[data-theme="dark"] .mobile-menu a{color:#f1e8d8}
 .r-progress-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .2s;width:0%;}
 .r-progress-pct{font-size:.7rem;color:rgba(245,240,232,.4);min-width:28px;}
 
+/* Admin preview */
+.preview-bar{position:fixed;top:0;left:0;right:0;height:44px;z-index:3000;display:flex;align-items:center;justify-content:space-between;gap:.8rem;background:#7c5cbf;color:#fff;font-size:.78rem;padding:0 .9rem;line-height:1.25;overflow:hidden}
+body.preview-mode{padding-top:44px}
+body.preview-mode .reader-overlay{top:44px}
+@media(max-width:560px){.preview-bar span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.preview-bar button{flex-shrink:0;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:50px;padding:.3rem .9rem;font:inherit;font-weight:600;cursor:pointer}
+body.preview-mode #chapter-comments,body.preview-mode #btn-like,body.preview-mode #btn-follow,body.preview-mode #author-follow-btn,body.preview-mode #comment-form,body.preview-mode .rate-box,body.preview-mode #btn-report-book,body.preview-mode #btn-report-chapter{pointer-events:none;opacity:.45}
 /* TTS bar */
 .tts-bar{
   position:fixed;bottom:2.5rem;left:50%;transform:translateX(-50%);
@@ -1551,19 +1558,25 @@ async function checkAuth() {
 }
 
 // ── LOAD BOOK ──────────────────────────────────────────────────
+let PREVIEW = false;     // admin preview: shows a book or chapter that is not live yet
 async function loadBook() {
   const params = new URLSearchParams(window.location.search);
   const bookId = params.get('id');
   if (!bookId) { window.location.href = 'browse.html'; return; }
 
   try {
+    // Admin preview: only for editors, and only when asked for
+    if (params.get('preview') === '1') {
+      try { const { data: isAdm } = await window._sb.rpc('inkwell_is_admin'); PREVIEW = isAdm === true; } catch (e) {}
+      if (!PREVIEW) { showToast('Preview is for the editorial team'); }
+    }
     // Load book
-    const { data: book, error } = await window._sb
+    let bq = window._sb
       .from('inkwell_books')
       .select('*, inkwell_creators(*)')
-      .eq('id', bookId)
-      .eq('status', 'published')
-      .single();
+      .eq('id', bookId);
+    if (!PREVIEW) bq = bq.eq('status', 'published');
+    const { data: book, error } = await bq.single();
 
     if (error || !book) { window.location.href = 'browse.html'; return; }
 
@@ -1574,12 +1587,27 @@ async function loadBook() {
     // Load chapters
     // The list always shows every chapter. The text of a locked chapter never
     // leaves the database (see the chapter lock rule), so it is simply absent here.
+    if (PREVIEW) {
+      // everything unlocked, plus new chapters still waiting for review
+      const [{ data: live }, { data: subs }] = await Promise.all([
+        window._sb.from('inkwell_chapters').select('id,chapter_number,title,content').eq('book_id', bookId).order('chapter_number'),
+        window._sb.from('inkwell_chapter_submissions').select('id,title,content').eq('book_id', bookId).eq('status', 'submitted').order('submitted_at')
+      ]);
+      chapters = (live || []).map(c => ({ id: c.id, chapter_number: c.chapter_number, title: c.title, locked: false, content: c.content || '' }));
+      let n = chapters.reduce((m, c) => Math.max(m, c.chapter_number || 0), 0);
+      (subs || []).forEach(c => { n++; chapters.push({ id: c.id, chapter_number: n, title: c.title, locked: false, content: c.content || '', isNew: true }); });
+      document.body.classList.add('preview-mode');
+      const bar = document.createElement('div'); bar.className = 'preview-bar';
+      bar.innerHTML = '<span><b>Preview</b> · ' + (book.status === 'published' ? 'live book' : 'not live yet (' + esc(String(book.status).replace('_', ' ')) + ')') + '. Only editors can see this. Nothing here counts as a read, like or comment.</span><button type="button" onclick="window.close()">Close</button>';
+      document.body.prepend(bar);
+    } else {
     const [{ data: meta }, { data: open }] = await Promise.all([
       window._sb.rpc('inkwell_chapter_list', { p_book_id: bookId }),
       window._sb.from('inkwell_chapters').select('id,content').eq('book_id', bookId)
     ]);
     const text = {}; (open || []).forEach(c => { text[c.id] = c.content; });
     chapters = (meta || []).map(m => ({ id: m.id, chapter_number: m.chapter_number, title: m.title, locked: !!m.locked, content: m.locked ? null : (text[m.id] || '') }));
+    }
 
     // Render everything
     renderBookInfo();
@@ -1592,6 +1620,7 @@ async function loadBook() {
 
     // Reads are counted when a chapter is opened (see recordBookRead), not
     // when this page loads.
+    if (PREVIEW) { const want = params.get('ch'); const i = want ? chapters.findIndex(c => c.id === want) : -1; if (i >= 0) setTimeout(() => openReader(i), 300); }
 
   } catch(e) {
     console.error('Load book error:', e);
@@ -1652,7 +1681,7 @@ function renderChapters() {
     <div class="chapter-item" onclick="openReader(${i})">
       <div class="chapter-num">Ch.${String(ch.chapter_number).padStart(2,'0')}</div>
       <div class="chapter-info">
-        <div class="chapter-name">${esc(ch.title || `Chapter ${ch.chapter_number}`)}</div>
+        <div class="chapter-name">${esc(ch.title || `Chapter ${ch.chapter_number}`)}${ch.isNew ? ' <span style="font-size:.7rem;color:var(--gold-deep);font-weight:600">· new, waiting for review</span>' : ''}</div>
         <div class="chapter-words">${ch.locked ? 'Members only' : countWords(ch.content || '') + ' words'}</div>
       </div>
       <div class="chapter-read-btn">${ch.locked ? '🔒 Unlock' : 'Read →'}</div>
@@ -1949,7 +1978,7 @@ document.getElementById('comment-submit').addEventListener('click', async () => 
 // admins (readers are not allowed to update inkwell_books directly).
 function recordBookRead() {
   try {
-    if (!currentBook || !window._sb) return;
+    if (PREVIEW || !currentBook || !window._sb) return;
     const readKey = 'ms_read_' + currentBook.id;
     if (sessionStorage.getItem(readKey)) return;
     sessionStorage.setItem(readKey, '1');
@@ -2560,12 +2589,10 @@ function updateMusicUI() {
 // a scene without a sound is silent.
 const SCENE_SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 let sceneOn = false;
-let sceneMap = {};              // scene index -> {hint,title,artist,file_path}
-let sceneStarts = [];           // scrolling targets: element where each scene begins
 let sceneAuds = [null, null];   // two reusable audio elements so phones keep allowing playback
 let sceneActive = -1;           // which of the two is audible
 let sceneCurrentPath = null;
-let sceneTarget = -1;
+let sceneTarget = -2;
 let sceneSwitchTimer = null;
 let sceneMuted = false;
 let sceneVolume = 0.5;
@@ -2623,65 +2650,77 @@ function scenePlayPath(path, meta) {
   if (note) note.textContent = '';
 }
 
-// Find where each scene starts in the chapter on screen
-function sceneBuildStarts() {
+// Sound cues. Editors place a sound change at any paragraph; a scene break (a line of * * *) with no cue after it goes silent.
+const sceneHintOf = el => sceneNorm(el.textContent).slice(0, 40);
+let sceneCues = [];             // [{el, path|null, title, artist}] in reading order
+
+function sceneBuildCues(rows) {
   const content = document.getElementById('reader-content');
-  const kids = Array.from(content.children);
-  sceneStarts = [];
-  let cur = { el: null, text: '' };
-  const scenes = [cur];
-  kids.forEach((k, i) => {
-    if (i === 0 && k.tagName === 'H2') return;            // the chapter title is not part of a scene
-    if (k.tagName === 'HR') { cur = { el: k, text: '' }; scenes.push(cur); }
-    else { if (!cur.el && !cur.first) cur.first = k; cur.text += ' ' + (k.textContent || ''); }
+  const kids = Array.from(content.children).filter((k, i) => !(i === 0 && k.tagName === 'H2'));   // the chapter title is not part of the story text
+  const cueAt = {};
+  rows.forEach(r => {
+    // a cue belongs where its paragraph still starts with the text it was set for
+    const h = sceneNorm(r.hint).slice(0, 40);
+    let k = (kids[r.block_index] && kids[r.block_index].tagName !== 'HR' && sceneHintOf(kids[r.block_index]) === h) ? r.block_index
+          : kids.findIndex(el => el.tagName !== 'HR' && sceneHintOf(el) === h);
+    if (k >= 0 && !cueAt[k]) cueAt[k] = r;
   });
-  scenes.forEach(sc => { sc.hint = sceneNorm(sc.text).slice(0, 60); });
-  return scenes;
+  const out = [];
+  let afterBreak = false;
+  kids.forEach((el, k) => {
+    if (el.tagName === 'HR') { afterBreak = true; return; }
+    const r = cueAt[k];
+    if (r) out.push({ el, path: r.file_path || null, title: r.title, artist: r.artist });
+    else if (afterBreak) out.push({ el, path: null });          // new scene, no sound set: silence
+    afterBreak = false;
+  });
+  return out;
 }
 
 async function sceneLoadChapter() {
   if (!sceneOn) return;
   const ch = chapters[activeChapterIdx]; if (!ch) return;
   const note = document.getElementById('sceneNote');
-  sceneMap = {}; sceneCurrentPath = undefined; sceneTarget = -1; clearTimeout(sceneSwitchTimer);
-  const scenes = sceneBuildStarts();
-  sceneStarts = scenes;
+  sceneCurrentPath = undefined; sceneTarget = -2; clearTimeout(sceneSwitchTimer);
   let rows = [];
   try {
-    const { data, error } = await window._sb.rpc('inkwell_scene_sounds', { p_chapter: ch.id });
-    if (!error) rows = data || [];
+    if (PREVIEW) {
+      // editors preview sounds that are not live yet (a chapter in review keeps them on the submission)
+      const [{ data: sr }, { data: tr }] = await Promise.all([
+        window._sb.from('inkwell_scene_sounds').select('block_index,hint,track_id').eq(ch.isNew ? 'submission_id' : 'chapter_id', ch.id),
+        window._sb.from('reader_music').select('id,title,artist,file_path')
+      ]);
+      const tm = {}; (tr || []).forEach(t => { tm[t.id] = t; });
+      rows = (sr || []).map(r => ({ block_index: r.block_index, hint: r.hint, title: tm[r.track_id] && tm[r.track_id].title, artist: tm[r.track_id] && tm[r.track_id].artist, file_path: tm[r.track_id] ? tm[r.track_id].file_path : null }));
+    } else {
+      const { data, error } = await window._sb.rpc('inkwell_scene_sounds', { p_chapter: ch.id });
+      if (!error) rows = data || [];
+    }
   } catch (e) {}
   if (!sceneOn || chapters[activeChapterIdx] !== ch) return;
-  rows.forEach(r => {
-    // accept the sound where the scene still starts with the text it was set for
-    const h = sceneNorm(r.hint).slice(0, 30);
-    let k = (scenes[r.scene_index] && sceneNorm(scenes[r.scene_index].hint).slice(0, 30) === h) ? r.scene_index
-          : scenes.findIndex(sc => sceneNorm(sc.hint).slice(0, 30) === h);
-    if (k >= 0 && !sceneMap[k]) sceneMap[k] = r;
-  });
+  sceneCues = sceneBuildCues(rows);
   if (note) note.textContent = rows.length ? '' : 'No scene sounds in this chapter';
   sceneTrack(true);
 }
 
-// Which scene is the reader in? The last scene whose start has passed about 40% of the way down the screen.
+// Which cue is the reader at? The last cue whose paragraph has passed about 40% of the way down the screen (-1 = before the first cue).
 function sceneCurrentIndex() {
   const wrap = document.getElementById('reader-content-wrap');
   const line = wrap.getBoundingClientRect().top + wrap.clientHeight * 0.4;
-  let idx = 0;
-  for (let k = 1; k < sceneStarts.length; k++) {
-    const el = sceneStarts[k].el; if (!el) continue;
-    if (el.getBoundingClientRect().top <= line) idx = k; else break;
+  let idx = -1;
+  for (let k = 0; k < sceneCues.length; k++) {
+    if (sceneCues[k].el.getBoundingClientRect().top <= line) idx = k; else break;
   }
   return idx;
 }
 function sceneTrack(immediate) {
-  if (!sceneOn || !sceneStarts.length) return;
+  if (!sceneOn) return;
   const idx = sceneCurrentIndex();
   if (idx === sceneTarget) return;
   sceneTarget = idx;
   clearTimeout(sceneSwitchTimer);
-  const go = () => { const m = sceneMap[idx]; scenePlayPath(m ? m.file_path : null, m); };
-  // wait a moment so skimming past scenes does not make the music jump around
+  const go = () => { const c = idx >= 0 ? sceneCues[idx] : null; scenePlayPath(c ? c.path : null, c); };
+  // wait a moment so skimming past parts does not make the music jump around
   if (immediate) go(); else sceneSwitchTimer = setTimeout(go, 1200);
 }
 let sceneRaf = 0;
@@ -2716,7 +2755,7 @@ function stopScenePlayer() {
   sceneOn = false; clearTimeout(sceneSwitchTimer);
   sceneFades.forEach(clearInterval);
   sceneAuds.forEach(a => { if (a) { try { a.pause(); } catch (e) {} } });
-  sceneActive = -1; sceneCurrentPath = null; sceneTarget = -1; sceneMap = {};
+  sceneActive = -1; sceneCurrentPath = null; sceneTarget = -2; sceneCues = [];
   document.getElementById('sceneBar')?.classList.remove('show');
   document.getElementById('sceneBtn')?.classList.remove('active');
 }
