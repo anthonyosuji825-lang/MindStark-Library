@@ -876,6 +876,7 @@ body.dark-mode .stats-bar{background:linear-gradient(135deg,#1c130b,#251a10);bor
 .story-rank{font-size:1.9rem;min-width:34px;color:rgba(200,150,62,.38);font-style:italic}
 .story-item:first-child .story-rank{color:var(--gold)}
 .story-cover{width:56px;height:76px;border-radius:5px 11px 11px 5px;box-shadow:0 12px 20px -10px rgba(59,42,26,.55);position:relative;overflow:hidden}
+.story-cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .story-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.22) 0,rgba(255,255,255,.14) 5%,transparent 14%)}
 .story-title{font-size:1.02rem}
 .story-genre{color:var(--gold-deep)}
@@ -1494,7 +1495,7 @@ async function loadTrending() {
     if (typeof window._sb === 'undefined') { list.innerHTML = '<div class="empty-state"><span>📖</span>No published stories yet.</div>'; return; }
     const { data: books } = await window._sb
       .from('inkwell_books')
-      .select('id,title,genre,total_reads,total_likes,inkwell_creators(display_name)')
+      .select('id,title,genre,cover_url,total_reads,total_likes,inkwell_creators(display_name)')
       .eq('status','published')
       .order('total_reads', { ascending: false })
       .limit(5);
@@ -1502,7 +1503,7 @@ async function loadTrending() {
     list.innerHTML = books.map((b,i) => `
       <a class="story-item" href="story.html?id=${b.id}">
         <div class="story-rank">${i+1}</div>
-        <div class="story-cover" style="background:${COVER_COLORS[i%COVER_COLORS.length]}">${esc(b.title)}</div>
+        <div class="story-cover" style="background:${COVER_COLORS[i%COVER_COLORS.length]}">${esc(b.title)}${/^https?:\/\//i.test(b.cover_url||'') ? `<img class="story-cover-img" src="${esc(b.cover_url)}" alt="" loading="lazy" decoding="async">` : ''}</div>
         <div class="story-info">
           <div class="story-genre">${esc(b.genre||'Fiction')}</div>
           <div class="story-title">${esc(b.title)}</div>
